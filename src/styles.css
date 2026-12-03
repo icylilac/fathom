@@ -243,3 +243,66 @@ footer {
   font-weight: 600;
   font-size: 14px;
 }
+.token-view {
+  margin-top: 28px;
+}
+button.back {
+  height: 32px;
+  padding: 0 12px;
+  border-color: var(--dusk);
+  color: var(--muted);
+  font-size: 13px;
+}
+button.inline {
+  height: 28px;
+  padding: 0 10px;
+  margin-left: 8px;
+  font-size: 13px;
+}
+.token-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+.token-head h2 {
+  margin: 0;
+  font:
+    300 clamp(32px, 5vw, 56px) / 1 'Inter Tight',
+    sans-serif;
+  letter-spacing: -0.03em;
+}
+.token-head .symbol {
+  color: var(--dusk);
+}
+.token-head .price {
+  font:
+    500 28px 'Inter Tight',
+    sans-serif;
+}
+.card .sub {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.chart-card {
+  margin-top: 14px;
+  padding: 16px 12px 8px;
+  border-radius: 16px;
+  background: var(--panel);
+}
+.loading {
+  margin-top: 28px;
+  padding: 18px;
+  border-radius: 16px;
+  background: var(--panel);
+}
+.loading .label {
+  font-size: 14px;
+  color: var(--muted);
+}
+.loading .meter > span {
+  transition: width 0.3s ease;
+}
