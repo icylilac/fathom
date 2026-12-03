@@ -351,3 +351,31 @@ button.inline {
   height: 100%;
   background: var(--dusk);
 }
+.banner {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 20px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  border: 1px solid var(--dusk);
+  font-size: 14px;
+  color: var(--muted);
+}
+.banner strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.banner-low {
+  border-color: var(--rose);
+  background: #3a1a26;
+}
+.notes ul {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.notes li + li {
+  margin-top: 6px;
+}

@@ -6,6 +6,7 @@ import { useState } from 'react';
 import type { Analysis, Progress } from '../analysis/load.ts';
 import type { Wall } from '../basis/walls.ts';
 import { compact, pct, signedPct, usd } from './format.ts';
+import { coverageBanner, dataNotes } from './notes.ts';
 import { PriceChart } from './PriceChart.tsx';
 import { useAnalysis } from './useAnalysis.ts';
 
@@ -59,6 +60,7 @@ function Loading({ progress }: { progress: Progress | null }) {
 function Ready({ analysis: a }: { analysis: Analysis }) {
   const w = a.waterline;
   const nearest = a.walls[0];
+  const banner = coverageBanner(a);
   return (
     <>
       <header className="token-head">
@@ -67,6 +69,13 @@ function Ready({ analysis: a }: { analysis: Analysis }) {
         </h2>
         <div className="price">{usd(a.token.priceUsd)}</div>
       </header>
+
+      {banner && (
+        <div className={`banner banner-${banner.level}`} role="note">
+          <strong>{banner.title}</strong>
+          <span>{banner.body}</span>
+        </div>
+      )}
 
       <div className="grid">
         <div className="card">
@@ -101,6 +110,15 @@ function Ready({ analysis: a }: { analysis: Analysis }) {
       </div>
 
       <WallTable walls={a.walls} />
+
+      <div className="table-card notes">
+        <h3>Where these numbers come from</h3>
+        <ul>
+          {dataNotes(a).map((n) => (
+            <li key={n}>{n}</li>
+          ))}
+        </ul>
+      </div>
     </>
   );
 }
