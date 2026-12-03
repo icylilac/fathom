@@ -1,0 +1,147 @@
+/* Night desk: plum-black ground, white ink, rose for what matters, dusk lilac for the rest. */
+:root {
+  --bg: #1a0f1f;
+  --panel: #2a1a30;
+  --ink: #ffffff;
+  --muted: #d9cde0;
+  --rose: #ff8fa3;
+  --dusk: #8f7aa8;
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.55 Inter, system-ui, sans-serif;
+}
+a {
+  color: var(--rose);
+}
+.wrap {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 28px max(5vw, 16px) 48px;
+}
+.top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.brand {
+  font: 500 22px 'Inter Tight', sans-serif;
+  letter-spacing: -0.02em;
+}
+.hero {
+  margin: 48px 0 28px;
+}
+.hero h1 {
+  margin: 0;
+  font: 300 clamp(44px, 8vw, 96px) / 0.95 'Inter Tight', sans-serif;
+  letter-spacing: -0.04em;
+}
+.hero p {
+  margin: 14px 0 0;
+  max-width: 60ch;
+  color: var(--muted);
+}
+form.search {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+form.search input {
+  flex: 1 1 320px;
+  height: 48px;
+  padding: 0 18px;
+  border-radius: 24px;
+  border: 1px solid var(--dusk);
+  background: var(--panel);
+  color: var(--ink);
+  font: 16px Inter, sans-serif;
+}
+button {
+  height: 48px;
+  padding: 0 22px;
+  border-radius: 24px;
+  border: 1px solid var(--rose);
+  background: transparent;
+  color: var(--rose);
+  font: 500 15px Inter, sans-serif;
+  cursor: pointer;
+}
+button:hover:not(:disabled) {
+  background: var(--rose);
+  color: var(--bg);
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+.presets {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.presets button {
+  height: 32px;
+  padding: 0 12px;
+  border-color: var(--dusk);
+  color: var(--muted);
+  font-size: 13px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  margin-top: 28px;
+}
+.card {
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: var(--panel);
+}
+.card .label {
+  font-size: 13px;
+  color: var(--muted);
+}
+.card .value {
+  font: 500 28px 'Inter Tight', sans-serif;
+  letter-spacing: -0.02em;
+}
+.meter {
+  height: 10px;
+  border-radius: 5px;
+  background: #3a2842;
+  overflow: hidden;
+  margin-top: 8px;
+}
+.meter > span {
+  display: block;
+  height: 100%;
+  background: var(--rose);
+}
+.note {
+  margin-top: 20px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.error {
+  margin-top: 20px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: #3a1a26;
+  color: #ffd0d8;
+}
+footer {
+  margin-top: 48px;
+  font-size: 13px;
+  color: #b9a8c4;
+}
