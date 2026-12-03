@@ -61,6 +61,8 @@ export interface Trade {
   valueUsd: number;
   pool: string;
   dex: string;
+  /** CoinGecko flags trades with implausible prices (thin pools, bad routes). The cost-basis engine skips them. */
+  anomalous: boolean;
 }
 
 export interface Candle {

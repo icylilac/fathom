@@ -1,0 +1,166 @@
+/**
+ * The token view: where holders bought, how much of the supply is underwater, and the price
+ * levels where they get back to even.
+ */
+import { useState } from 'react';
+import type { Analysis, Progress } from '../analysis/load.ts';
+import type { Wall } from '../basis/walls.ts';
+import { compact, pct, signedPct, usd } from './format.ts';
+import { coverageBanner, dataNotes } from './notes.ts';
+import { PriceChart } from './PriceChart.tsx';
+import { useAnalysis } from './useAnalysis.ts';
+
+export interface TokenViewProps {
+  mint: string;
+  onBack: () => void;
+}
+
+export function TokenView({ mint, onBack }: TokenViewProps) {
+  const [attempt, setAttempt] = useState(0);
+  const state = useAnalysis(mint, attempt);
+
+  return (
+    <section className="token-view">
+      <button type="button" className="back" onClick={onBack}>
+        ← Back to data check
+      </button>
+
+      {state.status === 'loading' && <Loading progress={state.progress} />}
+
+      {state.status === 'error' && (
+        <div className="error" role="alert">
+          {state.message}{' '}
+          <button type="button" className="inline" onClick={() => setAttempt((n) => n + 1)}>
+            Try again
+          </button>
+        </div>
+      )}
+
+      {state.status === 'ready' && <Ready analysis={state.analysis} />}
+    </section>
+  );
+}
+
+function Loading({ progress }: { progress: Progress | null }) {
+  const tape = progress?.stage === 'tape' ? progress : null;
+  return (
+    <div className="loading" role="status" aria-live="polite">
+      <div className="label">
+        {tape
+          ? `Reading the trade tape: page ${tape.pages} of up to ${tape.maxPages}, ${tape.trades.toLocaleString('en-US')} trades so far`
+          : 'Loading price, holders and traders…'}
+      </div>
+      <div className="meter" aria-hidden="true">
+        <span style={{ width: `${tape ? Math.min(100, 10 + (tape.pages / tape.maxPages) * 90) : 5}%` }} />
+      </div>
+    </div>
+  );
+}
+
+function Ready({ analysis: a }: { analysis: Analysis }) {
+  const w = a.waterline;
+  const nearest = a.walls[0];
+  const banner = coverageBanner(a);
+  return (
+    <>
+      <header className="token-head">
+        <h2>
+          {a.token.name} <span className="symbol">{a.token.symbol}</span>
+        </h2>
+        <div className="price">{usd(a.token.priceUsd)}</div>
+      </header>
+
+      {banner && (
+        <div className={`banner banner-${banner.level}`} role="note">
+          <strong>{banner.title}</strong>
+          <span>{banner.body}</span>
+        </div>
+      )}
+
+      <div className="grid">
+        <div className="card">
+          <div className="label">Waterline (average buy price)</div>
+          <div className="value">{usd(w.priceUsd)}</div>
+          <div className="sub">{w.gap === null ? 'No priced holders yet' : `Price is ${signedPct(w.gap)} vs the line`}</div>
+        </div>
+        <div className="card">
+          <div className="label">Underwater</div>
+          <div className="value">{pct(w.underwaterPct)}</div>
+          <div className="sub">of priced supply; at least {pct(w.underwaterSupplyPct)} of all supply</div>
+        </div>
+        <div className="card">
+          <div className="label">Nearest breakeven wall</div>
+          <div className="value">{nearest ? usd(nearest.priceUsd) : 'None'}</div>
+          <div className="sub">
+            {nearest ? `${signedPct(nearest.distance)} away, ${pct(nearest.share * 100)} of underwater supply` : 'No cluster of underwater holders'}
+          </div>
+        </div>
+        <div className="card">
+          <div className="label">Supply with a known buy price</div>
+          <div className="value">{pct(a.coverage.knownPct)}</div>
+          <div className="meter" aria-hidden="true">
+            <span style={{ width: `${Math.min(100, a.coverage.knownPct ?? 0)}%` }} />
+          </div>
+          <div className="sub">Confidence: {a.confidence}</div>
+        </div>
+      </div>
+
+      <div className="chart-card">
+        <PriceChart candles={a.candles} priceUsd={a.token.priceUsd} waterlineUsd={w.priceUsd} walls={a.walls} profile={a.profile} />
+      </div>
+
+      <WallTable walls={a.walls} />
+
+      <div className="table-card notes">
+        <h3>Where these numbers come from</h3>
+        <ul>
+          {dataNotes(a).map((n) => (
+            <li key={n}>{n}</li>
+          ))}
+        </ul>
+      </div>
+    </>
+  );
+}
+
+function WallTable({ walls }: { walls: readonly Wall[] }) {
+  if (!walls.length) return null;
+  return (
+    <div className="table-card">
+      <h3>Breakeven walls</h3>
+      <table className="walls-table">
+        <thead>
+          <tr>
+            <th scope="col">Price</th>
+            <th scope="col">From here</th>
+            <th scope="col">Underwater supply</th>
+            <th scope="col">All supply</th>
+            <th scope="col">Tokens</th>
+            <th scope="col">Wallets</th>
+            <th scope="col">Strength</th>
+          </tr>
+        </thead>
+        <tbody>
+          {walls.map((wall) => (
+            <tr key={wall.priceUsd}>
+              <td>{usd(wall.priceUsd)}</td>
+              <td>{signedPct(wall.distance)}</td>
+              <td>{pct(wall.share * 100)}</td>
+              <td>{pct(wall.supplyPct)}</td>
+              <td>{compact(wall.amount)}</td>
+              <td>{wall.holders}</td>
+              <td>
+                <span className="strength" aria-label={`${Math.round(wall.strength * 100)} out of 100`}>
+                  <span style={{ width: `${wall.strength * 100}%` }} />
+                </span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="note">
+        A wall is a cluster of holders who bought above today&apos;s price. If the price climbs back to it, they break even, and many sell there.
+      </p>
+    </div>
+  );
+}

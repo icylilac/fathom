@@ -3,6 +3,8 @@ import { cg } from './cg/client.ts';
 import { holderCoverage, MINT_RE, type HolderCoverage } from './cg/coverage.ts';
 import { parseInfo, parseTopHolders, parseToken } from './cg/parse.ts';
 import type { TokenInfo, TokenMarket } from './cg/types.ts';
+import { usd } from './ui/format.ts';
+import { TokenView } from './ui/TokenView.tsx';
 
 const PRESETS = [
   { label: 'USELESS', mint: 'Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk' },
@@ -15,12 +17,24 @@ interface Check {
   coverage: HolderCoverage;
 }
 
-const usd = (n: number | null) => (n === null ? 'n/a' : n >= 1 ? `$${n.toLocaleString('en-US', { maximumFractionDigits: 2 })}` : `$${n.toPrecision(3)}`);
-
 /** `?mint=<address>` opens the app with that token checked, so a check can be linked. */
 function initialMint(): string | null {
   const m = new URLSearchParams(window.location.search).get('mint');
   return m && MINT_RE.test(m) ? m : null;
+}
+
+/** `?mint=<address>&view=waterline` opens the token view, so an analysis can be linked too. */
+function initialView(): string | null {
+  const m = initialMint();
+  return m && new URLSearchParams(window.location.search).get('view') === 'waterline' ? m : null;
+}
+
+function setUrl(mint: string | null, view: 'waterline' | null) {
+  const q = new URLSearchParams();
+  if (mint) q.set('mint', mint);
+  if (view) q.set('view', view);
+  const next = `${window.location.pathname}${q.size ? `?${q}` : ''}`;
+  if (next !== `${window.location.pathname}${window.location.search}`) window.history.pushState(null, '', next);
 }
 
 export function App() {
@@ -28,6 +42,7 @@ export function App() {
   const [check, setCheck] = useState<Check | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [viewMint, setViewMint] = useState<string | null>(initialView);
 
   async function run(target: string) {
     const m = target.trim();
@@ -62,13 +77,53 @@ export function App() {
 
   useEffect(() => {
     const m = initialMint();
-    if (m) void run(m);
+    if (m && !initialView()) void run(m);
     // Runs once on load for a linked token.
+  }, []);
+
+  useEffect(() => {
+    // Back and forward move between the data check and the token view.
+    const onPop = () => setViewMint(initialView());
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
   }, []);
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();
+    setUrl(mint.trim(), null);
     void run(mint);
+  }
+
+  function openWaterline(target: string) {
+    const m = target.trim();
+    if (!MINT_RE.test(m)) {
+      setError('That does not look like a Solana token address.');
+      return;
+    }
+    setError(null);
+    setMint(m);
+    setUrl(m, 'waterline');
+    setViewMint(m);
+    window.scrollTo({ top: 0 });
+  }
+
+  function closeWaterline() {
+    const m = viewMint;
+    setUrl(m, null);
+    setViewMint(null);
+    if (m && check?.token.address !== m) void run(m);
+  }
+
+  if (viewMint) {
+    return (
+      <div className="wrap">
+        <header className="top">
+          <span className="brand">fathom</span>
+        </header>
+        <TokenView key={viewMint} mint={viewMint} onBack={closeWaterline} />
+        <footer>Data by CoinGecko API</footer>
+      </div>
+    );
   }
 
   const c = check?.coverage;
@@ -80,7 +135,10 @@ export function App() {
 
       <section className="hero">
         <h1>Know where you stand on any Solana token.</h1>
-        <p>Who is in profit, where holders bought, and the cheapest way out. Day 1 build: this checks how much cost-basis data CoinGecko has for a token.</p>
+        <p>
+          Who is in profit, where holders bought, and the cheapest way out. Paste a token to see its waterline and breakeven walls, or check how much buy-price
+          data CoinGecko has for it.
+        </p>
       </section>
 
       <form className="search" onSubmit={onSubmit}>
@@ -88,6 +146,9 @@ export function App() {
           Token address
         </label>
         <input id="mint" value={mint} onChange={(e) => setMint(e.target.value)} placeholder="Paste a Solana token address" spellCheck={false} />
+        <button type="button" className="primary" onClick={() => openWaterline(mint)}>
+          See the waterline
+        </button>
         <button type="submit" disabled={busy}>
           {busy ? 'Checking…' : 'Check data'}
         </button>
@@ -142,8 +203,11 @@ export function App() {
             </div>
           </div>
           <p className="note">
-            {c.withBasis} of {c.holders} top holders have a known buy price. The rest of the supply will be priced from the trade tape (next build step).
+            {c.withBasis} of {c.holders} top holders have a known buy price. The waterline fills in the rest of the supply from top traders and the trade tape.
           </p>
+          <button type="button" className="primary" onClick={() => openWaterline(check.token.address)}>
+            See the {check.token.symbol} waterline →
+          </button>
         </>
       )}
 

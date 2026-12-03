@@ -158,3 +158,232 @@ footer {
   font-size: 13px;
   color: #b9a8c4;
 }
+.chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  font:
+    12px Inter,
+    sans-serif;
+}
+.chart .grid line {
+  stroke: #3a2842;
+  stroke-width: 1;
+}
+.chart .grid text,
+.chart .axis-note {
+  fill: #b9a8c4;
+}
+.chart .price {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.chart .price-dot {
+  fill: var(--ink);
+  stroke: var(--bg);
+  stroke-width: 2;
+}
+.chart-empty {
+  padding: 40px 0;
+  color: var(--muted);
+  text-align: center;
+}
+.chart .walls rect {
+  fill: var(--dusk);
+}
+.chart .walls line {
+  stroke: var(--dusk);
+  stroke-width: 1;
+}
+.chart .waterline {
+  stroke: var(--rose);
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+}
+.chart .labels text {
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  fill: var(--ink);
+}
+.chart .labels .label-waterline {
+  font-weight: 600;
+}
+.chart .profile .under {
+  fill: var(--rose);
+}
+.chart .profile .over {
+  fill: var(--dusk);
+}
+.chart .hit {
+  fill: transparent;
+  cursor: crosshair;
+}
+.chart .hover line {
+  stroke: var(--muted);
+  stroke-width: 1;
+}
+.chart .hover circle {
+  fill: var(--ink);
+  stroke: var(--bg);
+  stroke-width: 2;
+}
+.chart .hover rect {
+  fill: var(--panel);
+  stroke: #3a2842;
+}
+.chart .hover text {
+  fill: var(--muted);
+}
+.chart .hover .strong {
+  fill: var(--ink);
+  font-weight: 600;
+  font-size: 14px;
+}
+.token-view {
+  margin-top: 28px;
+}
+button.back {
+  height: 32px;
+  padding: 0 12px;
+  border-color: var(--dusk);
+  color: var(--muted);
+  font-size: 13px;
+}
+button.inline {
+  height: 28px;
+  padding: 0 10px;
+  margin-left: 8px;
+  font-size: 13px;
+}
+.token-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+.token-head h2 {
+  margin: 0;
+  font:
+    300 clamp(32px, 5vw, 56px) / 1 'Inter Tight',
+    sans-serif;
+  letter-spacing: -0.03em;
+}
+.token-head .symbol {
+  color: var(--dusk);
+}
+.token-head .price {
+  font:
+    500 28px 'Inter Tight',
+    sans-serif;
+}
+.card .sub {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.chart-card {
+  margin-top: 14px;
+  padding: 16px 12px 8px;
+  border-radius: 16px;
+  background: var(--panel);
+}
+.loading {
+  margin-top: 28px;
+  padding: 18px;
+  border-radius: 16px;
+  background: var(--panel);
+}
+.loading .label {
+  font-size: 14px;
+  color: var(--muted);
+}
+.loading .meter > span {
+  transition: width 0.3s ease;
+}
+.table-card {
+  margin-top: 14px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: var(--panel);
+  overflow-x: auto;
+}
+.table-card h3 {
+  margin: 0 0 10px;
+  font:
+    500 18px 'Inter Tight',
+    sans-serif;
+}
+.walls-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.walls-table th {
+  text-align: left;
+  font-weight: 500;
+  font-size: 12px;
+  color: var(--muted);
+  padding: 6px 10px 6px 0;
+  border-bottom: 1px solid #3a2842;
+}
+.walls-table td {
+  padding: 8px 10px 8px 0;
+  border-bottom: 1px solid #3a2842;
+}
+.strength {
+  display: inline-block;
+  width: 80px;
+  height: 8px;
+  border-radius: 4px;
+  background: #3a2842;
+  overflow: hidden;
+  vertical-align: middle;
+}
+.strength > span {
+  display: block;
+  height: 100%;
+  background: var(--dusk);
+}
+.banner {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 20px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  border: 1px solid var(--dusk);
+  font-size: 14px;
+  color: var(--muted);
+}
+.banner strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.banner-low {
+  border-color: var(--rose);
+  background: #3a1a26;
+}
+.notes ul {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.notes li + li {
+  margin-top: 6px;
+}
+button.primary {
+  background: var(--rose);
+  color: var(--bg);
+}
+button.primary:hover:not(:disabled) {
+  background: #ffb3c1;
+  border-color: #ffb3c1;
+}

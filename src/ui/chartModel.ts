@@ -1,0 +1,71 @@
+/**
+ * Pure geometry for the token chart: which price range to show and where labels go.
+ * Kept out of the component so it can be tested without a DOM.
+ */
+import type { Wall } from '../basis/walls.ts';
+import type { Candle } from '../cg/types.ts';
+import { padDomain } from './scale.ts';
+
+export interface DomainInput {
+  candles: readonly Candle[];
+  priceUsd: number | null;
+  waterlineUsd: number | null;
+  walls: readonly Wall[];
+}
+
+/** Walls further than this multiple of the traded range are listed but not drawn, so they can't flatten the chart. */
+export const MAX_WALL_REACH = 8;
+
+export function priceDomain({ candles, priceUsd, waterlineUsd, walls }: DomainInput): [number, number] | null {
+  const traded = [...candles.flatMap((c) => [c.l, c.h]), ...(priceUsd !== null ? [priceUsd] : [])].filter((v) => v > 0);
+  if (!traded.length && waterlineUsd === null) return null;
+  const tLo = traded.length ? Math.min(...traded) : waterlineUsd!;
+  const tHi = traded.length ? Math.max(...traded) : waterlineUsd!;
+  const extra = [waterlineUsd, ...walls.map((w) => w.priceUsd)].filter((v): v is number => v !== null && v > 0 && v <= tHi * MAX_WALL_REACH);
+  const lo = Math.min(tLo, ...extra);
+  const hi = Math.max(tHi, ...extra);
+  return padDomain([lo, hi]);
+}
+
+export function wallsInView(walls: readonly Wall[], domain: [number, number]): { shown: Wall[]; above: Wall[] } {
+  return { shown: walls.filter((w) => w.priceUsd <= domain[1]), above: walls.filter((w) => w.priceUsd > domain[1]) };
+}
+
+/**
+ * Nudges label positions (pixel y, any order) apart so none are closer than `gap`, staying
+ * inside [top, bottom]. Returns positions in the input order.
+ */
+export function spreadLabels(ys: readonly number[], gap: number, top: number, bottom: number): number[] {
+  const order = ys.map((y, i) => ({ y, i })).sort((a, b) => a.y - b.y);
+  for (let k = 1; k < order.length; k++) {
+    const prev = order[k - 1]!;
+    const cur = order[k]!;
+    if (cur.y - prev.y < gap) cur.y = prev.y + gap;
+  }
+  // If the stack ran off the bottom, push it back up.
+  const last = order[order.length - 1];
+  if (last && last.y > bottom) {
+    last.y = bottom;
+    for (let k = order.length - 2; k >= 0; k--) {
+      const next = order[k + 1]!;
+      const cur = order[k]!;
+      if (next.y - cur.y < gap) cur.y = next.y - gap;
+    }
+  }
+  const out: number[] = [];
+  for (const { y, i } of order) out[i] = Math.max(top, y);
+  return out;
+}
+
+/** Index of the sorted x position closest to `px`, or null for an empty list. */
+export function nearestIndex(xs: readonly number[], px: number): number | null {
+  if (!xs.length) return null;
+  let lo = 0;
+  let hi = xs.length - 1;
+  while (hi - lo > 1) {
+    const mid = (lo + hi) >> 1;
+    if (xs[mid]! < px) lo = mid;
+    else hi = mid;
+  }
+  return Math.abs(xs[lo]! - px) <= Math.abs(xs[hi]! - px) ? lo : hi;
+}

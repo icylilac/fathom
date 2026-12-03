@@ -49,18 +49,25 @@ For Bitcoin and Ethereum, tools like Glassnode show this clearly. For the thousa
 
 ## Today
 
-The first build is live. It checks how much buy-price data is available for any Solana token, which is the foundation for everything above.
+Paste any Solana token and Fathom draws its **waterline** and **breakeven walls** over the last 30 days of price, with how much of the supply is underwater.
 
 <p align="center">
-  <img src="docs/images/app-day1.png" alt="Fathom checking a token on live data" width="85%" />
+  <img src="docs/images/token-view-day2.png" alt="Fathom's token view: the waterline and breakeven walls over the price, with the underwater share and coverage" width="85%" />
 </p>
+
+How it works, briefly:
+
+- **Buy prices come from three places.** CoinGecko's top holders and top traders where it knows them, and Fathom's own replay of the token's recent trades for everyone else. Each number keeps its source.
+- **Average cost, not FIFO.** A holder breaks even at the average they paid for what they still hold, and that is also how CoinGecko reports it, so the sources line up.
+- **Walls are clusters.** Fathom buckets underwater buy prices and finds the peaks: the levels where many holders would get their money back at once.
+- **It tells you how much to trust it.** Every view shows how much of the supply has a known buy price, and warns when that share is low. For old tokens like BONK it is a sliver, and Fathom says so. See the [live check](docs/waterline-check.md).
 
 One early finding shaped the plan: for most tokens, the largest holders' buy prices aren't published anywhere. So Fathom reconstructs them from each token's trading history instead.
 
 ## Roadmap
 
 - [x] Live token data check
-- [ ] The waterline and breakeven walls for any token
+- [x] The waterline and breakeven walls for any token
 - [ ] Wallet connect and "where you stand"
 - [ ] Cheapest exit across pools
 - [ ] One-click snapshots on Solana, with a public verify page
@@ -77,6 +84,7 @@ Solana for wallets and verifiable snapshots, and CoinGecko's onchain data for pr
 pnpm install
 cp .env.example .env   # add a CoinGecko API key
 pnpm dev
+pnpm waterline         # print the waterline for a few live tokens
 ```
 
 ## Credits
