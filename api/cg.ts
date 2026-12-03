@@ -3,9 +3,10 @@
  *
  * `/api/cg/<path>?<query>` is rewritten by vercel.json to `/api/cg?path=<path>&<query>`
  * and forwarded with the API key added here, on the server. The browser never sees the key.
- * Only GET requests to the allow-list in _policy.ts are forwarded.
+ * Only GET requests to the allow-list in _policy.ts are forwarded. The import has no ".ts"
+ * extension because the Vercel Edge bundler cannot resolve one.
  */
-import { edgeTtl, isAllowed, normalisePath } from './_policy.ts';
+import { edgeTtl, isAllowed, normalisePath } from './_policy';
 
 export const config = { runtime: 'edge' };
 
