@@ -2,6 +2,7 @@
  * The token chart: 30 days of price with the waterline and the breakeven walls drawn over it.
  * Plain SVG in a fixed viewBox that scales to the container.
  */
+import type { Bin } from '../basis/bins.ts';
 import type { Wall } from '../basis/walls.ts';
 import type { Candle } from '../cg/types.ts';
 import { priceDomain, spreadLabels, wallsInView } from './chartModel.ts';
@@ -13,14 +14,17 @@ export interface PriceChartProps {
   priceUsd: number | null;
   waterlineUsd: number | null;
   walls: readonly Wall[];
+  /** Cost-basis profile, drawn as a side histogram: how much supply was bought at each price. */
+  profile?: readonly Bin[];
 }
 
 const W = 960;
 const H = 420;
 const PLOT = { left: 12, right: 760, top: 20, bottom: 388 };
-const AXIS_X = 892;
+const PROFILE = { left: 772, right: 846 };
+const AXIS_X = 912;
 
-export function PriceChart({ candles, priceUsd, waterlineUsd, walls }: PriceChartProps) {
+export function PriceChart({ candles, priceUsd, waterlineUsd, walls, profile = [] }: PriceChartProps) {
   const domain = priceDomain({ candles, priceUsd, waterlineUsd, walls });
   if (!domain) return <div className="chart-empty">No price history for this token yet.</div>;
 
@@ -31,6 +35,8 @@ export function PriceChart({ candles, priceUsd, waterlineUsd, walls }: PriceChar
   const line = candles.map((c, i) => `${i ? 'L' : 'M'}${x(c.t).toFixed(1)},${y(c.c).toFixed(1)}`).join('');
   const last = candles[candles.length - 1];
   const { shown } = wallsInView(walls, domain);
+  const bins = profile.filter((b) => b.amount > 0 && b.hi >= domain[0] && b.lo <= domain[1]);
+  const maxBin = Math.max(1e-12, ...bins.map((b) => b.amount));
 
   // Labels sit at the right end of the plot, nudged apart so the waterline and walls never collide.
   const marks = [
@@ -73,6 +79,30 @@ export function PriceChart({ candles, priceUsd, waterlineUsd, walls }: PriceChar
             </g>
           );
         })}
+      </g>
+
+      <g className="profile" aria-label="Supply by buy price">
+        {bins.map((b) => {
+          const top = y(Math.min(b.hi, domain[1]));
+          const bottom = y(Math.max(b.lo, domain[0]));
+          const len = Math.max(2, (b.amount / maxBin) * (PROFILE.right - PROFILE.left));
+          return (
+            <rect
+              key={b.lo}
+              className={priceUsd !== null && b.mid > priceUsd ? 'under' : 'over'}
+              x={PROFILE.left}
+              width={len}
+              y={top + 1}
+              height={Math.max(1, bottom - top - 2)}
+              rx={1}
+            />
+          );
+        })}
+        {bins.length > 0 && (
+          <text className="axis-note" x={PROFILE.left} y={PLOT.top - 6}>
+            Bought at
+          </text>
+        )}
       </g>
 
       {line && <path className="price" d={line} />}

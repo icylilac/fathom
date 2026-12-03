@@ -212,3 +212,9 @@ footer {
 .chart .labels .label-waterline {
   font-weight: 600;
 }
+.chart .profile .under {
+  fill: var(--rose);
+}
+.chart .profile .over {
+  fill: var(--dusk);
+}
