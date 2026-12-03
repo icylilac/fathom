@@ -4,7 +4,8 @@
  */
 import { useState } from 'react';
 import type { Analysis, Progress } from '../analysis/load.ts';
-import { pct, signedPct, usd } from './format.ts';
+import type { Wall } from '../basis/walls.ts';
+import { compact, pct, signedPct, usd } from './format.ts';
 import { PriceChart } from './PriceChart.tsx';
 import { useAnalysis } from './useAnalysis.ts';
 
@@ -98,6 +99,50 @@ function Ready({ analysis: a }: { analysis: Analysis }) {
       <div className="chart-card">
         <PriceChart candles={a.candles} priceUsd={a.token.priceUsd} waterlineUsd={w.priceUsd} walls={a.walls} profile={a.profile} />
       </div>
+
+      <WallTable walls={a.walls} />
     </>
+  );
+}
+
+function WallTable({ walls }: { walls: readonly Wall[] }) {
+  if (!walls.length) return null;
+  return (
+    <div className="table-card">
+      <h3>Breakeven walls</h3>
+      <table className="walls-table">
+        <thead>
+          <tr>
+            <th scope="col">Price</th>
+            <th scope="col">From here</th>
+            <th scope="col">Underwater supply</th>
+            <th scope="col">All supply</th>
+            <th scope="col">Tokens</th>
+            <th scope="col">Wallets</th>
+            <th scope="col">Strength</th>
+          </tr>
+        </thead>
+        <tbody>
+          {walls.map((wall) => (
+            <tr key={wall.priceUsd}>
+              <td>{usd(wall.priceUsd)}</td>
+              <td>{signedPct(wall.distance)}</td>
+              <td>{pct(wall.share * 100)}</td>
+              <td>{pct(wall.supplyPct)}</td>
+              <td>{compact(wall.amount)}</td>
+              <td>{wall.holders}</td>
+              <td>
+                <span className="strength" aria-label={`${Math.round(wall.strength * 100)} out of 100`}>
+                  <span style={{ width: `${wall.strength * 100}%` }} />
+                </span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="note">
+        A wall is a cluster of holders who bought above today&apos;s price. If the price climbs back to it, they break even, and many sell there.
+      </p>
+    </div>
   );
 }
