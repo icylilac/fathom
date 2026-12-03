@@ -158,3 +158,35 @@ footer {
   font-size: 13px;
   color: #b9a8c4;
 }
+.chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  font:
+    12px Inter,
+    sans-serif;
+}
+.chart .grid line {
+  stroke: #3a2842;
+  stroke-width: 1;
+}
+.chart .grid text,
+.chart .axis-note {
+  fill: #b9a8c4;
+}
+.chart .price {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.chart .price-dot {
+  fill: var(--ink);
+  stroke: var(--bg);
+  stroke-width: 2;
+}
+.chart-empty {
+  padding: 40px 0;
+  color: var(--muted);
+  text-align: center;
+}
