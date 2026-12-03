@@ -29,7 +29,11 @@ const FIXED = [
   { label: 'old, large (pre-Sep-2023)', mint: 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263' },
   { label: 'recent, liquid', mint: 'Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk' },
 ];
-const SKIP = new Set(['So11111111111111111111111111111111111111112', 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wNEGtjjiK8hxp', 'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY4ZQNJbpFm3XmCV']);
+const SKIP = new Set([
+  'So11111111111111111111111111111111111111112',
+  'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wNEGtjjiK8hxp',
+  'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY4ZQNJbpFm3XmCV',
+]);
 
 interface Row {
   token: string;
@@ -48,7 +52,13 @@ async function probe<T>(token: string, endpoint: string, run: () => Promise<T>, 
     return v;
   } catch (err) {
     const status = (err as { status?: number }).status;
-    rows.push({ token, endpoint, status: String(status ?? 'error'), ms: Math.round(performance.now() - t0), note: status === 404 ? 'not available for this token' : String(err).slice(0, 80) });
+    rows.push({
+      token,
+      endpoint,
+      status: String(status ?? 'error'),
+      ms: Math.round(performance.now() - t0),
+      note: status === 404 ? 'not available for this token' : String(err).slice(0, 80),
+    });
     return null;
   }
 }
@@ -70,36 +80,71 @@ const now = Math.floor(Date.now() / 1000);
 
 for (const { label, mint } of tokens) {
   const before = client.calls;
-  const token = await probe(mint, 'token', () => client.get(`${NET}/tokens/${mint}`), (j) => parseToken(j).symbol);
+  const token = await probe(
+    mint,
+    'token',
+    () => client.get(`${NET}/tokens/${mint}`),
+    (j) => parseToken(j).symbol,
+  );
   const symbol = token ? parseToken(token).symbol : mint.slice(0, 6);
   const tag = `${symbol} (${label})`;
 
-  const holders = await probe(tag, 'top_holders (40, pnl)', () => client.get(`${NET}/tokens/${mint}/top_holders`, { holders: 40, include_pnl_details: true }), (j) => {
-    const h = parseTopHolders(j);
-    const known = h.filter((x) => x.avgBuyUsd !== null);
-    const supply = h.reduce((s, x) => s + x.pct, 0);
-    const knownSupply = known.reduce((s, x) => s + x.pct, 0);
-    return `${h.length} holders, buy price known for ${pct(known.length, h.length)}; top-40 hold ${supply.toFixed(1)}% of supply, ${knownSupply.toFixed(1)}% with a known basis`;
-  });
-  const traders = await probe(tag, 'top_traders (50)', () => client.get(`${NET}/tokens/${mint}/top_traders`, { traders: 50 }), (j) => {
-    const t = parseTopTraders(j);
-    return `${t.length} traders, buy price known for ${pct(t.filter((x) => x.avgBuyUsd !== null).length, t.length)}, balance known for ${pct(t.filter((x) => x.balance !== null).length, t.length)}`;
-  });
-  await probe(tag, 'holders_chart (30d)', () => client.get(`${NET}/tokens/${mint}/holders_chart`, { days: 30 }), (j) => `${parseHoldersChart(j).length} points`);
-  await probe(tag, 'ohlcv/day (30)', () => client.get(`${NET}/tokens/${mint}/ohlcv/day`, { limit: 30 }), (j) => `${parseOhlcv(j).length} candles`);
-  const tape = await probe(tag, 'trades/range (24h, ≤5 pages)', () => fetchTape(client, mint, { from: now - 86400, to: now, maxPages: 5 }), (t) => {
-    const wallets = new Set(t.trades.map((x) => x.wallet)).size;
-    return `${t.trades.length} trades over ${t.pages} pages from ${wallets} wallets${t.truncated ? ', more pages left' : ''}`;
-  });
+  const holders = await probe(
+    tag,
+    'top_holders (40, pnl)',
+    () => client.get(`${NET}/tokens/${mint}/top_holders`, { holders: 40, include_pnl_details: true }),
+    (j) => {
+      const h = parseTopHolders(j);
+      const known = h.filter((x) => x.avgBuyUsd !== null);
+      const supply = h.reduce((s, x) => s + x.pct, 0);
+      const knownSupply = known.reduce((s, x) => s + x.pct, 0);
+      return `${h.length} holders, buy price known for ${pct(known.length, h.length)}; top-40 hold ${supply.toFixed(1)}% of supply, ${knownSupply.toFixed(1)}% with a known basis`;
+    },
+  );
+  const traders = await probe(
+    tag,
+    'top_traders (50)',
+    () => client.get(`${NET}/tokens/${mint}/top_traders`, { traders: 50 }),
+    (j) => {
+      const t = parseTopTraders(j);
+      return `${t.length} traders, buy price known for ${pct(t.filter((x) => x.avgBuyUsd !== null).length, t.length)}, balance known for ${pct(t.filter((x) => x.balance !== null).length, t.length)}`;
+    },
+  );
+  await probe(
+    tag,
+    'holders_chart (30d)',
+    () => client.get(`${NET}/tokens/${mint}/holders_chart`, { days: 30 }),
+    (j) => `${parseHoldersChart(j).length} points`,
+  );
+  await probe(
+    tag,
+    'ohlcv/day (30)',
+    () => client.get(`${NET}/tokens/${mint}/ohlcv/day`, { limit: 30 }),
+    (j) => `${parseOhlcv(j).length} candles`,
+  );
+  const tape = await probe(
+    tag,
+    'trades/range (24h, ≤5 pages)',
+    () => fetchTape(client, mint, { from: now - 86400, to: now, maxPages: 5 }),
+    (t) => {
+      const wallets = new Set(t.trades.map((x) => x.wallet)).size;
+      return `${t.trades.length} trades over ${t.pages} pages from ${wallets} wallets${t.truncated ? ', more pages left' : ''}`;
+    },
+  );
   summary.push(
     `| ${tag} | ${holders ? 'yes' : 'no'} | ${traders ? 'yes' : 'no'} | ${tape ? `${tape.trades.length}${tape.truncated ? '+' : ''}` : 'no'} | ${client.calls - before} |`,
   );
 }
 
-await probe('global', 'onchain/pools/trending_search', () => client.get('onchain/pools/trending_search'), (j) => {
-  const data = (j as { data: Array<{ id: string }> }).data;
-  return `${data.length} pools, ${data.filter((p) => p.id.startsWith('solana_')).length} on Solana`;
-});
+await probe(
+  'global',
+  'onchain/pools/trending_search',
+  () => client.get('onchain/pools/trending_search'),
+  (j) => {
+    const data = (j as { data: Array<{ id: string }> }).data;
+    return `${data.length} pools, ${data.filter((p) => p.id.startsWith('solana_')).length} on Solana`;
+  },
+);
 
 const report = `# Day 1 endpoint check
 

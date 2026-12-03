@@ -15,8 +15,7 @@ interface Check {
   coverage: HolderCoverage;
 }
 
-const usd = (n: number | null) =>
-  n === null ? 'n/a' : n >= 1 ? `$${n.toLocaleString('en-US', { maximumFractionDigits: 2 })}` : `$${n.toPrecision(3)}`;
+const usd = (n: number | null) => (n === null ? 'n/a' : n >= 1 ? `$${n.toLocaleString('en-US', { maximumFractionDigits: 2 })}` : `$${n.toPrecision(3)}`);
 
 export function App() {
   const [mint, setMint] = useState(PRESETS[0]!.mint);
@@ -34,11 +33,21 @@ export function App() {
     setError(null);
     try {
       const base = `onchain/networks/solana/tokens/${m}`;
-      const [token, info, holders] = await Promise.all([cg.get(base), cg.get(`${base}/info`), cg.get(`${base}/top_holders`, { holders: 40, include_pnl_details: true })]);
+      const [token, info, holders] = await Promise.all([
+        cg.get(base),
+        cg.get(`${base}/info`),
+        cg.get(`${base}/top_holders`, { holders: 40, include_pnl_details: true }),
+      ]);
       setCheck({ token: parseToken(token), info: parseInfo(info), coverage: holderCoverage(parseTopHolders(holders)) });
     } catch (err) {
       const status = (err as { status?: number }).status;
-      setError(status === 404 ? 'CoinGecko has no onchain data for this token yet.' : status === 429 ? 'Rate-limited by CoinGecko. Try again in a minute.' : 'Could not load this token. Try again.');
+      setError(
+        status === 404
+          ? 'CoinGecko has no onchain data for this token yet.'
+          : status === 429
+            ? 'Rate-limited by CoinGecko. Try again in a minute.'
+            : 'Could not load this token. Try again.',
+      );
       setCheck(null);
     } finally {
       setBusy(false);

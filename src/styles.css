@@ -16,7 +16,10 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font: 16px/1.55 Inter, system-ui, sans-serif;
+  font:
+    16px/1.55 Inter,
+    system-ui,
+    sans-serif;
 }
 a {
   color: var(--rose);
@@ -33,7 +36,9 @@ a {
   flex-wrap: wrap;
 }
 .brand {
-  font: 500 22px 'Inter Tight', sans-serif;
+  font:
+    500 22px 'Inter Tight',
+    sans-serif;
   letter-spacing: -0.02em;
 }
 .hero {
@@ -41,7 +46,9 @@ a {
 }
 .hero h1 {
   margin: 0;
-  font: 300 clamp(44px, 8vw, 96px) / 0.95 'Inter Tight', sans-serif;
+  font:
+    300 clamp(44px, 8vw, 96px) / 0.95 'Inter Tight',
+    sans-serif;
   letter-spacing: -0.04em;
 }
 .hero p {
@@ -62,7 +69,9 @@ form.search input {
   border: 1px solid var(--dusk);
   background: var(--panel);
   color: var(--ink);
-  font: 16px Inter, sans-serif;
+  font:
+    16px Inter,
+    sans-serif;
 }
 button {
   height: 48px;
@@ -71,7 +80,9 @@ button {
   border: 1px solid var(--rose);
   background: transparent;
   color: var(--rose);
-  font: 500 15px Inter, sans-serif;
+  font:
+    500 15px Inter,
+    sans-serif;
   cursor: pointer;
 }
 button:hover:not(:disabled) {
@@ -113,7 +124,9 @@ button:disabled {
   color: var(--muted);
 }
 .card .value {
-  font: 500 28px 'Inter Tight', sans-serif;
+  font:
+    500 28px 'Inter Tight',
+    sans-serif;
   letter-spacing: -0.02em;
 }
 .meter {
