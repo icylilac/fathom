@@ -51,6 +51,16 @@ pnpm spike                # re-run the endpoint check, writes docs/spike-report.
 
 The key is only read on the server: the Vite dev proxy locally and the `/api/cg` edge function on Vercel (set `COINGECKO_API_KEY` and `COINGECKO_PLAN=pro` in the project's environment variables).
 
+## Deploy
+
+Vercel builds every push: pull requests get a preview deployment and `main` goes to production. Both appear on the repo's Deployments and on each PR. Set these in the Vercel project for Production and Preview:
+
+| Variable | Value |
+|---|---|
+| `COINGECKO_API_KEY` | Your CoinGecko Analyst key (server-side only) |
+| `COINGECKO_PLAN` | `pro` |
+| `ENABLE_EXPERIMENTAL_COREPACK` | `1`, so Vercel uses the pnpm version pinned in `package.json` |
+
 ## Credits
 
 Data by [CoinGecko API](https://www.coingecko.com/en/api).
