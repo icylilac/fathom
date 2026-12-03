@@ -1,0 +1,107 @@
+{
+  "data": {
+    "id": "solana_Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk",
+    "type": "top_holder",
+    "attributes": {
+      "last_updated_at": "2026-12-03T07:30:00.781Z",
+      "holders": [
+        {
+          "rank": 1,
+          "address": "GSAEQH3xBxuwUAboU938yoRZbRkpxsvZjBw3aLT2bnDR",
+          "label": null,
+          "amount": "84891565.872555",
+          "percentage": "8.497",
+          "value": "8113758.93",
+          "average_buy_price_usd": null,
+          "total_buy_count": null,
+          "total_sell_count": null,
+          "unrealized_pnl_usd": null,
+          "unrealized_pnl_percentage": null,
+          "realized_pnl_usd": null,
+          "realized_pnl_percentage": null,
+          "explorer_url": "https://solscan.io/account/GSAEQH3xBxuwUAboU938yoRZbRkpxsvZjBw3aLT2bnDR"
+        },
+        {
+          "rank": 2,
+          "address": "6LY1JzAFVZsP2a2xKrtU6znQMQ5h4i7tocWdgrkZzkzF",
+          "label": null,
+          "amount": "76678577.884962",
+          "percentage": "7.6749",
+          "value": "7328778.66",
+          "average_buy_price_usd": null,
+          "total_buy_count": null,
+          "total_sell_count": null,
+          "unrealized_pnl_usd": null,
+          "unrealized_pnl_percentage": null,
+          "realized_pnl_usd": null,
+          "realized_pnl_percentage": null,
+          "explorer_url": "https://solscan.io/account/6LY1JzAFVZsP2a2xKrtU6znQMQ5h4i7tocWdgrkZzkzF"
+        },
+        {
+          "rank": 3,
+          "address": "CLNEVwuSAiGsvPtE74yLhda4beNfd8qfZXVKkUcAJZDL",
+          "label": null,
+          "amount": "43403561.262683",
+          "percentage": "4.3444",
+          "value": "4148421.92",
+          "average_buy_price_usd": null,
+          "total_buy_count": null,
+          "total_sell_count": null,
+          "unrealized_pnl_usd": null,
+          "unrealized_pnl_percentage": null,
+          "realized_pnl_usd": null,
+          "realized_pnl_percentage": null,
+          "explorer_url": "https://solscan.io/account/CLNEVwuSAiGsvPtE74yLhda4beNfd8qfZXVKkUcAJZDL"
+        },
+        {
+          "rank": 4,
+          "address": "FZaypZv8wh557QZpiwk42VAw6qqe1HuvMZW3No89wK4g",
+          "label": null,
+          "amount": "34912942.772363",
+          "percentage": "3.4945",
+          "value": "3336906.3",
+          "average_buy_price_usd": null,
+          "total_buy_count": null,
+          "total_sell_count": null,
+          "unrealized_pnl_usd": null,
+          "unrealized_pnl_percentage": null,
+          "realized_pnl_usd": null,
+          "realized_pnl_percentage": null,
+          "explorer_url": "https://solscan.io/account/FZaypZv8wh557QZpiwk42VAw6qqe1HuvMZW3No89wK4g"
+        },
+        {
+          "rank": 5,
+          "address": "23Vhb1YVH5CGeGLDGukdJ8sNoKYWky3MeZ9uAg9UGevy",
+          "label": null,
+          "amount": "28111422.184575",
+          "percentage": "2.8137",
+          "value": "2686831.14",
+          "average_buy_price_usd": null,
+          "total_buy_count": null,
+          "total_sell_count": null,
+          "unrealized_pnl_usd": null,
+          "unrealized_pnl_percentage": null,
+          "realized_pnl_usd": null,
+          "realized_pnl_percentage": null,
+          "explorer_url": "https://solscan.io/account/23Vhb1YVH5CGeGLDGukdJ8sNoKYWky3MeZ9uAg9UGevy"
+        },
+        {
+          "rank": 6,
+          "address": "8hyWeHJ2CTmdENPuBKJxipef7Tcn8adA4EJbZ1buV43S",
+          "label": null,
+          "amount": "26321535.702178",
+          "percentage": "2.6346",
+          "value": "2515757.52",
+          "average_buy_price_usd": null,
+          "total_buy_count": null,
+          "total_sell_count": null,
+          "unrealized_pnl_usd": null,
+          "unrealized_pnl_percentage": null,
+          "realized_pnl_usd": null,
+          "realized_pnl_percentage": null,
+          "explorer_url": "https://solscan.io/account/8hyWeHJ2CTmdENPuBKJxipef7Tcn8adA4EJbZ1buV43S"
+        }
+      ]
+    }
+  }
+}
