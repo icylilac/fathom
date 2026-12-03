@@ -54,6 +54,9 @@ function print(a: Analysis) {
   console.log(
     `  tape         ${tape.trades} trades ≥ $${tape.minTradeUsd} over ${tape.pages} pages, ${day(tape.oldest)} → ${day(tape.newest)} UTC${tape.truncated ? ' (page cap hit)' : ''}; ${a.unseenSellers} wallets sold unseen inventory`,
   );
+  if (a.reconciled.capped || a.reconciled.scale < 1) {
+    console.log(`  reconciled   ${a.reconciled.capped} positions capped at the smallest top holder, unlisted amounts scaled ×${a.reconciled.scale.toFixed(2)}`);
+  }
   console.log(`  sources      top holders ${a.sources.holders ?? '404'}, top traders ${a.sources.traders ?? '404'}; ${a.calls} calls`);
   if (!a.walls.length) console.log('  walls        none');
   for (const wall of a.walls) {

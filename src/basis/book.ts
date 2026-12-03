@@ -1,6 +1,7 @@
 /**
  * The whole cost-basis engine in one pure call: replay the tape, merge in what CoinGecko
- * knows, drop dust, then measure coverage, the waterline, the walls and the cost profile.
+ * knows, fit the result to the top-holders list, drop dust, then measure coverage, the
+ * waterline, the walls and the cost profile.
  * No I/O here, so it runs the same in the browser, in scripts and in tests.
  */
 import type { Holder, Trade, Trader } from '../cg/types.ts';
@@ -9,6 +10,7 @@ import { basisCoverage, confidence, type BasisCoverage, type Confidence } from '
 import { dropDust, type DustOptions } from './dust.ts';
 import { replayTape } from './ledger.ts';
 import { mergePositions } from './merge.ts';
+import { reconcile } from './reconcile.ts';
 import type { Position } from './types.ts';
 import { findWalls, type Wall, type WallOptions } from './walls.ts';
 import { waterline, type Waterline } from './waterline.ts';
@@ -38,6 +40,8 @@ export interface Book {
   profile: Bin[];
   /** Wallets on the tape that sold tokens we never saw them buy. */
   unseenSellers: number;
+  /** How tape and trader amounts were brought in line with the top-holders list. */
+  reconciled: { capped: number; scale: number };
 }
 
 /** Range of bases worth drawing: the bulk of the book, ignoring the most extreme 1% of supply each side. */
@@ -73,7 +77,8 @@ export function profileRange(list: readonly Position[], priceUsd: number | null)
 export function buildBook(input: BookInput, opts: BookOptions = {}): Book {
   const tape = replayTape(input.trades);
   const merged = mergePositions({ tape, holders: input.holders, traders: input.traders });
-  const positions = dropDust(merged, input.priceUsd, input.totalSupply, opts.dust);
+  const { positions: fitted, capped, scale } = reconcile(merged, input.holders, input.totalSupply);
+  const positions = dropDust(fitted, input.priceUsd, input.totalSupply, opts.dust);
   const coverage = basisCoverage(positions, input.totalSupply);
   const range = profileRange(positions, input.priceUsd);
   let unseenSellers = 0;
@@ -86,5 +91,6 @@ export function buildBook(input: BookInput, opts: BookOptions = {}): Book {
     walls: findWalls(positions, input.priceUsd, input.totalSupply, opts.walls),
     profile: range ? costProfile(positions, range[0], range[1], opts.profileBins ?? 32) : [],
     unseenSellers,
+    reconciled: { capped, scale },
   };
 }
