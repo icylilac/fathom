@@ -3,6 +3,7 @@ import { cg } from './cg/client.ts';
 import { holderCoverage, MINT_RE, type HolderCoverage } from './cg/coverage.ts';
 import { parseInfo, parseTopHolders, parseToken } from './cg/parse.ts';
 import type { TokenInfo, TokenMarket } from './cg/types.ts';
+import { usd } from './ui/format.ts';
 
 const PRESETS = [
   { label: 'USELESS', mint: 'Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk' },
@@ -14,8 +15,6 @@ interface Check {
   info: TokenInfo;
   coverage: HolderCoverage;
 }
-
-const usd = (n: number | null) => (n === null ? 'n/a' : n >= 1 ? `$${n.toLocaleString('en-US', { maximumFractionDigits: 2 })}` : `$${n.toPrecision(3)}`);
 
 /** `?mint=<address>` opens the app with that token checked, so a check can be linked. */
 function initialMint(): string | null {

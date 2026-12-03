@@ -1,0 +1,31 @@
+/** Number formats for the token view. Long-tail prices go down to 1e-9, so small ones keep 3 significant digits. */
+
+export function usd(n: number | null | undefined): string {
+  if (n === null || n === undefined || !Number.isFinite(n)) return 'n/a';
+  if (n >= 1) return `$${n.toLocaleString('en-US', { maximumFractionDigits: 2 })}`;
+  if (n === 0) return '$0';
+  return `$${n.toPrecision(3)}`;
+}
+
+/** 0–100 in, "12.3%" out; one decimal below 10, none above. */
+export function pct(n: number | null | undefined): string {
+  if (n === null || n === undefined || !Number.isFinite(n)) return 'n/a';
+  return `${n.toFixed(Math.abs(n) < 10 ? 1 : 0)}%`;
+}
+
+/** A ratio like −0.43 as "−43%" or 1.2 as "+120%". */
+export function signedPct(ratio: number | null | undefined): string {
+  if (ratio === null || ratio === undefined || !Number.isFinite(ratio)) return 'n/a';
+  const v = Math.round(ratio * 100);
+  return `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v)}%`;
+}
+
+export function compact(n: number | null | undefined): string {
+  if (n === null || n === undefined || !Number.isFinite(n)) return 'n/a';
+  return n.toLocaleString('en-US', { notation: 'compact', maximumFractionDigits: 1 });
+}
+
+export function shortDate(ms: number | null | undefined): string {
+  if (ms === null || ms === undefined || !Number.isFinite(ms)) return 'n/a';
+  return `${new Date(ms).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'UTC' })} UTC`;
+}
