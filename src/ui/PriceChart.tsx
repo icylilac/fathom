@@ -4,8 +4,8 @@
  */
 import type { Wall } from '../basis/walls.ts';
 import type { Candle } from '../cg/types.ts';
-import { priceDomain } from './chartModel.ts';
-import { usd } from './format.ts';
+import { priceDomain, spreadLabels, wallsInView } from './chartModel.ts';
+import { pct, usd } from './format.ts';
 import { linearScale, priceScale } from './scale.ts';
 
 export interface PriceChartProps {
@@ -30,6 +30,24 @@ export function PriceChart({ candles, priceUsd, waterlineUsd, walls }: PriceChar
   const x = linearScale([t0, t1 > t0 ? t1 : t0 + 1], [PLOT.left, PLOT.right]);
   const line = candles.map((c, i) => `${i ? 'L' : 'M'}${x(c.t).toFixed(1)},${y(c.c).toFixed(1)}`).join('');
   const last = candles[candles.length - 1];
+  const { shown } = wallsInView(walls, domain);
+
+  // Labels sit at the right end of the plot, nudged apart so the waterline and walls never collide.
+  const marks = [
+    ...(waterlineUsd !== null ? [{ key: 'waterline', y: y(waterlineUsd), text: `Waterline ${usd(waterlineUsd)}`, cls: 'label-waterline' }] : []),
+    ...shown.map((w) => ({
+      key: `wall-${w.priceUsd}`,
+      y: y(w.priceUsd),
+      text: `Wall ${usd(w.priceUsd)} · ${pct(w.share * 100)} of underwater`,
+      cls: 'label-wall',
+    })),
+  ];
+  const labelY = spreadLabels(
+    marks.map((m) => m.y - 6),
+    15,
+    PLOT.top + 4,
+    PLOT.bottom - 4,
+  );
 
   return (
     <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Price over the last 30 days">
@@ -44,7 +62,30 @@ export function PriceChart({ candles, priceUsd, waterlineUsd, walls }: PriceChar
         ))}
       </g>
 
+      <g className="walls">
+        {shown.map((w) => {
+          const top = y(Math.min(w.hi, domain[1]));
+          const bottom = y(Math.max(w.lo, domain[0]));
+          return (
+            <g key={w.priceUsd}>
+              <rect x={PLOT.left} width={PLOT.right - PLOT.left} y={top} height={Math.max(2, bottom - top)} style={{ opacity: 0.1 + 0.25 * w.strength }} />
+              <line x1={PLOT.left} x2={PLOT.right} y1={y(w.priceUsd)} y2={y(w.priceUsd)} />
+            </g>
+          );
+        })}
+      </g>
+
       {line && <path className="price" d={line} />}
+
+      {waterlineUsd !== null && <line className="waterline" x1={PLOT.left} x2={PLOT.right} y1={y(waterlineUsd)} y2={y(waterlineUsd)} />}
+
+      <g className="labels">
+        {marks.map((m, i) => (
+          <text key={m.key} className={m.cls} x={PLOT.right - 6} y={labelY[i]} textAnchor="end">
+            {m.text}
+          </text>
+        ))}
+      </g>
       {last && priceUsd !== null && <circle className="price-dot" cx={x(last.t)} cy={y(priceUsd)} r={5} />}
 
       <text className="axis-note" x={PLOT.left} y={H - 8}>

@@ -190,3 +190,25 @@ footer {
   color: var(--muted);
   text-align: center;
 }
+.chart .walls rect {
+  fill: var(--dusk);
+}
+.chart .walls line {
+  stroke: var(--dusk);
+  stroke-width: 1;
+}
+.chart .waterline {
+  stroke: var(--rose);
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+}
+.chart .labels text {
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  fill: var(--ink);
+}
+.chart .labels .label-waterline {
+  font-weight: 600;
+}
