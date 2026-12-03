@@ -2,7 +2,7 @@
  * Parsers from CoinGecko onchain JSON to Fathom's types. CoinGecko sends most numbers as
  * strings and uses null for unknowns; we keep null as null rather than pretending it's zero.
  */
-import type { Holder, TokenInfo, TokenMarket, Trade, Trader } from './types.ts';
+import type { Candle, Holder, HolderPoint, TokenInfo, TokenMarket, Trade, Trader } from './types.ts';
 
 export function num(v: unknown): number | null {
   if (v === null || v === undefined || v === '') return null;
@@ -115,4 +115,21 @@ export function parseTrades(json: unknown, mint: string): { trades: Trade[]; nex
     });
   }
   return { trades, nextCursor: body.meta?.next_cursor ?? null };
+}
+
+/** OHLCV rows come newest first as [unix, o, h, l, c, volumeUsd]; we return them oldest first. */
+export function parseOhlcv(json: unknown): Candle[] {
+  const list = (attrs(json).ohlcv_list ?? []) as unknown[][];
+  return list
+    .map(([t, o, h, l, c, v]) => ({ t: num(t) ?? 0, o: num(o) ?? 0, h: num(h) ?? 0, l: num(l) ?? 0, c: num(c) ?? 0, v: num(v) ?? 0 }))
+    .filter((k) => k.t > 0 && k.c > 0)
+    .sort((a, b) => a.t - b.t);
+}
+
+export function parseHoldersChart(json: unknown): HolderPoint[] {
+  const list = (attrs(json).token_holders_list ?? []) as unknown[][];
+  return list
+    .map(([t, n]) => ({ t: Date.parse(String(t)), holders: num(n) ?? 0 }))
+    .filter((p) => Number.isFinite(p.t))
+    .sort((a, b) => a.t - b.t);
 }
