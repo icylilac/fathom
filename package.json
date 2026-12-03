@@ -14,7 +14,8 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "spike": "node --env-file=.env scripts/spike.ts"
+    "spike": "node --env-file=.env scripts/spike.ts",
+    "waterline": "node --env-file=.env scripts/waterline.ts"
   },
   "dependencies": {
     "react": "^19.3.1",
