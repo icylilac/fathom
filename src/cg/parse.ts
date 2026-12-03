@@ -2,7 +2,7 @@
  * Parsers from CoinGecko onchain JSON to Fathom's types. CoinGecko sends most numbers as
  * strings and uses null for unknowns; we keep null as null rather than pretending it's zero.
  */
-import type { TokenInfo, TokenMarket } from './types.ts';
+import type { Holder, TokenInfo, TokenMarket, Trader } from './types.ts';
 
 export function num(v: unknown): number | null {
   if (v === null || v === undefined || v === '') return null;
@@ -49,4 +49,35 @@ export function parseInfo(json: unknown): TokenInfo {
     gtScore: num(a.gt_score),
     categories: Array.isArray(a.categories) ? a.categories.map(String) : [],
   };
+}
+
+export function parseTopHolders(json: unknown): Holder[] {
+  const list = (attrs(json).holders ?? []) as Attrs[];
+  return list.map((h) => ({
+    rank: num(h.rank) ?? 0,
+    address: String(h.address),
+    label: typeof h.label === 'string' ? h.label : null,
+    amount: num(h.amount) ?? 0,
+    pct: num(h.percentage) ?? 0,
+    valueUsd: num(h.value),
+    avgBuyUsd: num(h.average_buy_price_usd),
+    unrealizedPnlUsd: num(h.unrealized_pnl_usd),
+    realizedPnlUsd: num(h.realized_pnl_usd),
+  }));
+}
+
+export function parseTopTraders(json: unknown): Trader[] {
+  const list = (attrs(json).traders ?? []) as Attrs[];
+  return list.map((t) => ({
+    address: String(t.address),
+    avgBuyUsd: num(t.average_buy_price_usd),
+    avgSellUsd: num(t.average_sell_price_usd),
+    balance: num(t.token_balance),
+    boughtAmount: num(t.total_buy_token_amount) ?? 0,
+    soldAmount: num(t.total_sell_token_amount) ?? 0,
+    boughtUsd: num(t.total_buy_usd) ?? 0,
+    soldUsd: num(t.total_sell_usd) ?? 0,
+    realizedPnlUsd: num(t.realized_pnl_usd),
+    unrealizedPnlUsd: num(t.unrealized_pnl_usd),
+  }));
 }
