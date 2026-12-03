@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 800" width="1280" height="800" role="img" aria-label="Fathom token view design: price, waterline, breakeven walls, your position and the best exit">
+  <rect width="1280" height="800" rx="24" fill="#1a0f1f"/>
+  <text x="48" y="62" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="500" fill="#ffffff">fathom</text>
+  <rect x="170" y="38" width="340" height="40" rx="20" fill="#2a1a30"/>
+  <text x="190" y="64" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="15" fill="#d9cde0">MOCHI · 7xKX…pump</text>
+  <rect x="1068" y="38" width="164" height="40" rx="20" fill="none" stroke="#ff8fa3"/>
+  <text x="1150" y="64" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="15" fill="#ff8fa3" text-anchor="middle">Connect wallet</text>
+  <text x="44" y="200" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="128" font-weight="300" fill="#ffffff" letter-spacing="-6">64<tspan fill="#ff8fa3">%</tspan></text>
+  <text x="290" y="150" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="500" fill="#ffffff">of MOCHI was bought</text>
+  <text x="290" y="186" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="500" fill="#ffffff">above today's price</text>
+  <text x="48" y="244" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="16" fill="#d9cde0">Waterline $0.0032 · wall at $0.0041 · MVRV 0.87 · coverage 81%</text>
+  <path d="M48.0 501.1 L62.6 473.7 L77.2 489.0 L91.7 477.4 L106.3 473.5 L120.9 459.0 L135.5 456.0 L150.0 438.1 L164.6 457.0 L179.2 437.7 L193.8 437.6 L208.3 426.6 L222.9 434.0 L237.5 406.9 L252.1 401.0 L266.6 416.5 L281.2 396.8 L295.8 395.8 L310.4 392.7 L324.9 380.5 L339.5 387.3 L354.1 373.5 L368.7 385.2 L383.3 388.5 L397.8 379.1 L412.4 383.3 L427.0 391.2 L441.6 403.7 L456.1 426.9 L470.7 429.8 L485.3 433.8 L499.9 436.0 L514.4 429.1 L529.0 445.5 L543.6 464.3 L558.2 461.0 L572.7 464.1 L587.3 480.7 L601.9 476.8 L616.5 486.8 L631.1 499.0 L645.6 505.5 L660.2 506.8 L674.8 500.0 L689.4 514.6 L703.9 514.4 L718.5 528.2 L733.1 526.6 L747.7 541.2 L762.2 553.4 L776.8 550.8 L791.4 562.4 L806.0 563.8 L820.5 570.7 L835.1 585.5 L849.7 579.4 L864.3 586.4 L878.8 595.9 L893.4 607.8 L908.0 609.6 L908.0 680.0 L48.0 680.0 Z" fill="#8f7aa8" opacity=".18"/>
+  <path d="M1157.0 595.6h75.0v25.1h-75.0Z M1119.5 567.4h112.5v25.1h-112.5Z M1063.2 539.3h168.8v25.1h-168.8Z M1082.0 511.1h150.0v25.1h-150.0Z M1100.8 483.0h131.2v25.1h-131.2Z M1044.5 454.8h187.5v25.1h-187.5Z M969.5 426.7h262.5v25.1h-262.5Z M932.0 398.5h300.0v25.1h-300.0Z M1007.0 370.4h225.0v25.1h-225.0Z M1082.0 342.2h150.0v25.1h-150.0Z M1157.0 314.1h75.0v25.1h-75.0Z " fill="#ff8fa3" opacity=".9"/>
+  <path d="M1194.5 623.7h37.5v25.1h-37.5Z " fill="#8f7aa8" opacity=".85"/>
+  <path d="M48.0 501.1 L62.6 473.7 L77.2 489.0 L91.7 477.4 L106.3 473.5 L120.9 459.0 L135.5 456.0 L150.0 438.1 L164.6 457.0 L179.2 437.7 L193.8 437.6 L208.3 426.6 L222.9 434.0 L237.5 406.9 L252.1 401.0 L266.6 416.5 L281.2 396.8 L295.8 395.8 L310.4 392.7 L324.9 380.5 L339.5 387.3 L354.1 373.5 L368.7 385.2 L383.3 388.5 L397.8 379.1 L412.4 383.3 L427.0 391.2 L441.6 403.7 L456.1 426.9 L470.7 429.8 L485.3 433.8 L499.9 436.0 L514.4 429.1 L529.0 445.5 L543.6 464.3 L558.2 461.0 L572.7 464.1 L587.3 480.7 L601.9 476.8 L616.5 486.8 L631.1 499.0 L645.6 505.5 L660.2 506.8 L674.8 500.0 L689.4 514.6 L703.9 514.4 L718.5 528.2 L733.1 526.6 L747.7 541.2 L762.2 553.4 L776.8 550.8 L791.4 562.4 L806.0 563.8 L820.5 570.7 L835.1 585.5 L849.7 579.4 L864.3 586.4 L878.8 595.9 L893.4 607.8 L908.0 609.6" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round"/>
+  <line x1="48" x2="1232" y1="581.5" y2="581.5" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="2 6"/>
+  <line x1="48" x2="1232" y1="518.1" y2="518.1" stroke="#ff8fa3" stroke-width="1.5"/>
+  <circle cx="908.0" cy="609.6" r="6" fill="#ffffff"/>
+  <circle cx="736.0" cy="553.3" r="7" fill="#1a0f1f" stroke="#ff8fa3" stroke-width="3"/>
+  <text x="760" y="603" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" fill="#ffffff">waterline</text>
+  <text x="760" y="508" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" fill="#ff8fa3">breakeven wall</text>
+  <text x="618" y="558" stroke="#1a0f1f" stroke-width="5" paint-order="stroke" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#ff8fa3">you, $0.0036</text>
+  <text x="1232" y="290" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#d9cde0" text-anchor="end">supply by purchase price</text>
+  <rect x="48.0" y="704" width="225.6" height="72" rx="14" fill="#2a1a30"/>
+  <text x="64.0" y="730" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#d9cde0">Where you stand</text>
+  <text x="64.0" y="760" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="18" font-weight="500" fill="#ffffff">Above 72% of holders</text>
+  <rect x="287.6" y="704" width="225.6" height="72" rx="14" fill="#2a1a30"/>
+  <text x="303.6" y="730" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#d9cde0">Meteora DLMM</text>
+  <text x="303.6" y="760" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="500" fill="#ffffff">+1.8%</text>
+  <rect x="527.2" y="704" width="225.6" height="72" rx="14" fill="#2a1a30"/>
+  <text x="543.2" y="730" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#d9cde0">Raydium CPMM</text>
+  <text x="543.2" y="760" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="500" fill="#ffffff">+0.9%</text>
+  <rect x="766.8" y="704" width="225.6" height="72" rx="14" fill="#2a1a30"/>
+  <text x="782.8" y="730" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#d9cde0">Orca Whirlpool</text>
+  <text x="782.8" y="760" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="500" fill="#d9cde0">+0.2%</text>
+  <rect x="1006.4" y="704" width="225.6" height="72" rx="14" fill="#2a1a30"/>
+  <text x="1022.4" y="730" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#d9cde0">PumpSwap</text>
+  <text x="1022.4" y="760" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="500" fill="#ff8fa3">−1.4%</text>
+  <text x="1232" y="794" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#8f7aa8" text-anchor="end">Design preview · sample data</text>
+</svg>
