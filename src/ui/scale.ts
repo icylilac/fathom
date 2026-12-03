@@ -33,7 +33,9 @@ export function logScale([d0, d1]: [number, number], [r0, r1]: [number, number])
         if (v >= d0 * (1 - 1e-9) && v <= d1 * (1 + 1e-9)) out.push(v);
       }
     }
-    if (out.length <= count) return out.length >= 2 ? out : niceTicks(d0, d1, count);
+    // Under three round ratios in view (a range of 2–10×), round linear steps label it better.
+    if (out.length < 3) return niceTicks(d0, d1, count);
+    if (out.length <= count) return out;
     const step = Math.ceil(out.length / count);
     return out.filter((_, i) => i % step === 0);
   };

@@ -26,6 +26,10 @@ describe('logScale', () => {
     expect(logScale([1e-9, 1], [0, 1]).ticks(5).length).toBeLessThanOrEqual(6);
   });
 
+  it('uses round linear steps when few powers of ten are in view', () => {
+    expect(logScale([0.065, 0.29], [0, 1]).ticks(5)).toEqual([0.1, 0.15, 0.2, 0.25]);
+  });
+
   it('falls back to linear ticks for a narrow range', () => {
     expect(logScale([0.031, 0.039], [0, 1]).ticks(4).length).toBeGreaterThanOrEqual(2);
   });
