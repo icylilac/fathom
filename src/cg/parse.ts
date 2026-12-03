@@ -2,7 +2,7 @@
  * Parsers from CoinGecko onchain JSON to Fathom's types. CoinGecko sends most numbers as
  * strings and uses null for unknowns; we keep null as null rather than pretending it's zero.
  */
-import type { Holder, TokenInfo, TokenMarket, Trader } from './types.ts';
+import type { Holder, TokenInfo, TokenMarket, Trade, Trader } from './types.ts';
 
 export function num(v: unknown): number | null {
   if (v === null || v === undefined || v === '') return null;
@@ -80,4 +80,39 @@ export function parseTopTraders(json: unknown): Trader[] {
     realizedPnlUsd: num(t.realized_pnl_usd),
     unrealizedPnlUsd: num(t.unrealized_pnl_usd),
   }));
+}
+
+interface Many {
+  data?: Array<{ attributes?: Attrs }>;
+  meta?: { next_cursor?: string | null };
+}
+
+/**
+ * Trades for one token. CoinGecko's `kind` is relative to the pool's base token, so we
+ * work out the side ourselves: the wallet bought `mint` if it received it, sold if it sent it.
+ */
+export function parseTrades(json: unknown, mint: string): { trades: Trade[]; nextCursor: string | null } {
+  const body = json as Many;
+  const trades: Trade[] = [];
+  for (const row of body.data ?? []) {
+    const a = row.attributes ?? {};
+    const received = a.to_token_address === mint;
+    const sent = a.from_token_address === mint;
+    if (!received && !sent) continue;
+    const amount = num(received ? a.to_token_amount : a.from_token_amount);
+    const priceUsd = num(received ? a.price_to_in_usd : a.price_from_in_usd);
+    if (amount === null || priceUsd === null || amount <= 0) continue;
+    trades.push({
+      timestamp: Date.parse(String(a.block_timestamp)),
+      txHash: String(a.tx_hash),
+      wallet: String(a.tx_from_address),
+      side: received ? 'buy' : 'sell',
+      amount,
+      priceUsd,
+      valueUsd: num(a.volume_in_usd) ?? amount * priceUsd,
+      pool: String(a.pool_address ?? ''),
+      dex: String(a.pool_dex ?? ''),
+    });
+  }
+  return { trades, nextCursor: body.meta?.next_cursor ?? null };
 }
