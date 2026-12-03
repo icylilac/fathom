@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { cg } from './cg/client.ts';
 import { holderCoverage, MINT_RE, type HolderCoverage } from './cg/coverage.ts';
 import { parseInfo, parseTopHolders, parseToken } from './cg/parse.ts';
@@ -17,8 +17,14 @@ interface Check {
 
 const usd = (n: number | null) => (n === null ? 'n/a' : n >= 1 ? `$${n.toLocaleString('en-US', { maximumFractionDigits: 2 })}` : `$${n.toPrecision(3)}`);
 
+/** `?mint=<address>` opens the app with that token checked, so a check can be linked. */
+function initialMint(): string | null {
+  const m = new URLSearchParams(window.location.search).get('mint');
+  return m && MINT_RE.test(m) ? m : null;
+}
+
 export function App() {
-  const [mint, setMint] = useState(PRESETS[0]!.mint);
+  const [mint, setMint] = useState(() => initialMint() ?? PRESETS[0]!.mint);
   const [check, setCheck] = useState<Check | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -53,6 +59,12 @@ export function App() {
       setBusy(false);
     }
   }
+
+  useEffect(() => {
+    const m = initialMint();
+    if (m) void run(m);
+    // Runs once on load for a linked token.
+  }, []);
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();
