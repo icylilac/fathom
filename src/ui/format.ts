@@ -10,6 +10,8 @@ export function usd(n: number | null | undefined): string {
 /** 0–100 in, "12.3%" out; one decimal below 10, none above. */
 export function pct(n: number | null | undefined): string {
   if (n === null || n === undefined || !Number.isFinite(n)) return 'n/a';
+  // Old, huge-supply tokens price a sliver of supply; "0.0%" would read as none at all.
+  if (n > 0 && n < 0.05) return '<0.1%';
   return `${n.toFixed(Math.abs(n) < 10 ? 1 : 0)}%`;
 }
 

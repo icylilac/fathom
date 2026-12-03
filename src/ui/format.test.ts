@@ -15,6 +15,8 @@ describe('format', () => {
     expect(pct(7.25)).toBe('7.3%');
     expect(pct(74.6)).toBe('75%');
     expect(pct(null)).toBe('n/a');
+    expect(pct(0.004)).toBe('<0.1%');
+    expect(pct(0)).toBe('0.0%');
   });
 
   it('signs ratios', () => {
