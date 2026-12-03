@@ -218,3 +218,28 @@ footer {
 .chart .profile .over {
   fill: var(--dusk);
 }
+.chart .hit {
+  fill: transparent;
+  cursor: crosshair;
+}
+.chart .hover line {
+  stroke: var(--muted);
+  stroke-width: 1;
+}
+.chart .hover circle {
+  fill: var(--ink);
+  stroke: var(--bg);
+  stroke-width: 2;
+}
+.chart .hover rect {
+  fill: var(--panel);
+  stroke: #3a2842;
+}
+.chart .hover text {
+  fill: var(--muted);
+}
+.chart .hover .strong {
+  fill: var(--ink);
+  font-weight: 600;
+  font-size: 14px;
+}

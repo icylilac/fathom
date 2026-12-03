@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Wall } from '../basis/walls.ts';
 import type { Candle } from '../cg/types.ts';
-import { priceDomain, spreadLabels, wallsInView } from './chartModel.ts';
+import { nearestIndex, priceDomain, spreadLabels, wallsInView } from './chartModel.ts';
 
 const candle = (l: number, h: number): Candle => ({ t: 1, o: l, h, l, c: h, v: 0 });
 const wall = (priceUsd: number): Wall => ({ priceUsd, lo: priceUsd, hi: priceUsd, amount: 1, holders: 1, share: 1, supplyPct: null, strength: 1, distance: 0 });
@@ -43,5 +43,16 @@ describe('spreadLabels', () => {
 
   it('leaves spaced labels alone', () => {
     expect(spreadLabels([10, 100], 10, 0, 200)).toEqual([10, 100]);
+  });
+});
+
+describe('nearestIndex', () => {
+  it('finds the closest point for the hover crosshair', () => {
+    expect(nearestIndex([0, 10, 20, 30], 14)).toBe(1);
+    expect(nearestIndex([0, 10, 20, 30], 16)).toBe(2);
+    expect(nearestIndex([0, 10, 20, 30], -5)).toBe(0);
+    expect(nearestIndex([0, 10, 20, 30], 99)).toBe(3);
+    expect(nearestIndex([5], 0)).toBe(0);
+    expect(nearestIndex([], 0)).toBeNull();
   });
 });

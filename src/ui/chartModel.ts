@@ -56,3 +56,16 @@ export function spreadLabels(ys: readonly number[], gap: number, top: number, bo
   for (const { y, i } of order) out[i] = Math.max(top, y);
   return out;
 }
+
+/** Index of the sorted x position closest to `px`, or null for an empty list. */
+export function nearestIndex(xs: readonly number[], px: number): number | null {
+  if (!xs.length) return null;
+  let lo = 0;
+  let hi = xs.length - 1;
+  while (hi - lo > 1) {
+    const mid = (lo + hi) >> 1;
+    if (xs[mid]! < px) lo = mid;
+    else hi = mid;
+  }
+  return Math.abs(xs[lo]! - px) <= Math.abs(xs[hi]! - px) ? lo : hi;
+}
