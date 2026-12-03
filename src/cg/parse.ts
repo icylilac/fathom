@@ -112,6 +112,7 @@ export function parseTrades(json: unknown, mint: string): { trades: Trade[]; nex
       valueUsd: num(a.volume_in_usd) ?? amount * priceUsd,
       pool: String(a.pool_address ?? ''),
       dex: String(a.pool_dex ?? ''),
+      anomalous: a.is_anomalous === true,
     });
   }
   return { trades, nextCursor: body.meta?.next_cursor ?? null };
