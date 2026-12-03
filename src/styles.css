@@ -379,3 +379,11 @@ button.inline {
 .notes li + li {
   margin-top: 6px;
 }
+button.primary {
+  background: var(--rose);
+  color: var(--bg);
+}
+button.primary:hover:not(:disabled) {
+  background: #ffb3c1;
+  border-color: #ffb3c1;
+}
