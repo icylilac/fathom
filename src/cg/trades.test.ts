@@ -20,7 +20,19 @@ describe('parseTrades', () => {
 
   it('reads a sell when the wallet sent the token', () => {
     const json = {
-      data: [{ attributes: { from_token_address: MINT, to_token_address: 'SOL', from_token_amount: '10', price_from_in_usd: '0.5', tx_from_address: 'W', block_timestamp: '2026-12-03T00:00:00Z', tx_hash: 'h' } }],
+      data: [
+        {
+          attributes: {
+            from_token_address: MINT,
+            to_token_address: 'SOL',
+            from_token_amount: '10',
+            price_from_in_usd: '0.5',
+            tx_from_address: 'W',
+            block_timestamp: '2026-12-03T00:00:00Z',
+            tx_hash: 'h',
+          },
+        },
+      ],
     };
     const [t] = parseTrades(json, MINT).trades;
     expect(t).toMatchObject({ side: 'sell', amount: 10, priceUsd: 0.5, valueUsd: 5, wallet: 'W' });
