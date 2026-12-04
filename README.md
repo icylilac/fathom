@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://fathom-omega-bice.vercel.app"><b>Try Fathom</b></a> ·
+  <a href="https://fathomsolana.xyz"><b>Try Fathom</b></a> ·
   <a href="#what-you-get">What you get</a> ·
   <a href="#roadmap">Roadmap</a>
 </p>
