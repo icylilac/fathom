@@ -142,7 +142,7 @@ function StandCards({ analysis: a, view, stand: s }: { analysis: Analysis; view:
                 : `${signedPct(pl.returnPct)} above your average`
               : ''}
           </div>
-          {p.realizedUsd !== null && <div className="sub">Realized so far: {usd(p.realizedUsd)}</div>}
+          {p.realizedUsd !== null && Math.abs(p.realizedUsd) >= 0.01 && <div className="sub">Realized so far: {usd(p.realizedUsd)}</div>}
         </div>
 
         <div className="card">

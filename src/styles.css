@@ -499,6 +499,7 @@ button.small {
 }
 .stand-grid {
   margin-top: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
 }
 .stand-grid .card {
   background: var(--bg);
