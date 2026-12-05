@@ -41,7 +41,8 @@ export function basisConfidence(p: PositionPart): BasisConfidence {
     case 'rpc': {
       const r = p.reconstruction;
       if (!r) return 'low';
-      if (r.complete) return 'good';
+      // Tokens that arrived by transfer are valued at the market, not at what anyone paid for them.
+      if (r.complete) return r.pricedBy.market > 0.5 ? 'partial' : 'good';
       return r.explained >= 0.5 ? 'partial' : 'low';
     }
     default:

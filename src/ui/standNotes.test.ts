@@ -47,6 +47,7 @@ describe('basisConfidence', () => {
   it('grades a rebuilt basis by completeness', () => {
     const at = (r: Partial<Reconstruction>) => basisConfidence({ balance: 100, source: 'rpc', listed: listed(), reconstruction: recon(r), history });
     expect(at({ complete: true })).toBe('good');
+    expect(at({ complete: true, pricedBy: { usd: 0, sol: 0.2, market: 0.8 } })).toBe('partial');
     expect(at({ complete: false, explained: 0.7 })).toBe('partial');
     expect(at({ complete: false, explained: 0.2 })).toBe('low');
   });
