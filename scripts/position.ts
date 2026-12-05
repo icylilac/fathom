@@ -132,10 +132,13 @@ function print(a: Analysis, p: WalletPosition) {
   log(`  calls        ${p.calls.rpc} RPC, ${p.calls.cg} CoinGecko for the wallet (plus ${a.calls} for the token)`);
 }
 
+const analyses = new Map<string, Analysis>();
 for (let i = 0; i < args.length; i += 2) {
   const [mint, wallet] = [args[i]!, args[i + 1]!];
   try {
-    const a = await loadAnalysis(cg, mint);
+    // One analysis per token, shared by every wallet checked against it.
+    const a = analyses.get(mint) ?? (await loadAnalysis(cg, mint));
+    analyses.set(mint, a);
     print(a, await loadPosition(rpc, cg, a, wallet, { rebuild }));
   } catch (err) {
     log(`\n${mint} / ${wallet}: failed (${String(err).slice(0, 160)})`);
