@@ -387,3 +387,91 @@ button.primary:hover:not(:disabled) {
   background: #ffb3c1;
   border-color: #ffb3c1;
 }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.muted {
+  color: var(--muted);
+  font-size: 13px;
+}
+button.small {
+  height: 36px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+/* Where you stand */
+.stand {
+  margin-top: 14px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: var(--panel);
+  border: 1px solid #3a2842;
+}
+.stand-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.stand-head h3 {
+  margin: 0;
+  font:
+    500 18px 'Inter Tight',
+    sans-serif;
+}
+.stand > .note {
+  margin: 10px 0 0;
+}
+.wallet-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.wallet-bar button.connect {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.wallet-bar img {
+  border-radius: 4px;
+}
+.wallet-bar .paste {
+  display: flex;
+  gap: 8px;
+}
+.wallet-bar .paste input {
+  width: min(360px, 60vw);
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 18px;
+  border: 1px solid var(--dusk);
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    14px Inter,
+    sans-serif;
+}
+.wallet-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 18px;
+  background: var(--bg);
+  font:
+    500 14px Inter,
+    sans-serif;
+}
+.wallet-error {
+  flex-basis: 100%;
+  color: #ffd0d8;
+  font-size: 13px;
+}

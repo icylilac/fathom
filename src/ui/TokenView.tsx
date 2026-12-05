@@ -9,6 +9,7 @@ import { compact, pct, signedPct, usd } from './format.ts';
 import { coverageBanner, dataNotes } from './notes.ts';
 import { PriceChart } from './PriceChart.tsx';
 import { useAnalysis } from './useAnalysis.ts';
+import { WalletBar, type ChosenWallet } from './WalletBar.tsx';
 
 export interface TokenViewProps {
   mint: string;
@@ -58,6 +59,7 @@ function Loading({ progress }: { progress: Progress | null }) {
 }
 
 function Ready({ analysis: a }: { analysis: Analysis }) {
+  const [chosen, setChosen] = useState<ChosenWallet | null>(null);
   const w = a.waterline;
   const nearest = a.walls[0];
   const banner = coverageBanner(a);
@@ -104,6 +106,19 @@ function Ready({ analysis: a }: { analysis: Analysis }) {
           <div className="sub">Confidence: {a.confidence}</div>
         </div>
       </div>
+
+      <section className="stand" aria-labelledby="stand-title">
+        <div className="stand-head">
+          <h3 id="stand-title">Where you stand</h3>
+          <WalletBar chosen={chosen} onChange={setChosen} />
+        </div>
+        {!chosen && (
+          <p className="note">
+            Connect a wallet, or paste any address, to see your position on this map: what you paid against other holders, how far you are from breaking even,
+            and how your entry compares with the best traders. Fathom only reads the public address.
+          </p>
+        )}
+      </section>
 
       <div className="chart-card">
         <PriceChart candles={a.candles} priceUsd={a.token.priceUsd} waterlineUsd={w.priceUsd} walls={a.walls} profile={a.profile} />
