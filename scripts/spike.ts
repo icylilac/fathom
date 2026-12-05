@@ -31,7 +31,7 @@ const FIXED = [
 ];
 const SKIP = new Set([
   'So11111111111111111111111111111111111111112',
-  'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wNEGtjjiK8hxp',
+  'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',
   'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY4ZQNJbpFm3XmCV',
 ]);
 
