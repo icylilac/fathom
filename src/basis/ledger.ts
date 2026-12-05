@@ -30,10 +30,16 @@ export function chronological(trades: readonly Trade[]): Trade[] {
 export function replayTape(trades: readonly Trade[]): Map<string, TapePosition> {
   const books = new Map<string, Book>();
   for (const t of chronological(trades)) {
-    if (t.anomalous || !(t.amount > 0) || !(t.priceUsd > 0)) continue;
+    // A transfer out needs no price: it only reduces the position.
+    const priced = t.priceUsd > 0 || (t.transfer === true && t.side === 'sell');
+    if (t.anomalous || !(t.amount > 0) || !priced) continue;
     let b = books.get(t.wallet);
     if (!b) {
-      b = { qty: 0, cost: 0, pos: { wallet: t.wallet, amount: 0, avgBuyUsd: null, bought: 0, boughtUsd: 0, sold: 0, unseenSold: 0, trades: 0 } };
+      b = {
+        qty: 0,
+        cost: 0,
+        pos: { wallet: t.wallet, amount: 0, avgBuyUsd: null, bought: 0, boughtUsd: 0, sold: 0, unseenSold: 0, realizedUsd: 0, trades: 0 },
+      };
       books.set(t.wallet, b);
     }
     b.pos.trades++;
@@ -44,6 +50,8 @@ export function replayTape(trades: readonly Trade[]): Map<string, TapePosition> 
       b.pos.boughtUsd += t.amount * t.priceUsd;
     } else {
       b.pos.sold += t.amount;
+      // Only the part we saw bought has a known cost; a transfer out realizes nothing.
+      if (!t.transfer && b.qty > 0) b.pos.realizedUsd += Math.min(t.amount, b.qty) * (t.priceUsd - b.cost / b.qty);
       if (t.amount >= b.qty * (1 - CLOSE_EPS)) {
         // Sold all we saw them buy, and possibly more: the excess came from inventory we never saw.
         b.pos.unseenSold += Math.max(0, t.amount - b.qty);

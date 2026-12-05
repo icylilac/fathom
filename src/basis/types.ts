@@ -20,6 +20,8 @@ export interface TapePosition {
   sold: number;
   /** Tokens sold beyond what we saw bought: inventory from before the window or from transfers. */
   unseenSold: number;
+  /** Profit or loss on sells against the average cost at the time, for the part of each sell we saw bought. */
+  realizedUsd: number;
   trades: number;
 }
 
