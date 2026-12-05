@@ -3,8 +3,8 @@ import { holder, trade, trader } from '../basis/__fixtures__/make.ts';
 import type { CgClient, Query } from '../cg/client.ts';
 import type { Candle, TokenMarket } from '../cg/types.ts';
 import { HttpError } from '../lib/retry.ts';
-import { fakeRpc, type FakeTx } from '../solana/__fixtures__/fakeRpc.ts';
-import { dailyCandles, joinCandles, loadPosition, type PositionProgress } from './position.ts';
+import { fakeRpc, USDC, type FakeTx } from '../solana/__fixtures__/fakeRpc.ts';
+import { dailyCandles, joinCandles, loadPosition, solCandles, type PositionProgress } from './position.ts';
 
 const MINT = 'M1nt';
 const WALLET = 'W';
@@ -35,7 +35,15 @@ const ohlcv = (price: number, before = Infinity) => ({
   },
 });
 
-/** Answers daily candles: the token at $2, SOL at $50. */
+const SOL = 'So11111111111111111111111111111111111111112';
+const pool = (address: string, base: string, quote: string, reserve: number) => ({
+  attributes: { address, reserve_in_usd: String(reserve) },
+  relationships: { base_token: { data: { id: `solana_${base}` } }, quote_token: { data: { id: `solana_${quote}` } } },
+});
+/** SOL's pools as CoinGecko lists them: a fake pool with made-up reserves on top, the real SOL/USDC below. */
+const solPools = { data: [pool('FAKE', SOL, 'XMRfake', 2e9), pool('SOLUSDC', SOL, USDC, 1.3e7), pool('USDCSOL', USDC, SOL, 5e7)] };
+
+/** Answers daily candles: the token at $2, the SOL/USDC pool at $50, the fake pool at $9999. */
 function fakeCg(missing = false): CgClient & { log: Array<[string, Query]> } {
   const log: Array<[string, Query]> = [];
   return {
@@ -46,8 +54,11 @@ function fakeCg(missing = false): CgClient & { log: Array<[string, Query]> } {
     async get<T>(path: string, query: Query = {}) {
       log.push([path, query]);
       if (missing) throw new HttpError(404, 'not found');
+      if (path.endsWith(`/tokens/${SOL}/pools`)) return solPools as T;
       const before = typeof query.before_timestamp === 'number' ? query.before_timestamp : Infinity;
-      return (path.includes('So11111111111111111111111111111111111111112') ? ohlcv(50, before) : ohlcv(2, before)) as T;
+      if (path.includes('/pools/SOLUSDC/')) return ohlcv(50, before) as T;
+      if (path.includes(SOL) || path.includes('FAKE')) return ohlcv(9999, before) as T;
+      return ohlcv(2, before) as T;
     },
   };
 }
@@ -96,7 +107,7 @@ describe('loadPosition', () => {
     expect(p.reconstruction!.complete).toBe(true);
     expect(p.history!.reachedStart).toBe(true);
     expect(p.firstBuy).toBe(at(1) * 1000);
-    expect(new Set(cg.log.map(([path]) => path.split('/')[4]))).toEqual(new Set([MINT, 'So11111111111111111111111111111111111111112']));
+    expect(new Set(cg.log.map(([path]) => path.split('/')[4]))).toEqual(new Set([MINT, SOL, 'SOLUSDC']));
     expect(stages[0]).toBe('balance');
     expect(stages).toContain('history');
     expect(stages.at(-1)).toBe('done');
@@ -148,6 +159,21 @@ describe('dailyCandles', () => {
     const cg = fakeCg();
     expect(await dailyCandles(cg, MINT, 1)).toHaveLength(10);
     expect(cg.calls).toBe(1);
+  });
+});
+
+describe('solCandles', () => {
+  it('prices SOL from its deepest SOL/USDC pool, not the token’s top pool', async () => {
+    const cg = fakeCg();
+    const candles = await solCandles(cg);
+    expect(candles.every((c) => c.c === 50)).toBe(true);
+    expect(cg.log.slice(1).every(([path]) => path.includes('/pools/SOLUSDC/ohlcv/day'))).toBe(true);
+  });
+
+  it('gives up quietly when there is no dollar pool', async () => {
+    const cg = fakeCg();
+    cg.get = (async () => ({ data: [] })) as typeof cg.get;
+    expect(await solCandles(cg)).toEqual([]);
   });
 });
 
