@@ -51,8 +51,10 @@ For Bitcoin and Ethereum, tools like Glassnode show this clearly. For the thousa
 
 Paste any Solana token and Fathom draws its **waterline** and **breakeven walls** over the last 30 days of price, with how much of the supply is underwater.
 
+Then connect a wallet (Phantom, Solflare, Backpack or any Wallet Standard wallet), or paste any address, and Fathom puts it **on the map**: what you paid against everyone else, how far you are from breaking even, the sellers waiting between here and your breakeven, and how your entry compares with the token's most profitable traders. A "you" line marks your average on the chart. Fathom only reads the public address; it never asks to sign anything.
+
 <p align="center">
-  <img src="docs/images/token-view-day2.png" alt="Fathom's token view: the waterline and breakeven walls over the price, with the underwater share and coverage" width="85%" />
+  <img src="docs/images/token-view-day3.png" alt="Fathom's token view with a wallet placed on the map: its P/L, rank among holders, sellers ahead of it and the best traders, and a 'you' line on the chart" width="85%" />
 </p>
 
 How it works, briefly:
@@ -61,6 +63,8 @@ How it works, briefly:
 - **Average cost, not FIFO.** A holder breaks even at the average they paid for what they still hold, and that is also how CoinGecko reports it, so the sources line up.
 - **Walls are clusters.** Fathom buckets underwater buy prices and finds the peaks: the levels where many holders would get their money back at once.
 - **It tells you how much to trust it.** Every view shows how much of the supply has a known buy price, and warns when that share is low. For old tokens like BONK it is a sliver, and Fathom says so. See the [live check](docs/waterline-check.md).
+- **Your own buy price, from the best source there is.** CoinGecko's top holders or top traders if they list you, the trade tape if you traded recently, and otherwise your own transactions read from Solana: each swap priced from the USDC or SOL you paid, transfers at the market price. Fathom says which source it used and how much of your balance it explains, and you can type your real entry if you know better. See the [position check](docs/position-check.md).
+- **"Where you stand" is about supply, not wallets.** "You bought lower than 68%" means 68% of the priced supply held by others paid more than you did.
 
 One early finding shaped the plan: for most tokens, the largest holders' buy prices aren't published anywhere. So Fathom reconstructs them from each token's trading history instead.
 
@@ -68,7 +72,7 @@ One early finding shaped the plan: for most tokens, the largest holders' buy pri
 
 - [x] Live token data check
 - [x] The waterline and breakeven walls for any token
-- [ ] Wallet connect and "where you stand"
+- [x] Wallet connect and "where you stand"
 - [ ] Cheapest exit across pools
 - [ ] One-click snapshots on Solana, with a public verify page
 - [ ] The Waterline Board: trending tokens ranked by how many holders are underwater
@@ -82,10 +86,13 @@ Solana for wallets and verifiable snapshots, and CoinGecko's onchain data for pr
 
 ```bash
 pnpm install
-cp .env.example .env   # add a CoinGecko API key
+cp .env.example .env   # add a CoinGecko API key (and optionally SOLANA_RPC_URL)
 pnpm dev
 pnpm waterline         # print the waterline for a few live tokens
+pnpm position <mint> <wallet>   # print where a wallet stands in a token
 ```
+
+Wallet lookups go through `/api/rpc`, a small edge proxy that forwards only three read-only Solana calls. It uses public mainnet unless `SOLANA_RPC_URL` is set; a keyed RPC makes long wallet histories faster.
 
 ## Credits
 
