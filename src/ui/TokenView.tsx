@@ -10,6 +10,7 @@ import { coverageBanner, dataNotes } from './notes.ts';
 import { PriceChart } from './PriceChart.tsx';
 import { useAnalysis } from './useAnalysis.ts';
 import { WalletBar, type ChosenWallet } from './WalletBar.tsx';
+import { readWallet, replaceWallet } from './walletUrl.ts';
 
 export interface TokenViewProps {
   mint: string;
@@ -59,7 +60,15 @@ function Loading({ progress }: { progress: Progress | null }) {
 }
 
 function Ready({ analysis: a }: { analysis: Analysis }) {
-  const [chosen, setChosen] = useState<ChosenWallet | null>(null);
+  // A linked `&wallet=` opens read-only; a connected wallet is written back so the view can be shared.
+  const [chosen, setChosenState] = useState<ChosenWallet | null>(() => {
+    const address = readWallet(window.location.search);
+    return address ? { address, via: null } : null;
+  });
+  const setChosen = (next: ChosenWallet | null) => {
+    setChosenState(next);
+    replaceWallet(next?.address ?? null);
+  };
   const w = a.waterline;
   const nearest = a.walls[0];
   const banner = coverageBanner(a);
