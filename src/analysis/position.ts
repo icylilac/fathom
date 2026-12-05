@@ -52,12 +52,24 @@ type AnalysisPart = Pick<Analysis, 'token' | 'holders' | 'traders' | 'trades' | 
 
 const NET = 'onchain/networks/solana';
 
-/** Daily candles for a token, up to 1000 days, oldest first. Empty when CoinGecko has none. */
-async function dailyCandles(cg: CgClient, mint: string): Promise<Candle[]> {
+/**
+ * Daily candles for a token, oldest first. CoinGecko returns about six months a call, so older
+ * history takes more pages, up to `pages`. Empty when CoinGecko has none.
+ */
+export async function dailyCandles(cg: CgClient, mint: string, pages = 3): Promise<Candle[]> {
+  let out: Candle[] = [];
   try {
-    return parseOhlcv(await cg.get(`${NET}/tokens/${mint}/ohlcv/day`, { limit: 1000 }));
+    for (let i = 0; i < pages; i++) {
+      const before = out[0]?.t;
+      const page = parseOhlcv(await cg.get(`${NET}/tokens/${mint}/ohlcv/day`, { limit: 1000, before_timestamp: before })).filter(
+        (c) => before === undefined || c.t < before,
+      );
+      if (!page.length) break;
+      out = [...page, ...out];
+    }
+    return out;
   } catch (err) {
-    if ((err as { status?: number }).status === 404) return [];
+    if ((err as { status?: number }).status === 404) return out;
     throw err;
   }
 }

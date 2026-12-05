@@ -4,7 +4,7 @@ import type { CgClient, Query } from '../cg/client.ts';
 import type { Candle, TokenMarket } from '../cg/types.ts';
 import { HttpError } from '../lib/retry.ts';
 import { fakeRpc, type FakeTx } from '../solana/__fixtures__/fakeRpc.ts';
-import { joinCandles, loadPosition, type PositionProgress } from './position.ts';
+import { dailyCandles, joinCandles, loadPosition, type PositionProgress } from './position.ts';
 
 const MINT = 'M1nt';
 const WALLET = 'W';
@@ -24,8 +24,15 @@ const token: TokenMarket = {
   liquidityUsd: null,
 };
 
-const ohlcv = (price: number) => ({
-  data: { attributes: { ohlcv_list: Array.from({ length: 10 }, (_, d) => [(100 - d) * DAY, price, price, price, price, 1]) } },
+/** Days 81–100 at a flat price, served newest first, ten days a page, like CoinGecko pages by `before_timestamp`. */
+const ohlcv = (price: number, before = Infinity) => ({
+  data: {
+    attributes: {
+      ohlcv_list: Array.from({ length: 20 }, (_, d) => [(100 - d) * DAY, price, price, price, price, 1])
+        .filter(([t]) => t! < before)
+        .slice(0, 10),
+    },
+  },
 });
 
 /** Answers daily candles: the token at $2, SOL at $50. */
@@ -39,7 +46,8 @@ function fakeCg(missing = false): CgClient & { log: Array<[string, Query]> } {
     async get<T>(path: string, query: Query = {}) {
       log.push([path, query]);
       if (missing) throw new HttpError(404, 'not found');
-      return (path.includes('So11111111111111111111111111111111111111112') ? ohlcv(50) : ohlcv(2)) as T;
+      const before = typeof query.before_timestamp === 'number' ? query.before_timestamp : Infinity;
+      return (path.includes('So11111111111111111111111111111111111111112') ? ohlcv(50, before) : ohlcv(2, before)) as T;
     },
   };
 }
@@ -88,7 +96,7 @@ describe('loadPosition', () => {
     expect(p.reconstruction!.complete).toBe(true);
     expect(p.history!.reachedStart).toBe(true);
     expect(p.firstBuy).toBe(at(1) * 1000);
-    expect(cg.log.map(([path]) => path.split('/')[4])).toEqual([MINT, 'So11111111111111111111111111111111111111112']);
+    expect(new Set(cg.log.map(([path]) => path.split('/')[4]))).toEqual(new Set([MINT, 'So11111111111111111111111111111111111111112']));
     expect(stages[0]).toBe('balance');
     expect(stages).toContain('history');
     expect(stages.at(-1)).toBe('done');
@@ -98,7 +106,7 @@ describe('loadPosition', () => {
     const txs: FakeTx[] = [{ signature: 'a', slot: 1, blockTime: at(1), account: 'ATA', before: 0, after: 100, usd: -150 }];
     const cg = fakeCg();
     await loadPosition(fakeRpc(WALLET, MINT, [{ address: 'ATA', amount: 100 }], txs), cg, analysis(), WALLET);
-    expect(cg.log).toHaveLength(1);
+    expect(cg.log.every(([path]) => path.includes(MINT))).toBe(true);
   });
 
   it('still values transfers without candles as unpriced, rather than failing', async () => {
@@ -114,6 +122,23 @@ describe('loadPosition', () => {
     const p = await loadPosition(rpc, fakeCg(), analysis({ holders: [holder(WALLET, 500, 0.4)] }), WALLET);
     expect(p).toMatchObject({ balance: 0, accounts: 0, avgBuyUsd: null, source: null });
     expect(p.calls.rpc).toBe(1);
+  });
+});
+
+describe('dailyCandles', () => {
+  it('pages back with before_timestamp until CoinGecko runs out', async () => {
+    const cg = fakeCg();
+    const candles = await dailyCandles(cg, MINT);
+    expect(candles).toHaveLength(20);
+    expect(candles[0]!.t).toBe(81 * DAY);
+    expect(candles.at(-1)!.t).toBe(100 * DAY);
+    expect(cg.log.map(([, q]) => q.before_timestamp)).toEqual([undefined, 91 * DAY, 81 * DAY]);
+  });
+
+  it('stops at the page cap', async () => {
+    const cg = fakeCg();
+    expect(await dailyCandles(cg, MINT, 1)).toHaveLength(10);
+    expect(cg.calls).toBe(1);
   });
 });
 
