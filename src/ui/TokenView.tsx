@@ -2,13 +2,16 @@
  * The token view: where holders bought, how much of the supply is underwater, and the price
  * levels where they get back to even.
  */
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { Analysis, Progress } from '../analysis/load.ts';
 import type { Wall } from '../basis/walls.ts';
 import { compact, pct, signedPct, usd } from './format.ts';
 import { coverageBanner, dataNotes } from './notes.ts';
 import { PriceChart } from './PriceChart.tsx';
+import { StandPanel } from './StandPanel.tsx';
+import { standView } from './standView.ts';
 import { useAnalysis } from './useAnalysis.ts';
+import { usePosition } from './usePosition.ts';
 import { WalletBar, type ChosenWallet } from './WalletBar.tsx';
 import { readWallet, replaceWallet } from './walletUrl.ts';
 
@@ -65,10 +68,15 @@ function Ready({ analysis: a }: { analysis: Analysis }) {
     const address = readWallet(window.location.search);
     return address ? { address, via: null } : null;
   });
+  const [attempt, setAttempt] = useState(0);
+  const [manualUsd, setManualUsd] = useState<number | null>(null);
   const setChosen = (next: ChosenWallet | null) => {
     setChosenState(next);
+    setManualUsd(null);
     replaceWallet(next?.address ?? null);
   };
+  const position = usePosition(a, chosen?.address ?? null, attempt);
+  const view = useMemo(() => (position.status === 'ready' ? standView(a, position.position, manualUsd) : null), [a, position, manualUsd]);
   const w = a.waterline;
   const nearest = a.walls[0];
   const banner = coverageBanner(a);
@@ -127,6 +135,7 @@ function Ready({ analysis: a }: { analysis: Analysis }) {
             and how your entry compares with the best traders. Fathom only reads the public address.
           </p>
         )}
+        <StandPanel analysis={a} state={position} view={view} onRetry={() => setAttempt((n) => n + 1)} manualUsd={manualUsd} onManual={setManualUsd} />
       </section>
 
       <div className="chart-card">

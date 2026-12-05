@@ -475,3 +475,66 @@ button.small {
   color: #ffd0d8;
   font-size: 13px;
 }
+.stand .loading,
+.stand .error {
+  margin-top: 14px;
+  background: var(--bg);
+}
+.stand-grid {
+  margin-top: 14px;
+}
+.stand-grid .card {
+  background: var(--bg);
+}
+.card .value.down {
+  color: var(--rose);
+}
+.chip {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 500;
+  border: 1px solid var(--dusk);
+  color: var(--ink);
+}
+.chip-good {
+  border-color: var(--ink);
+}
+.chip-low {
+  border-color: var(--rose);
+  color: var(--rose);
+}
+.manual {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 14px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.manual input {
+  width: 160px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 18px;
+  border: 1px solid var(--dusk);
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    14px Inter,
+    sans-serif;
+}
+.manual button.inline {
+  margin-left: 0;
+}
+.stand-notes {
+  margin: 14px 0 0;
+  padding-left: 18px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.stand-notes li + li {
+  margin-top: 4px;
+}
