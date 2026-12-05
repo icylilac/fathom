@@ -84,3 +84,25 @@ export function rpcUrl(env: Record<string, string | undefined>): string {
   const url = env.SOLANA_RPC_URL?.trim();
   return url && /^https:\/\//.test(url) ? url : DEFAULT_RPC_URL;
 }
+
+const text = (status: number, body: string, headers: Record<string, string> = {}) =>
+  new Response(body, { status, headers: { 'content-type': 'text/plain', 'cache-control': 'no-store', ...headers } });
+
+/**
+ * Checks one request and forwards it. Shared by the edge function and the Vite dev server, and
+ * kept in this file so neither has to import a sibling without its extension.
+ */
+export async function forwardRpc(req: Request, env: Record<string, string | undefined>, doFetch: typeof fetch = fetch): Promise<Response> {
+  if (req.method !== 'POST') return text(405, 'Method not allowed', { allow: 'POST' });
+  const length = Number(req.headers.get('content-length') ?? 0);
+  if (length > MAX_BODY_BYTES) return text(413, 'Request too large');
+
+  const checked = checkRpcBody(await req.text());
+  if (!checked.ok) return text(checked.status, checked.message);
+
+  const upstream = await doFetch(rpcUrl(env), { method: 'POST', headers: { 'content-type': 'application/json' }, body: checked.body });
+  const headers: Record<string, string> = { 'content-type': upstream.headers.get('content-type') ?? 'application/json', 'cache-control': 'no-store' };
+  const retryAfter = upstream.headers.get('retry-after');
+  if (retryAfter) headers['retry-after'] = retryAfter;
+  return new Response(upstream.body, { status: upstream.status, headers });
+}
