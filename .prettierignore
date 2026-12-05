@@ -3,3 +3,4 @@ node_modules
 pnpm-lock.yaml
 src/cg/__fixtures__
 docs/spike-report.md
+src/solana/__fixtures__/*.json

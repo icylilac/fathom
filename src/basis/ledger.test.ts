@@ -46,6 +46,32 @@ describe('replayTape', () => {
   });
 });
 
+describe('realized profit and loss', () => {
+  it('books each sell against the average cost at the time', () => {
+    const p = replayTape([trade('A', 'buy', 100, 1), trade('A', 'buy', 100, 3), trade('A', 'sell', 50, 4), trade('A', 'sell', 50, 1)]).get('A')!;
+    // Average cost 2: +2 × 50, then −1 × 50.
+    expect(p.realizedUsd).toBeCloseTo(50);
+    expect(p.avgBuyUsd).toBeCloseTo(2);
+  });
+
+  it('only counts the part of a sell that was seen bought', () => {
+    const p = replayTape([trade('A', 'buy', 100, 1), trade('A', 'sell', 300, 2)]).get('A')!;
+    expect(p.realizedUsd).toBeCloseTo(100);
+  });
+
+  it('realizes nothing on a transfer out but still reduces the position', () => {
+    const p = replayTape([trade('A', 'buy', 100, 1), trade('A', 'sell', 40, 9, { transfer: true })]).get('A')!;
+    expect(p.realizedUsd).toBe(0);
+    expect(p.amount).toBe(60);
+    expect(p.avgBuyUsd).toBe(1);
+  });
+
+  it('applies a transfer out even when it has no price', () => {
+    const p = replayTape([trade('A', 'buy', 100, 1), trade('A', 'sell', 40, 0, { transfer: true })]).get('A')!;
+    expect(p.amount).toBe(60);
+  });
+});
+
 describe('chronological', () => {
   it('puts a buy before a sell in the same second', () => {
     const sell = trade('A', 'sell', 5, 1, { timestamp: 50 });

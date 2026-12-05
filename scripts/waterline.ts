@@ -27,7 +27,7 @@ const client = createClient({
 });
 
 const DEFAULTS = ['Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk', 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263'];
-const SKIP = new Set(['So11111111111111111111111111111111111111112', 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wNEGtjjiK8hxp', ...DEFAULTS]);
+const SKIP = new Set(['So11111111111111111111111111111111111111112', 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', ...DEFAULTS]);
 
 async function trending(): Promise<string | null> {
   const json = await client.get<{ data: Array<{ relationships?: { base_token?: { data?: { id?: string } } } }> }>('onchain/networks/solana/trending_pools', {

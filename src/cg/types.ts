@@ -63,6 +63,11 @@ export interface Trade {
   dex: string;
   /** CoinGecko flags trades with implausible prices (thin pools, bad routes). The cost-basis engine skips them. */
   anomalous: boolean;
+  /**
+   * Set on a wallet's own history (never by CoinGecko) when tokens moved without a swap. A transfer out
+   * reduces the position at average cost but realizes no profit or loss.
+   */
+  transfer?: boolean;
 }
 
 export interface Candle {

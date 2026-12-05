@@ -2,13 +2,18 @@
  * The token view: where holders bought, how much of the supply is underwater, and the price
  * levels where they get back to even.
  */
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { Analysis, Progress } from '../analysis/load.ts';
 import type { Wall } from '../basis/walls.ts';
 import { compact, pct, signedPct, usd } from './format.ts';
 import { coverageBanner, dataNotes } from './notes.ts';
 import { PriceChart } from './PriceChart.tsx';
+import { StandPanel } from './StandPanel.tsx';
+import { standView } from './standView.ts';
 import { useAnalysis } from './useAnalysis.ts';
+import { usePosition } from './usePosition.ts';
+import { WalletBar, type ChosenWallet } from './WalletBar.tsx';
+import { readWallet, replaceWallet } from './walletUrl.ts';
 
 export interface TokenViewProps {
   mint: string;
@@ -58,6 +63,20 @@ function Loading({ progress }: { progress: Progress | null }) {
 }
 
 function Ready({ analysis: a }: { analysis: Analysis }) {
+  // A linked `&wallet=` opens read-only; a connected wallet is written back so the view can be shared.
+  const [chosen, setChosenState] = useState<ChosenWallet | null>(() => {
+    const address = readWallet(window.location.search);
+    return address ? { address, via: null } : null;
+  });
+  const [attempt, setAttempt] = useState(0);
+  const [manualUsd, setManualUsd] = useState<number | null>(null);
+  const setChosen = (next: ChosenWallet | null) => {
+    setChosenState(next);
+    setManualUsd(null);
+    replaceWallet(next?.address ?? null);
+  };
+  const position = usePosition(a, chosen?.address ?? null, attempt);
+  const view = useMemo(() => (position.status === 'ready' ? standView(a, position.position, manualUsd) : null), [a, position, manualUsd]);
   const w = a.waterline;
   const nearest = a.walls[0];
   const banner = coverageBanner(a);
@@ -105,8 +124,29 @@ function Ready({ analysis: a }: { analysis: Analysis }) {
         </div>
       </div>
 
+      <section className="stand" aria-labelledby="stand-title">
+        <div className="stand-head">
+          <h3 id="stand-title">Where you stand</h3>
+          <WalletBar chosen={chosen} onChange={setChosen} />
+        </div>
+        {!chosen && (
+          <p className="note">
+            Connect a wallet, or paste any address, to see your position on this map: what you paid against other holders, how far you are from breaking even,
+            and how your entry compares with the best traders. Fathom only reads the public address.
+          </p>
+        )}
+        <StandPanel analysis={a} state={position} view={view} onRetry={() => setAttempt((n) => n + 1)} manualUsd={manualUsd} onManual={setManualUsd} />
+      </section>
+
       <div className="chart-card">
-        <PriceChart candles={a.candles} priceUsd={a.token.priceUsd} waterlineUsd={w.priceUsd} walls={a.walls} profile={a.profile} />
+        <PriceChart
+          candles={a.candles}
+          priceUsd={a.token.priceUsd}
+          waterlineUsd={w.priceUsd}
+          walls={a.walls}
+          profile={a.profile}
+          youUsd={view && !view.empty ? view.position.avgBuyUsd : null}
+        />
       </div>
 
       <WallTable walls={a.walls} />

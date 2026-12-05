@@ -11,17 +11,21 @@ export interface DomainInput {
   priceUsd: number | null;
   waterlineUsd: number | null;
   walls: readonly Wall[];
+  /** The connected wallet's average buy price, drawn as "you". */
+  youUsd?: number | null;
 }
 
 /** Walls further than this multiple of the traded range are listed but not drawn, so they can't flatten the chart. */
 export const MAX_WALL_REACH = 8;
 
-export function priceDomain({ candles, priceUsd, waterlineUsd, walls }: DomainInput): [number, number] | null {
+export function priceDomain({ candles, priceUsd, waterlineUsd, walls, youUsd = null }: DomainInput): [number, number] | null {
   const traded = [...candles.flatMap((c) => [c.l, c.h]), ...(priceUsd !== null ? [priceUsd] : [])].filter((v) => v > 0);
   if (!traded.length && waterlineUsd === null) return null;
   const tLo = traded.length ? Math.min(...traded) : waterlineUsd!;
   const tHi = traded.length ? Math.max(...traded) : waterlineUsd!;
   const extra = [waterlineUsd, ...walls.map((w) => w.priceUsd)].filter((v): v is number => v !== null && v > 0 && v <= tHi * MAX_WALL_REACH);
+  // Your price is drawn if it is within the same reach of the traded range, above or below it.
+  if (youUsd !== null && youUsd > 0 && youUsd <= tHi * MAX_WALL_REACH && youUsd >= tLo / MAX_WALL_REACH) extra.push(youUsd);
   const lo = Math.min(tLo, ...extra);
   const hi = Math.max(tHi, ...extra);
   return padDomain([lo, hi]);

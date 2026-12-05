@@ -17,6 +17,8 @@ export interface PriceChartProps {
   walls: readonly Wall[];
   /** Cost-basis profile, drawn as a side histogram: how much supply was bought at each price. */
   profile?: readonly Bin[];
+  /** The chosen wallet's average buy price: a "you are here" line across the chart and a marker on the profile. */
+  youUsd?: number | null;
 }
 
 const W = 960;
@@ -25,9 +27,9 @@ const PLOT = { left: 12, right: 760, top: 20, bottom: 388 };
 const PROFILE = { left: 772, right: 846 };
 const AXIS_X = 912;
 
-export function PriceChart({ candles, priceUsd, waterlineUsd, walls, profile = [] }: PriceChartProps) {
+export function PriceChart({ candles, priceUsd, waterlineUsd, walls, profile = [], youUsd = null }: PriceChartProps) {
   const [hover, setHover] = useState<number | null>(null);
-  const domain = priceDomain({ candles, priceUsd, waterlineUsd, walls });
+  const domain = priceDomain({ candles, priceUsd, waterlineUsd, walls, youUsd });
   if (!domain) return <div className="chart-empty">No price history for this token yet.</div>;
 
   const y = priceScale(domain, [PLOT.bottom, PLOT.top]);
@@ -55,8 +57,10 @@ export function PriceChart({ candles, priceUsd, waterlineUsd, walls, profile = [
   const tipX = hc ? Math.min(x(hc.t) + 10, PLOT.right - 178) : 0;
 
   // Labels sit at the right end of the plot, nudged apart so the waterline and walls never collide.
+  const you = youUsd !== null && youUsd >= domain[0] && youUsd <= domain[1] ? youUsd : null;
   const marks = [
     ...(waterlineUsd !== null ? [{ key: 'waterline', y: y(waterlineUsd), text: `Waterline ${usd(waterlineUsd)}`, cls: 'label-waterline' }] : []),
+    ...(you !== null ? [{ key: 'you', y: y(you), text: `You ${usd(you)}`, cls: 'label-you' }] : []),
     ...shown.map((w) => ({
       key: `wall-${w.priceUsd}`,
       y: y(w.priceUsd),
@@ -119,11 +123,18 @@ export function PriceChart({ candles, priceUsd, waterlineUsd, walls, profile = [
             Bought at
           </text>
         )}
+        {you !== null && (
+          <g className="you-marker" aria-label={`You bought at ${usd(you)}`}>
+            <line x1={PROFILE.left - 4} x2={PROFILE.right} y1={y(you)} y2={y(you)} />
+            <path d={`M${PROFILE.left - 10},${y(you) - 5}L${PROFILE.left - 2},${y(you)}L${PROFILE.left - 10},${y(you) + 5}Z`} />
+          </g>
+        )}
       </g>
 
       {line && <path className="price" d={line} />}
 
       {waterlineUsd !== null && <line className="waterline" x1={PLOT.left} x2={PLOT.right} y1={y(waterlineUsd)} y2={y(waterlineUsd)} />}
+      {you !== null && <line className="you" x1={PLOT.left} x2={PLOT.right} y1={y(you)} y2={y(you)} />}
 
       <g className="labels">
         {marks.map((m, i) => (
@@ -138,7 +149,7 @@ export function PriceChart({ candles, priceUsd, waterlineUsd, walls, profile = [
         <g className="hover" pointerEvents="none">
           <line x1={x(hc.t)} x2={x(hc.t)} y1={PLOT.top} y2={PLOT.bottom} />
           <circle cx={x(hc.t)} cy={y(hc.c)} r={5} />
-          <rect x={tipX} y={PLOT.top + 4} width={168} height={waterlineUsd !== null ? 58 : 40} rx={8} />
+          <rect x={tipX} y={PLOT.top + 4} width={168} height={40 + (waterlineUsd !== null ? 18 : 0) + (you !== null ? 18 : 0)} rx={8} />
           <text x={tipX + 10} y={PLOT.top + 22}>
             {shortDate(hc.t * 1000)}
           </text>
@@ -148,6 +159,11 @@ export function PriceChart({ candles, priceUsd, waterlineUsd, walls, profile = [
           {waterlineUsd !== null && (
             <text x={tipX + 10} y={PLOT.top + 56}>
               {signedPct(hc.c / waterlineUsd - 1)} vs waterline
+            </text>
+          )}
+          {you !== null && (
+            <text x={tipX + 10} y={PLOT.top + (waterlineUsd !== null ? 74 : 56)}>
+              {signedPct(hc.c / you - 1)} vs your average
             </text>
           )}
         </g>

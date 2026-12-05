@@ -9,7 +9,7 @@ import { buildBook, type Book, type BookOptions } from '../basis/book.ts';
 import type { CgClient } from '../cg/client.ts';
 import { parseOhlcv, parseTopHolders, parseTopTraders, parseToken } from '../cg/parse.ts';
 import { fetchTape } from '../cg/trades.ts';
-import type { Candle, Holder, TokenMarket, Trader } from '../cg/types.ts';
+import type { Candle, Holder, TokenMarket, Trade, Trader } from '../cg/types.ts';
 
 export interface LoadOptions extends BookOptions {
   /** Tape window in days, at most 30. Default 30. */
@@ -46,6 +46,11 @@ export interface Analysis extends Book {
   candles: Candle[];
   tape: TapeSummary;
   sources: { holders: number | null; traders: number | null };
+  /** The raw lists, kept so a wallet can be looked up later; null when the endpoint 404'd. */
+  holders: Holder[] | null;
+  traders: Trader[] | null;
+  /** The tape as fetched, so one wallet's trades can be replayed on their own. */
+  trades: Trade[];
   /** CoinGecko calls this analysis spent. */
   calls: number;
 }
@@ -108,6 +113,9 @@ export async function loadAnalysis(client: CgClient, mint: string, opts: LoadOpt
       minTradeUsd,
     },
     sources: { holders: holders?.length ?? null, traders: traders?.length ?? null },
+    holders,
+    traders,
+    trades: tape.trades,
     calls: client.calls - before,
   };
 }
