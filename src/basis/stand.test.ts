@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { basisRank, overhead, pnl, wallsInWay } from './stand.ts';
+import { trader } from './__fixtures__/make.ts';
+import { basisRank, compareTraders, median, overhead, pnl, wallsInWay } from './stand.ts';
 import type { Position } from './types.ts';
 import type { Wall } from './walls.ts';
 
@@ -29,6 +30,45 @@ describe('pnl', () => {
     expect(p.returnPct).toBeCloseTo(2);
     expect(p.toBreakeven).toBe(0);
     expect(p.underwater).toBe(false);
+  });
+});
+
+describe('median', () => {
+  it('handles odd, even and empty lists', () => {
+    expect(median([3, 1, 2])).toBe(2);
+    expect(median([4, 1, 2, 3])).toBe(2.5);
+    expect(median([])).toBeNull();
+  });
+});
+
+describe('compareTraders', () => {
+  const traders = [
+    trader('T1', 1, null, { realizedPnlUsd: 5000, avgSellUsd: 3 }),
+    trader('T2', 2, null, { realizedPnlUsd: 3000, avgSellUsd: 4 }),
+    trader('T3', 4, null, { realizedPnlUsd: 1000, avgSellUsd: 6 }),
+    trader('LOSER', 0.1, null, { realizedPnlUsd: -200 }),
+    trader('NOPRICE', null, null, { realizedPnlUsd: 9000 }),
+  ];
+
+  it('compares you with the most profitable traders', () => {
+    const c = compareTraders(traders, 1.5, 'ME')!;
+    expect(c.count).toBe(3);
+    expect(c.medianBasis).toBe(2);
+    expect(c.medianSellUsd).toBe(4);
+    expect(c.medianRealizedUsd).toBe(3000);
+    expect(c.vsMedianBasis).toBeCloseTo(-0.25);
+    expect(c.paidMorePct).toBeCloseTo(200 / 3);
+  });
+
+  it('keeps only the top N and leaves you out', () => {
+    const c = compareTraders(traders, 1.5, 'T1', 1)!;
+    expect(c.count).toBe(1);
+    expect(c.medianBasis).toBe(2);
+  });
+
+  it('returns null without traders or winners', () => {
+    expect(compareTraders(null, 1, 'ME')).toBeNull();
+    expect(compareTraders([traders[3]!], 1, 'ME')).toBeNull();
   });
 });
 

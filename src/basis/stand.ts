@@ -3,8 +3,51 @@
  * everyone else's, weighted by what they hold, what it would take to get back to even, and how
  * it compares with the token's best traders. Pure, like the rest of the engine.
  */
+import type { Trader } from '../cg/types.ts';
 import type { Position } from './types.ts';
 import type { Wall } from './walls.ts';
+
+export function median(values: readonly number[]): number | null {
+  const v = values.filter(Number.isFinite).sort((a, b) => a - b);
+  if (!v.length) return null;
+  const mid = v.length >> 1;
+  return v.length % 2 ? v[mid]! : (v[mid - 1]! + v[mid]!) / 2;
+}
+
+export interface TraderComparison {
+  /** Best traders compared: the most profitable, by realized P/L, with a known buy price. */
+  count: number;
+  medianBasis: number;
+  medianSellUsd: number | null;
+  medianRealizedUsd: number;
+  /** Your basis over their median basis, minus 1: −0.2 means you paid 20% less than the typical best trader. */
+  vsMedianBasis: number;
+  /** Percent (0–100) of them who paid more than you. */
+  paidMorePct: number;
+}
+
+/**
+ * Compares your entry with the token's best traders. "Best" is the top `top` by realized profit
+ * among CoinGecko's top traders. Null when CoinGecko has no traders for the token (it only has
+ * them for tokens created after Sep 2023) or none made money.
+ */
+export function compareTraders(traders: readonly Trader[] | null | undefined, basis: number, wallet: string, top = 10): TraderComparison | null {
+  const best = (traders ?? [])
+    .filter((t) => t.address !== wallet && t.realizedPnlUsd !== null && t.realizedPnlUsd > 0 && t.avgBuyUsd !== null && t.avgBuyUsd > 0)
+    .sort((a, b) => b.realizedPnlUsd! - a.realizedPnlUsd!)
+    .slice(0, top);
+  if (!best.length) return null;
+  const bases = best.map((t) => t.avgBuyUsd!);
+  const medianBasis = median(bases)!;
+  return {
+    count: best.length,
+    medianBasis,
+    medianSellUsd: median(best.flatMap((t) => (t.avgSellUsd !== null ? [t.avgSellUsd] : []))),
+    medianRealizedUsd: median(best.map((t) => t.realizedPnlUsd!))!,
+    vsMedianBasis: basis / medianBasis - 1,
+    paidMorePct: (bases.filter((b) => b > basis).length / best.length) * 100,
+  };
+}
 
 export interface Pnl {
   valueUsd: number;
