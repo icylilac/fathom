@@ -18,6 +18,15 @@ describe('priceDomain', () => {
     expect(hi).toBeLessThan(3);
   });
 
+  it('stretches to show your buy price when it is within reach', () => {
+    const [lo] = priceDomain({ candles: [candle(1, 2)], priceUsd: 1.5, waterlineUsd: null, walls: [], youUsd: 0.4 })!;
+    expect(lo).toBeLessThan(0.4);
+    const [lo2, hi2] = priceDomain({ candles: [candle(1, 2)], priceUsd: 1.5, waterlineUsd: null, walls: [], youUsd: 0.001 })!;
+    expect(lo2).toBeGreaterThan(0.5);
+    expect(hi2).toBeLessThan(3);
+    expect(priceDomain({ candles: [candle(1, 2)], priceUsd: 1.5, waterlineUsd: null, walls: [], youUsd: 500 })![1]).toBeLessThan(3);
+  });
+
   it('works from the waterline alone and returns null with nothing to show', () => {
     expect(priceDomain({ candles: [], priceUsd: null, waterlineUsd: 2, walls: [] })).not.toBeNull();
     expect(priceDomain({ candles: [], priceUsd: null, waterlineUsd: null, walls: [] })).toBeNull();

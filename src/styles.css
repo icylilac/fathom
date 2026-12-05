@@ -212,6 +212,23 @@ footer {
 .chart .labels .label-waterline {
   font-weight: 600;
 }
+.chart .you {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 4;
+  stroke-linecap: round;
+}
+.chart .labels .label-you {
+  font-weight: 600;
+  fill: var(--ink);
+}
+.chart .you-marker line {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+.chart .you-marker path {
+  fill: var(--ink);
+}
 .chart .profile .under {
   fill: var(--rose);
 }

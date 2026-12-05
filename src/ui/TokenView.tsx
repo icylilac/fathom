@@ -139,7 +139,14 @@ function Ready({ analysis: a }: { analysis: Analysis }) {
       </section>
 
       <div className="chart-card">
-        <PriceChart candles={a.candles} priceUsd={a.token.priceUsd} waterlineUsd={w.priceUsd} walls={a.walls} profile={a.profile} />
+        <PriceChart
+          candles={a.candles}
+          priceUsd={a.token.priceUsd}
+          waterlineUsd={w.priceUsd}
+          walls={a.walls}
+          profile={a.profile}
+          youUsd={view && !view.empty ? view.position.avgBuyUsd : null}
+        />
       </div>
 
       <WallTable walls={a.walls} />
