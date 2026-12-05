@@ -176,3 +176,46 @@ export function lastAt(candles: readonly Candle[], priceUsd: number): LastAt {
   const low = Math.min(...candles.map((c) => c.l));
   return { t: null, where: priceUsd < low ? 'below' : 'above' };
 }
+
+export interface StandInput {
+  wallet: string;
+  /** Tokens the wallet holds now. */
+  amount: number;
+  /** Its average buy price. */
+  basis: number;
+  priceUsd: number | null;
+  /** The token's book, from the cost-basis engine. */
+  positions: readonly Position[];
+  waterlineUsd: number | null;
+  walls: readonly Wall[];
+  traders?: readonly Trader[] | null;
+  candles?: readonly Candle[];
+}
+
+export interface Stand {
+  pnl: Pnl | null;
+  rank: Rank | null;
+  overhead: Overhead | null;
+  inWay: WallsInWay | null;
+  traders: TraderComparison | null;
+  /** Your basis over the waterline, minus 1: −0.4 means you paid 40% less than the average holder. */
+  vsWaterline: number | null;
+  basisLastAt: LastAt;
+  waterlineLastAt: LastAt | null;
+}
+
+/** Every "where you stand" measure for one wallet, in one pure call. */
+export function whereYouStand(input: StandInput): Stand {
+  const { wallet, amount, basis, priceUsd, positions, waterlineUsd, walls, traders, candles = [] } = input;
+  const priced = priceUsd !== null && priceUsd > 0;
+  return {
+    pnl: priced ? pnl(amount, basis, priceUsd) : null,
+    rank: basisRank(positions, basis, wallet),
+    overhead: priced ? overhead(positions, priceUsd, basis, wallet) : null,
+    inWay: priced ? wallsInWay(walls, priceUsd, basis) : null,
+    traders: compareTraders(traders, basis, wallet),
+    vsWaterline: waterlineUsd !== null && waterlineUsd > 0 ? basis / waterlineUsd - 1 : null,
+    basisLastAt: lastAt(candles, basis),
+    waterlineLastAt: waterlineUsd !== null ? lastAt(candles, waterlineUsd) : null,
+  };
+}

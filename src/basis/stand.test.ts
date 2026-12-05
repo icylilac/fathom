@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { trader } from './__fixtures__/make.ts';
-import { basisRank, compareTraders, lastAt, median, overhead, pnl, wallsInWay } from './stand.ts';
+import { basisRank, compareTraders, lastAt, median, overhead, pnl, wallsInWay, whereYouStand } from './stand.ts';
 import type { Position } from './types.ts';
 import type { Wall } from './walls.ts';
 
@@ -161,5 +161,40 @@ describe('lastAt', () => {
     expect(lastAt(candles, 0.5)).toEqual({ t: null, where: 'below' });
     expect(lastAt(candles, 9)).toEqual({ t: null, where: 'above' });
     expect(lastAt([], 1)).toEqual({ t: null, where: 'no-chart' });
+  });
+});
+
+describe('whereYouStand', () => {
+  it('puts a late buyer on the map with a known answer', () => {
+    const s = whereYouStand({
+      wallet: 'ME',
+      amount: 50,
+      basis: 3,
+      priceUsd: 1.5,
+      positions: [...book, pos('ME', 50, 3)],
+      waterlineUsd: 3.1,
+      walls: [wall(2, 300), wall(4, 600)],
+      traders: [trader('T1', 1, null, { realizedPnlUsd: 100 })],
+      candles: [{ t: 10, o: 3, h: 3.2, l: 2.8, c: 3, v: 1 }],
+    });
+    expect(s.pnl).toMatchObject({ valueUsd: 75, costUsd: 150, underwater: true });
+    expect(s.rank!.boughtLowerThan).toBeCloseTo(60);
+    expect(s.overhead).toMatchObject({ amount: 300, wallets: 1 });
+    expect(s.inWay!.walls.map((w) => w.priceUsd)).toEqual([2]);
+    expect(s.traders!.vsMedianBasis).toBeCloseTo(2);
+    expect(s.vsWaterline).toBeCloseTo(3 / 3.1 - 1);
+    expect(s.basisLastAt).toEqual({ t: 10, where: 'traded' });
+    expect(s.waterlineLastAt).toEqual({ t: 10, where: 'traded' });
+  });
+
+  it('still ranks the wallet when the price is unknown', () => {
+    const s = whereYouStand({ wallet: 'ME', amount: 1, basis: 1.5, priceUsd: null, positions: book, waterlineUsd: null, walls: [] });
+    expect(s.pnl).toBeNull();
+    expect(s.overhead).toBeNull();
+    expect(s.inWay).toBeNull();
+    expect(s.rank!.boughtLowerThan).toBeCloseTo(90);
+    expect(s.traders).toBeNull();
+    expect(s.basisLastAt.where).toBe('no-chart');
+    expect(s.waterlineLastAt).toBeNull();
   });
 });
