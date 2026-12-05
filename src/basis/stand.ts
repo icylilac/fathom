@@ -1,8 +1,49 @@
 /**
  * Where one wallet stands among the token's holders: how its average buy price ranks against
- * everyone else's, weighted by what they hold. Pure, like the rest of the engine.
+ * everyone else's, weighted by what they hold, what it would take to get back to even, and how
+ * it compares with the token's best traders. Pure, like the rest of the engine.
  */
 import type { Position } from './types.ts';
+import type { Wall } from './walls.ts';
+
+export interface Pnl {
+  valueUsd: number;
+  costUsd: number;
+  unrealizedUsd: number;
+  /** Price over your basis, minus 1: −0.3 means you are down 30%. */
+  returnPct: number;
+  /** How far the price must rise to reach your basis (0.5 = +50%), or 0 when you are above it. */
+  toBreakeven: number;
+  underwater: boolean;
+}
+
+export function pnl(amount: number, basis: number, priceUsd: number): Pnl {
+  const valueUsd = amount * priceUsd;
+  const costUsd = amount * basis;
+  return {
+    valueUsd,
+    costUsd,
+    unrealizedUsd: valueUsd - costUsd,
+    returnPct: priceUsd / basis - 1,
+    toBreakeven: Math.max(0, basis / priceUsd - 1),
+    underwater: basis > priceUsd,
+  };
+}
+
+export interface WallsInWay {
+  walls: Wall[];
+  /** Tokens in those walls, and their share of total supply (0–100) when known. */
+  amount: number;
+  supplyPct: number | null;
+}
+
+/** Breakeven walls that sit between the price and your breakeven: the selling a recovery must absorb first. */
+export function wallsInWay(walls: readonly Wall[], priceUsd: number, basis: number): WallsInWay {
+  const inWay = basis > priceUsd ? walls.filter((w) => w.priceUsd > priceUsd && w.priceUsd < basis) : [];
+  const amount = inWay.reduce((s, w) => s + w.amount, 0);
+  const known = inWay.every((w) => w.supplyPct !== null);
+  return { walls: inWay, amount, supplyPct: known ? inWay.reduce((s, w) => s + (w.supplyPct ?? 0), 0) : null };
+}
 
 export interface Rank {
   /** Percent (0–100) of the other holders' priced supply that paid more than you: "you bought lower than X%". */

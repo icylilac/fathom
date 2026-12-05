@@ -1,6 +1,55 @@
 import { describe, expect, it } from 'vitest';
-import { basisRank, overhead } from './stand.ts';
+import { basisRank, overhead, pnl, wallsInWay } from './stand.ts';
 import type { Position } from './types.ts';
+import type { Wall } from './walls.ts';
+
+const wall = (priceUsd: number, amount: number, supplyPct: number | null = 1): Wall => ({
+  priceUsd,
+  lo: priceUsd * 0.9,
+  hi: priceUsd * 1.1,
+  amount,
+  holders: 3,
+  share: 0.2,
+  supplyPct,
+  strength: 1,
+  distance: 0,
+});
+
+describe('pnl', () => {
+  it('measures a position underwater', () => {
+    const p = pnl(1000, 2, 1.5);
+    expect(p).toMatchObject({ valueUsd: 1500, costUsd: 2000, unrealizedUsd: -500, underwater: true });
+    expect(p.returnPct).toBeCloseTo(-0.25);
+    expect(p.toBreakeven).toBeCloseTo(1 / 3);
+  });
+
+  it('has nothing to recover when in profit', () => {
+    const p = pnl(10, 1, 3);
+    expect(p.unrealizedUsd).toBe(20);
+    expect(p.returnPct).toBeCloseTo(2);
+    expect(p.toBreakeven).toBe(0);
+    expect(p.underwater).toBe(false);
+  });
+});
+
+describe('wallsInWay', () => {
+  const walls = [wall(1.2, 100), wall(1.8, 300, 2.5), wall(3, 50)];
+
+  it('keeps the walls between the price and your breakeven', () => {
+    const w = wallsInWay(walls, 1, 2);
+    expect(w.walls.map((x) => x.priceUsd)).toEqual([1.2, 1.8]);
+    expect(w.amount).toBe(400);
+    expect(w.supplyPct).toBeCloseTo(3.5);
+  });
+
+  it('is empty when you are above water', () => {
+    expect(wallsInWay(walls, 2, 1.5).walls).toEqual([]);
+  });
+
+  it('gives no supply share when a wall has none', () => {
+    expect(wallsInWay([wall(1.5, 10, null)], 1, 2).supplyPct).toBeNull();
+  });
+});
 
 const pos = (wallet: string, amount: number, avgBuyUsd: number | null): Position => ({
   wallet,
