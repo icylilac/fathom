@@ -126,7 +126,8 @@ function StandCards({ analysis: a, view, stand: s }: { analysis: Analysis; view:
             {compact(p.balance)} {a.token.symbol} at an average of {usd(basis)}
           </div>
           <div className="sub">
-            <span className={`chip chip-${conf}`}>{CONFIDENCE[conf]}</span> from {SOURCE_LABEL[p.source!]}
+            <span className={`chip chip-${conf}`}>{CONFIDENCE[conf]}</span>
+            {p.source !== 'manual' && ` from ${SOURCE_LABEL[p.source!]}`}
           </div>
         </div>
 
