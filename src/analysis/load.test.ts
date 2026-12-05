@@ -47,6 +47,9 @@ describe('loadAnalysis', () => {
     expect(a.tape.truncated).toBe(false);
     expect(a.tape.oldest).toBeLessThanOrEqual(a.tape.newest!);
     expect(a.calls).toBe(5);
+    expect(a.holders).toHaveLength(a.sources.holders!);
+    expect(a.traders).toHaveLength(a.sources.traders!);
+    expect(a.trades).toHaveLength(a.tape.trades);
     expect(steps).toEqual(['market', 'tape', 'done']);
   });
 
