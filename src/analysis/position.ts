@@ -28,6 +28,8 @@ export type PositionProgress = { stage: 'balance' } | { stage: 'history'; read: 
 
 export interface PositionOptions extends Omit<HistoryOptions, 'onProgress'> {
   onProgress?: (p: PositionProgress) => void;
+  /** Rebuild from RPC history even when a CoinGecko list or the tape knows the wallet, to check one against the other. */
+  rebuild?: boolean;
 }
 
 export interface WalletPosition {
@@ -81,7 +83,7 @@ export function joinCandles(daily: readonly Candle[], recent: readonly Candle[])
 }
 
 export async function loadPosition(rpc: RpcClient, cg: CgClient, a: AnalysisPart, wallet: string, opts: PositionOptions = {}): Promise<WalletPosition> {
-  const { onProgress, ...historyOpts } = opts;
+  const { onProgress, rebuild = false, ...historyOpts } = opts;
   const mint = a.token.address;
   const rpc0 = rpc.calls;
   const cg0 = cg.calls;
@@ -93,7 +95,7 @@ export async function loadPosition(rpc: RpcClient, cg: CgClient, a: AnalysisPart
   const listed = lookupWallet(wallet, a);
   const base = { wallet, balance, accounts: accounts.length, listed, realizedUsd: listed.realizedUsd, firstBuy: null, reconstruction: null, history: null };
 
-  if (!(balance > 0) || listed.source !== null) {
+  if (!(balance > 0) || (listed.source !== null && !rebuild)) {
     onProgress?.({ stage: 'done' });
     return { ...base, avgBuyUsd: balance > 0 ? listed.avgBuyUsd : null, source: balance > 0 ? listed.source : null, calls: calls() };
   }

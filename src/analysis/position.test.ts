@@ -117,6 +117,15 @@ describe('loadPosition', () => {
     expect(p.reconstruction!.unpricedBuys).toBe(100);
   });
 
+  it('can rebuild from RPC anyway, to check a listed price', async () => {
+    const txs: FakeTx[] = [{ signature: 'a', slot: 1, blockTime: at(1), account: 'ATA', before: 0, after: 100, usd: -150 }];
+    const rpc = fakeRpc(WALLET, MINT, [{ address: 'ATA', amount: 100 }], txs);
+    const p = await loadPosition(rpc, fakeCg(), analysis({ holders: [holder(WALLET, 100, 1.4)] }), WALLET, { rebuild: true });
+    expect(p.source).toBe('rpc');
+    expect(p.avgBuyUsd).toBeCloseTo(1.5);
+    expect(p.listed.avgBuyUsd).toBe(1.4);
+  });
+
   it('stops early for an empty wallet', async () => {
     const rpc = fakeRpc(WALLET, MINT, [], []);
     const p = await loadPosition(rpc, fakeCg(), analysis({ holders: [holder(WALLET, 500, 0.4)] }), WALLET);
