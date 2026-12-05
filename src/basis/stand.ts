@@ -3,7 +3,7 @@
  * everyone else's, weighted by what they hold, what it would take to get back to even, and how
  * it compares with the token's best traders. Pure, like the rest of the engine.
  */
-import type { Trader } from '../cg/types.ts';
+import type { Candle, Trader } from '../cg/types.ts';
 import type { Position } from './types.ts';
 import type { Wall } from './walls.ts';
 
@@ -155,4 +155,24 @@ export function overhead(list: readonly Position[], priceUsd: number, basis: num
     }
   }
   return { amount, wallets, pctOfPriced: priced > 0 ? (amount / priced) * 100 : 0 };
+}
+
+export interface LastAt {
+  /** Unix seconds of the latest candle whose range includes the price, or null if none does. */
+  t: number | null;
+  /** Where the price sits against the whole chart when no candle includes it. */
+  where: 'traded' | 'below' | 'above' | 'no-chart';
+}
+
+/**
+ * When the token last traded at `priceUsd`, from the chart's candles. This turns a buy price into
+ * a time: an average of $0.05 "matches the price on Nov 20", or sits below anything in the window,
+ * which means an entry from before it.
+ */
+export function lastAt(candles: readonly Candle[], priceUsd: number): LastAt {
+  if (!candles.length) return { t: null, where: 'no-chart' };
+  const sorted = [...candles].sort((a, b) => b.t - a.t);
+  for (const c of sorted) if (c.l <= priceUsd && priceUsd <= c.h) return { t: c.t, where: 'traded' };
+  const low = Math.min(...candles.map((c) => c.l));
+  return { t: null, where: priceUsd < low ? 'below' : 'above' };
 }

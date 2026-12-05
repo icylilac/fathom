@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { trader } from './__fixtures__/make.ts';
-import { basisRank, compareTraders, median, overhead, pnl, wallsInWay } from './stand.ts';
+import { basisRank, compareTraders, lastAt, median, overhead, pnl, wallsInWay } from './stand.ts';
 import type { Position } from './types.ts';
 import type { Wall } from './walls.ts';
 
@@ -141,5 +141,25 @@ describe('overhead', () => {
 
   it('is empty when you are above water', () => {
     expect(overhead(book, 3, 2.5, 'ME').amount).toBe(0);
+  });
+});
+
+describe('lastAt', () => {
+  const candles = [
+    { t: 100, o: 1, h: 2, l: 1, c: 2, v: 1 },
+    { t: 200, o: 2, h: 4, l: 2, c: 3, v: 1 },
+    { t: 300, o: 3, h: 3, l: 1.5, c: 1.5, v: 1 },
+  ];
+
+  it('finds the latest candle that traded through the price', () => {
+    expect(lastAt(candles, 1.8)).toEqual({ t: 300, where: 'traded' });
+    expect(lastAt(candles, 3.5)).toEqual({ t: 200, where: 'traded' });
+    expect(lastAt(candles, 1.2)).toEqual({ t: 100, where: 'traded' });
+  });
+
+  it('says when the price is outside the chart', () => {
+    expect(lastAt(candles, 0.5)).toEqual({ t: null, where: 'below' });
+    expect(lastAt(candles, 9)).toEqual({ t: null, where: 'above' });
+    expect(lastAt([], 1)).toEqual({ t: null, where: 'no-chart' });
   });
 });
