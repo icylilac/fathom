@@ -16,7 +16,8 @@
     "format:check": "prettier --check .",
     "spike": "node --env-file=.env scripts/spike.ts",
     "waterline": "node --env-file=.env scripts/waterline.ts",
-    "position": "node --env-file=.env scripts/position.ts"
+    "position": "node --env-file=.env scripts/position.ts",
+    "exits": "node --env-file=.env scripts/exits.ts"
   },
   "dependencies": {
     "react": "^19.3.1",
