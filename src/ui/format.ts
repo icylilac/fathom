@@ -31,3 +31,24 @@ export function shortDate(ms: number | null | undefined): string {
   if (ms === null || ms === undefined || !Number.isFinite(ms)) return 'n/a';
   return `${new Date(ms).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'UTC' })} UTC`;
 }
+
+/**
+ * A small ratio with the precision trade costs need: 0.0014 as "+0.14%", −0.081 as "−8.1%",
+ * 0.53 as "+53%". Exact zero prints as "0%".
+ */
+export function finePct(ratio: number | null | undefined): string {
+  if (ratio === null || ratio === undefined || !Number.isFinite(ratio)) return 'n/a';
+  const v = ratio * 100;
+  const a = Math.abs(v);
+  const digits = a < 1 ? 2 : a < 10 ? 1 : 0;
+  const text = a.toFixed(digits);
+  if (Number(text) === 0) return '0%';
+  return `${v > 0 ? '+' : '−'}${text}%`;
+}
+
+/** Large dollar amounts, shortened: 2269349 as "$2.27M", 3880.7 as "$3.88K", 135.25 as "$135". */
+export function usdShort(n: number | null | undefined): string {
+  if (n === null || n === undefined || !Number.isFinite(n)) return 'n/a';
+  if (Math.abs(n) < 1_000) return `$${Math.round(n).toLocaleString('en-US')}`;
+  return `$${n.toLocaleString('en-US', { notation: 'compact', maximumFractionDigits: 2 })}`;
+}

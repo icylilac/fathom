@@ -6,11 +6,14 @@ import { useMemo, useState } from 'react';
 import type { Analysis, Progress } from '../analysis/load.ts';
 import type { Wall } from '../basis/walls.ts';
 import { compact, pct, signedPct, usd } from './format.ts';
+import { ExitPanel } from './ExitPanel.tsx';
+import { positionSizeUsd } from './exitView.ts';
 import { coverageBanner, dataNotes } from './notes.ts';
 import { PriceChart } from './PriceChart.tsx';
 import { StandPanel } from './StandPanel.tsx';
 import { standView } from './standView.ts';
 import { useAnalysis } from './useAnalysis.ts';
+import { usePools, type PoolsState } from './usePools.ts';
 import { usePosition } from './usePosition.ts';
 import { WalletBar, type ChosenWallet } from './WalletBar.tsx';
 import { readWallet, replaceWallet } from './walletUrl.ts';
@@ -23,6 +26,9 @@ export interface TokenViewProps {
 export function TokenView({ mint, onBack }: TokenViewProps) {
   const [attempt, setAttempt] = useState(0);
   const state = useAnalysis(mint, attempt);
+  // One extra call, started with the analysis so the exit panel is ready when the rest is.
+  const [poolsAttempt, setPoolsAttempt] = useState(0);
+  const pools = usePools(mint, poolsAttempt);
 
   return (
     <section className="token-view">
@@ -41,7 +47,7 @@ export function TokenView({ mint, onBack }: TokenViewProps) {
         </div>
       )}
 
-      {state.status === 'ready' && <Ready analysis={state.analysis} />}
+      {state.status === 'ready' && <Ready analysis={state.analysis} pools={pools} onPoolsRetry={() => setPoolsAttempt((n) => n + 1)} />}
     </section>
   );
 }
@@ -62,7 +68,7 @@ function Loading({ progress }: { progress: Progress | null }) {
   );
 }
 
-function Ready({ analysis: a }: { analysis: Analysis }) {
+function Ready({ analysis: a, pools, onPoolsRetry }: { analysis: Analysis; pools: PoolsState; onPoolsRetry: () => void }) {
   // A linked `&wallet=` opens read-only; a connected wallet is written back so the view can be shared.
   const [chosen, setChosenState] = useState<ChosenWallet | null>(() => {
     const address = readWallet(window.location.search);
@@ -148,6 +154,15 @@ function Ready({ analysis: a }: { analysis: Analysis }) {
           youUsd={view && !view.empty ? view.position.avgBuyUsd : null}
         />
       </div>
+
+      <ExitPanel
+        symbol={a.token.symbol}
+        priceUsd={a.token.priceUsd}
+        state={pools}
+        onRetry={onPoolsRetry}
+        positionUsd={position.status === 'ready' ? positionSizeUsd(position.position.balance, a.token.priceUsd) : null}
+        basisUsd={view && !view.empty ? view.position.avgBuyUsd : null}
+      />
 
       <WallTable walls={a.walls} />
 

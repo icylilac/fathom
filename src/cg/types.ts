@@ -83,3 +83,27 @@ export interface HolderPoint {
   t: number;
   holders: number;
 }
+
+/** One pool that trades the token, seen from the token's side. */
+export interface Pool {
+  address: string;
+  /** CoinGecko's pool name, like "Bonk / SOL 0.25%". */
+  name: string;
+  /** CoinGecko's dex id, like "raydium-clmm". */
+  dex: string;
+  /** Human name for the dex, like "Raydium (CLMM)"; the id when CoinGecko sends none. */
+  dexName: string;
+  /** Whether the token is the pool's base or quote token. CoinGecko lists pools from both sides. */
+  side: 'base' | 'quote';
+  /** The token's USD price in this pool. */
+  priceUsd: number | null;
+  /** The token on the other side of the pool. */
+  pair: { address: string; symbol: string; priceUsd: number | null };
+  /** Both sides of the pool, in USD. */
+  reserveUsd: number | null;
+  volume24hUsd: number | null;
+  /** Buys plus sells in the last 24 hours. */
+  trades24h: number | null;
+  /** Pool creation time in ms. */
+  createdAt: number | null;
+}

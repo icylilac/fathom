@@ -2,7 +2,7 @@
  * Parsers from CoinGecko onchain JSON to Fathom's types. CoinGecko sends most numbers as
  * strings and uses null for unknowns; we keep null as null rather than pretending it's zero.
  */
-import type { Candle, Holder, HolderPoint, TokenInfo, TokenMarket, Trade, Trader } from './types.ts';
+import type { Candle, Holder, HolderPoint, Pool, TokenInfo, TokenMarket, Trade, Trader } from './types.ts';
 
 export function num(v: unknown): number | null {
   if (v === null || v === undefined || v === '') return null;
@@ -133,4 +133,70 @@ export function parseHoldersChart(json: unknown): HolderPoint[] {
     .map(([t, n]) => ({ t: Date.parse(String(t)), holders: num(n) ?? 0 }))
     .filter((p) => Number.isFinite(p.t))
     .sort((a, b) => a.t - b.t);
+}
+
+interface PoolRow {
+  attributes?: Attrs;
+  relationships?: Record<string, { data?: { id?: string } }>;
+}
+interface Included {
+  id?: string;
+  type?: string;
+  attributes?: Attrs;
+}
+
+/** "solana_<address>" -> "<address>". */
+function idAddress(id: string | undefined): string {
+  return (id ?? '').replace(/^solana_/, '');
+}
+
+/** The symbol on one side of a pool name: "Bonk / SOL 0.25%" gives "Bonk" (0) and "SOL" (1). */
+function symbolFromName(name: string, index: 0 | 1): string {
+  const part = name.split(' / ')[index];
+  return part?.split(' ')[0] || '?';
+}
+
+/**
+ * The token's pools, from `tokens/<mint>/pools?include=dex,base_token,quote_token`. CoinGecko lists
+ * pools where the token is the quote side too (MEME / BONK), so prices are read from whichever side
+ * the token is on. Rows that don't contain the token are dropped.
+ */
+export function parsePools(json: unknown, mint: string): Pool[] {
+  const body = json as { data?: PoolRow[]; included?: Included[] };
+  const included = new Map((body.included ?? []).map((i) => [`${i.type}:${i.id}`, i.attributes ?? {}]));
+  const pools: Pool[] = [];
+  for (const row of body.data ?? []) {
+    const a = row.attributes ?? {};
+    const rel = row.relationships ?? {};
+    const base = idAddress(rel.base_token?.data?.id);
+    const quote = idAddress(rel.quote_token?.data?.id);
+    if (base !== mint && quote !== mint) continue;
+    const side = base === mint ? 'base' : 'quote';
+    const other = side === 'base' ? quote : base;
+    const otherAttrs = included.get(`token:solana_${other}`) ?? {};
+    const dex = String(rel.dex?.data?.id ?? '');
+    const dexName = included.get(`dex:${dex}`)?.name;
+    const tx = ((a.transactions as Attrs | undefined)?.h24 ?? {}) as Attrs;
+    const buys = num(tx.buys);
+    const sells = num(tx.sells);
+    const created = Date.parse(String(a.pool_created_at ?? ''));
+    pools.push({
+      address: String(a.address ?? ''),
+      name: String(a.name ?? ''),
+      dex,
+      dexName: typeof dexName === 'string' ? dexName : dex,
+      side,
+      priceUsd: num(side === 'base' ? a.base_token_price_usd : a.quote_token_price_usd),
+      pair: {
+        address: other,
+        symbol: typeof otherAttrs.symbol === 'string' ? otherAttrs.symbol : symbolFromName(String(a.name ?? ''), side === 'base' ? 1 : 0),
+        priceUsd: num(side === 'base' ? a.quote_token_price_usd : a.base_token_price_usd),
+      },
+      reserveUsd: num(a.reserve_in_usd),
+      volume24hUsd: num((a.volume_usd as Attrs | undefined)?.h24),
+      trades24h: buys === null && sells === null ? null : (buys ?? 0) + (sells ?? 0),
+      createdAt: Number.isFinite(created) ? created : null,
+    });
+  }
+  return pools;
 }
