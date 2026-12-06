@@ -150,6 +150,12 @@ function idAddress(id: string | undefined): string {
   return (id ?? '').replace(/^solana_/, '');
 }
 
+/** The symbol on one side of a pool name: "Bonk / SOL 0.25%" gives "Bonk" (0) and "SOL" (1). */
+function symbolFromName(name: string, index: 0 | 1): string {
+  const part = name.split(' / ')[index];
+  return part?.split(' ')[0] || '?';
+}
+
 /**
  * The token's pools, from `tokens/<mint>/pools?include=dex,base_token,quote_token`. CoinGecko lists
  * pools where the token is the quote side too (MEME / BONK), so prices are read from whichever side
@@ -169,6 +175,7 @@ export function parsePools(json: unknown, mint: string): Pool[] {
     const other = side === 'base' ? quote : base;
     const otherAttrs = included.get(`token:solana_${other}`) ?? {};
     const dex = String(rel.dex?.data?.id ?? '');
+    const dexName = included.get(`dex:${dex}`)?.name;
     const tx = ((a.transactions as Attrs | undefined)?.h24 ?? {}) as Attrs;
     const buys = num(tx.buys);
     const sells = num(tx.sells);
@@ -177,17 +184,12 @@ export function parsePools(json: unknown, mint: string): Pool[] {
       address: String(a.address ?? ''),
       name: String(a.name ?? ''),
       dex,
-      dexName: typeof included.get(`dex:${dex}`)?.name === 'string' ? String(included.get(`dex:${dex}`)!.name) : dex,
+      dexName: typeof dexName === 'string' ? dexName : dex,
       side,
       priceUsd: num(side === 'base' ? a.base_token_price_usd : a.quote_token_price_usd),
       pair: {
         address: other,
-        symbol:
-          typeof otherAttrs.symbol === 'string'
-            ? otherAttrs.symbol
-            : (String(a.name ?? '')
-                .split(' / ')
-                [side === 'base' ? 1 : 0]?.split(' ')[0] ?? '?'),
+        symbol: typeof otherAttrs.symbol === 'string' ? otherAttrs.symbol : symbolFromName(String(a.name ?? ''), side === 'base' ? 1 : 0),
         priceUsd: num(side === 'base' ? a.quote_token_price_usd : a.base_token_price_usd),
       },
       reserveUsd: num(a.reserve_in_usd),
