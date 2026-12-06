@@ -31,6 +31,7 @@ export function edgeTtl(path: string): number {
   if (p.endsWith('/top_holders') || p.endsWith('/top_traders') || p.endsWith('/info')) return 600;
   if (p.includes('/ohlcv/')) return 300;
   if (p.endsWith('/trades/range')) return 120;
-  if (p.endsWith('/trades')) return 30;
+  // Pool reserves move with every swap; a quote should never be more than half a minute old.
+  if (p.endsWith('/trades') || p.endsWith('/pools')) return 30;
   return 60;
 }

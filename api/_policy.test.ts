@@ -44,6 +44,7 @@ describe('edgeTtl', () => {
     expect(edgeTtl(`onchain/networks/solana/tokens/${BONK}/holders_chart`)).toBe(3600);
     expect(edgeTtl(`onchain/networks/solana/tokens/${BONK}/top_holders`)).toBe(600);
     expect(edgeTtl(`onchain/networks/solana/tokens/${BONK}/trades`)).toBe(30);
+    expect(edgeTtl(`onchain/networks/solana/tokens/${BONK}/pools`)).toBe(30);
     expect(edgeTtl('onchain/pools/trending_search')).toBe(60);
   });
 });
