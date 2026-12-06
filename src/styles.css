@@ -653,12 +653,11 @@ button.small {
   margin-top: 14px;
   overflow-x: auto;
 }
-.exit-table td:first-child {
-  display: flex;
-  flex-direction: column;
+.exit-table td:first-child .muted {
+  display: block;
 }
 .exit-table .pool-name {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 8px;
   white-space: nowrap;
