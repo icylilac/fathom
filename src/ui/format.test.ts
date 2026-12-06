@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compact, finePct, pct, shortDate, signedPct, usd } from './format.ts';
+import { compact, finePct, pct, shortDate, signedPct, usd, usdShort } from './format.ts';
 
 describe('format', () => {
   it('formats prices across many orders of magnitude', () => {
@@ -48,5 +48,14 @@ describe('finePct', () => {
     expect(finePct(0)).toBe('0%');
     expect(finePct(0.00001)).toBe('0%');
     expect(finePct(null)).toBe('n/a');
+  });
+});
+
+describe('usdShort', () => {
+  it('shortens thousands and millions, and rounds small amounts', () => {
+    expect(usdShort(2_269_349.25)).toBe('$2.27M');
+    expect(usdShort(3_880.7)).toBe('$3.88K');
+    expect(usdShort(135.25)).toBe('$135');
+    expect(usdShort(undefined)).toBe('n/a');
   });
 });

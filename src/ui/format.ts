@@ -45,3 +45,10 @@ export function finePct(ratio: number | null | undefined): string {
   if (Number(text) === 0) return '0%';
   return `${v > 0 ? '+' : '−'}${text}%`;
 }
+
+/** Large dollar amounts, shortened: 2269349 as "$2.27M", 3880.7 as "$3.88K", 135.25 as "$135". */
+export function usdShort(n: number | null | undefined): string {
+  if (n === null || n === undefined || !Number.isFinite(n)) return 'n/a';
+  if (Math.abs(n) < 1_000) return `$${Math.round(n).toLocaleString('en-US')}`;
+  return `$${n.toLocaleString('en-US', { notation: 'compact', maximumFractionDigits: 2 })}`;
+}
