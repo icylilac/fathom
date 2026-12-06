@@ -687,3 +687,14 @@ button.small {
 .exit button.show-all {
   margin: 10px 0 0;
 }
+.exit-mine {
+  margin: 10px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.exit-mine .down {
+  color: var(--rose);
+}
+.exit-mine .up {
+  color: var(--ink);
+}

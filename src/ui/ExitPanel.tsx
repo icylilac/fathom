@@ -9,7 +9,7 @@ import { planExit } from '../exit/plan.ts';
 import type { PoolQuote, Side } from '../exit/quote.ts';
 import { finePct, usd, usdShort } from './format.ts';
 import { readExit, replaceExit } from './exitUrl.ts';
-import { DEFAULT_SIZE_USD, exitHeadline, exitNotes, FLAG_LABEL, parseSize, poolLabel, SIZE_PRESETS, sizeLabel, splitWorthIt } from './exitView.ts';
+import { afterCosts, DEFAULT_SIZE_USD, exitHeadline, exitNotes, FLAG_LABEL, parseSize, poolLabel, SIZE_PRESETS, sizeLabel, splitWorthIt } from './exitView.ts';
 import type { PoolsState } from './usePools.ts';
 
 export interface ExitPanelProps {
@@ -19,6 +19,8 @@ export interface ExitPanelProps {
   onRetry: () => void;
   /** The chosen wallet's whole position in USD, offered as a size when there is one. */
   positionUsd: number | null;
+  /** The chosen wallet's average buy price (or the one typed in), to measure a sell against. */
+  basisUsd: number | null;
 }
 
 const KIND: Record<PoolKind, string> = {
@@ -30,7 +32,7 @@ const KIND: Record<PoolKind, string> = {
   unknown: 'unknown type',
 };
 
-export function ExitPanel({ symbol, priceUsd, state, onRetry, positionUsd }: ExitPanelProps) {
+export function ExitPanel({ symbol, priceUsd, state, onRetry, positionUsd, basisUsd }: ExitPanelProps) {
   const [params, setParams] = useState(() => readExit(window.location.search));
   const side = params.side;
   const sizeUsd = params.sizeUsd ?? DEFAULT_SIZE_USD;
@@ -71,7 +73,7 @@ export function ExitPanel({ symbol, priceUsd, state, onRetry, positionUsd }: Exi
         </div>
       )}
       {state.status === 'ready' && !plan && <p className="note">CoinGecko has no price for {symbol}, so there is nothing to compare the pools against.</p>}
-      {plan && <ExitBody plan={plan} symbol={symbol} />}
+      {plan && <ExitBody plan={plan} symbol={symbol} basisUsd={basisUsd} />}
     </section>
   );
 }
@@ -121,10 +123,11 @@ function SizePicker({ sizeUsd, positionUsd, onSize }: { sizeUsd: number; positio
 /** Rows shown before "Show all": past the first few, pools are usually too thin to matter at any size. */
 const VISIBLE_ROWS = 5;
 
-function ExitBody({ plan, symbol }: { plan: NonNullable<ReturnType<typeof planExit>>; symbol: string }) {
+function ExitBody({ plan, symbol, basisUsd }: { plan: NonNullable<ReturnType<typeof planExit>>; symbol: string; basisUsd: number | null }) {
   const s = plan.split;
   const [all, setAll] = useState(false);
   const rows = all ? plan.ranked : plan.ranked.slice(0, VISIBLE_ROWS);
+  const mine = afterCosts(plan, basisUsd);
   return (
     <>
       <p className="exit-headline">{exitHeadline(plan, symbol)}</p>
@@ -132,6 +135,14 @@ function ExitBody({ plan, symbol }: { plan: NonNullable<ReturnType<typeof planEx
         <p className="exit-split">
           <strong>Split it:</strong> {s.legs.map((l) => `${Math.round(l.share * 100)}% ${poolLabel(l.pool, symbol)}`).join(' + ')} gets about {usd(s.outUsd)},{' '}
           {usd(s.gainUsd)} more than the cheapest single pool ({finePct(-s.cost)} against the market price).
+        </p>
+      )}
+
+      {mine && (
+        <p className="exit-mine">
+          Against your average of {usd(basisUsd)}, this sell would {mine.realizedUsd >= 0 ? 'realize a profit of' : 'lock in a loss of'}{' '}
+          <span className={mine.realizedUsd >= 0 ? 'up' : 'down'}>{usd(Math.abs(mine.realizedUsd))}</span>. Counting exit costs, it breaks even with the market
+          at {usd(mine.breakevenUsd)}, not {usd(basisUsd)}.
         </p>
       )}
 
