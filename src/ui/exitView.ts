@@ -92,3 +92,25 @@ export function exitNotes(plan: ExitPlan): string[] {
   );
   return notes;
 }
+
+export interface AfterCosts {
+  /** Tokens sold at this size. */
+  tokens: number;
+  /** What those tokens cost the wallet at its average buy price. */
+  costBasisUsd: number;
+  /** What the exit pays: the split when it is worth taking, otherwise the cheapest pool. */
+  outUsd: number;
+  realizedUsd: number;
+  /** The market price at which this exit would just pay back the wallet's average, costs included. */
+  breakevenUsd: number;
+}
+
+/** A sell measured against the wallet's own buy price. Null for buys, or without a basis or a pool. */
+export function afterCosts(plan: ExitPlan, basisUsd: number | null): AfterCosts | null {
+  if (plan.side !== 'sell' || basisUsd === null || !(basisUsd > 0) || !plan.best) return null;
+  const tokens = plan.sizeUsd / plan.referenceUsd;
+  const outUsd = splitWorthIt(plan) && plan.split ? plan.split.outUsd : plan.best.outUsd;
+  const keep = outUsd / plan.sizeUsd;
+  const costBasisUsd = tokens * basisUsd;
+  return { tokens, costBasisUsd, outUsd, realizedUsd: outUsd - costBasisUsd, breakevenUsd: keep > 0 ? basisUsd / keep : Infinity };
+}

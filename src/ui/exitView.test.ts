@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import pools from '../cg/__fixtures__/pools.json';
 import { parsePools } from '../cg/parse.ts';
 import { planExit } from '../exit/plan.ts';
-import { excludedSummary, exitHeadline, exitNotes, parseSize, positionSizeUsd, sizeLabel, splitWorthIt } from './exitView.ts';
+import { afterCosts, excludedSummary, exitHeadline, exitNotes, parseSize, positionSizeUsd, sizeLabel, splitWorthIt } from './exitView.ts';
 
 const BONK = 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263';
 const list = parsePools(pools, BONK);
@@ -85,5 +85,28 @@ describe('the panel text', () => {
     expect(notes[2]).toMatch(/5 paired with another token/);
     expect(notes[3]).toMatch(/SOL is valued/);
     expect(notes[4]).toMatch(/Jupiter/);
+  });
+});
+
+describe('afterCosts', () => {
+  const plan = planExit(list, 'sell', 1_000, PRICE)!;
+
+  it('measures the exit against what the wallet paid', () => {
+    const a = afterCosts(plan, PRICE * 2)!;
+    expect(a.tokens).toBeCloseTo(1_000 / PRICE, 0);
+    expect(a.costBasisUsd).toBeCloseTo(2_000, 6);
+    expect(a.realizedUsd).toBeCloseTo(a.outUsd - 2_000, 6);
+    expect(a.realizedUsd).toBeLessThan(-1_000);
+  });
+
+  it('puts the breakeven above the average by the exit cost', () => {
+    const a = afterCosts(plan, PRICE)!;
+    expect(a.breakevenUsd).toBeGreaterThan(PRICE);
+    expect(a.breakevenUsd).toBeCloseTo(PRICE / (a.outUsd / 1_000), 15);
+  });
+
+  it('has nothing to say about buys, or without a basis', () => {
+    expect(afterCosts(planExit(list, 'buy', 1_000, PRICE)!, PRICE)).toBeNull();
+    expect(afterCosts(plan, null)).toBeNull();
   });
 });
