@@ -50,7 +50,6 @@ const cg = createClient({
 });
 
 const USDC = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
-const SOL = 'So11111111111111111111111111111111111111112';
 
 const usd = (n: number | null | undefined) =>
   n === null || n === undefined ? 'n/a' : `$${Math.abs(n) >= 1 ? n.toLocaleString('en-US', { maximumFractionDigits: 2 }) : n.toPrecision(4)}`;
