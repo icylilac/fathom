@@ -57,6 +57,12 @@ Then connect a wallet (Phantom, Solflare, Backpack or any Wallet Standard wallet
   <img src="docs/images/token-view-day3.png" alt="Fathom's token view with a wallet placed on the map: its P/L, rank among holders, sellers ahead of it and the best traders, and a 'you' line on the chart" width="85%" />
 </p>
 
+And when it's time to move, Fathom shows **the cheapest exit**: every pool that trades the token, quoted at your size, cheapest first. It counts each pool's price against the market, its fee and its price impact. Pick $100, $1k, $10k, your whole position or any amount, to sell or to buy. If splitting the trade across pools gets you more, it shows the split. With a wallet connected, it also says what the sell would realize against what you paid, and how far the price has to rise to break even once exit costs are counted.
+
+<p align="center">
+  <img src="docs/images/token-view-day4.png" alt="Fathom's cheapest-exit panel: a $25,000 USELESS sell quoted across every pool, the cheapest first, with a three-pool split and the loss against the wallet's average" width="85%" />
+</p>
+
 How it works, briefly:
 
 - **Buy prices come from three places.** CoinGecko's top holders and top traders where it knows them, and Fathom's own replay of the token's recent trades for everyone else. Each number keeps its source.
@@ -65,6 +71,7 @@ How it works, briefly:
 - **It tells you how much to trust it.** Every view shows how much of the supply has a known buy price, and warns when that share is low. For old tokens like BONK it is a sliver, and Fathom says so. See the [live check](docs/waterline-check.md).
 - **Your own buy price, from the best source there is.** CoinGecko's top holders or top traders if they list you, the trade tape if you traded recently, and otherwise your own transactions read from Solana: each swap priced from the USDC or SOL you paid, transfers at the market price. Fathom says which source it used and how much of your balance it explains, and you can type your real entry if you know better. See the [position check](docs/position-check.md).
 - **"Where you stand" is about supply, not wallets.** "You bought lower than 68%" means 68% of the priced supply held by others paid more than you did.
+- **Exit quotes come from pool reserves.** Each pool is estimated as a constant-product pool from its CoinGecko reserves, with its fee taken off. Checked against Jupiter's live quotes, that lands within 0.1% for constant-product pools. Private market makers that CoinGecko doesn't list can beat it, and the panel says so. See [how it's estimated](docs/exit-model.md) and the [exit check](docs/exit-check.md).
 
 One early finding shaped the plan: for most tokens, the largest holders' buy prices aren't published anywhere. So Fathom reconstructs them from each token's trading history instead.
 
@@ -73,7 +80,7 @@ One early finding shaped the plan: for most tokens, the largest holders' buy pri
 - [x] Live token data check
 - [x] The waterline and breakeven walls for any token
 - [x] Wallet connect and "where you stand"
-- [ ] Cheapest exit across pools
+- [x] Cheapest exit across pools
 - [ ] One-click snapshots on Solana, with a public verify page
 - [ ] The Waterline Board: trending tokens ranked by how many holders are underwater
 - [ ] Browser extension that shows the waterline on the sites you already use
@@ -90,6 +97,7 @@ cp .env.example .env   # add a CoinGecko API key (and optionally SOLANA_RPC_URL)
 pnpm dev
 pnpm waterline         # print the waterline for a few live tokens
 pnpm position <mint> <wallet>   # print where a wallet stands in a token
+pnpm exits [<mint>] [--size 500,5000] [--buy] [--jupiter]   # print the cheapest exit, optionally checked against Jupiter
 ```
 
 Wallet lookups go through `/api/rpc`, a small edge proxy that forwards only three read-only Solana calls. It uses public mainnet unless `SOLANA_RPC_URL` is set; a keyed RPC makes long wallet histories faster.
