@@ -50,6 +50,7 @@ const cg = createClient({
 });
 
 const USDC = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
+const SOL = 'So11111111111111111111111111111111111111112';
 
 const usd = (n: number | null | undefined) =>
   n === null || n === undefined ? 'n/a' : `$${Math.abs(n) >= 1 ? n.toLocaleString('en-US', { maximumFractionDigits: 2 }) : n.toPrecision(4)}`;
@@ -71,13 +72,22 @@ interface JupQuote {
   routePlan?: Array<{ swapInfo?: { label?: string }; percent?: number }>;
 }
 
-/** Jupiter's quote for the same trade, in USD. Sells go into USDC; buys spend USDC. */
-async function jupiterOut(token: TokenMarket, sizeUsd: number, ref: number, direct: boolean): Promise<{ outUsd: number; route: string } | null> {
+/**
+ * Jupiter's quote for the same trade, in USD, through `quote` (USDC or SOL; SOL is valued at
+ * `solUsd`). Sells go into the quote token; buys spend it.
+ */
+async function jupiterOut(
+  token: TokenMarket,
+  sizeUsd: number,
+  ref: number,
+  direct: boolean,
+  quote: { mint: string; decimals: number; usd: number },
+): Promise<{ outUsd: number; route: string } | null> {
   const units = (n: number, d: number) => BigInt(Math.floor(n * 10 ** d)).toString();
   const q = new URLSearchParams(
     side === 'sell'
-      ? { inputMint: token.address, outputMint: USDC, amount: units(sizeUsd / ref, token.decimals) }
-      : { inputMint: USDC, outputMint: token.address, amount: units(sizeUsd, 6) },
+      ? { inputMint: token.address, outputMint: quote.mint, amount: units(sizeUsd / ref, token.decimals) }
+      : { inputMint: quote.mint, outputMint: token.address, amount: units(sizeUsd / quote.usd, quote.decimals) },
   );
   q.set('slippageBps', '100');
   if (direct) q.set('onlyDirectRoutes', 'true');
@@ -86,9 +96,15 @@ async function jupiterOut(token: TokenMarket, sizeUsd: number, ref: number, dire
   const j = (await res.json()) as JupQuote;
   if (!j.outAmount) return null;
   const out = Number(j.outAmount);
-  const outUsd = side === 'sell' ? out / 1e6 : (out / 10 ** token.decimals) * ref;
+  const outUsd = side === 'sell' ? (out / 10 ** quote.decimals) * quote.usd : (out / 10 ** token.decimals) * ref;
   const route = (j.routePlan ?? []).map((r) => `${r.swapInfo?.label ?? '?'}${r.percent !== 100 ? ` ${r.percent}%` : ''}`).join(' + ');
-  return { outUsd, route };
+  return { outUsd, route: `${route} via ${quote.mint === SOL ? 'SOL' : 'USDC'}` };
+}
+
+/** The better of two quotes, or whichever exists. */
+function better<T extends { outUsd: number }>(a: T | null, b: T | null): T | null {
+  if (!a || !b) return a ?? b;
+  return a.outUsd >= b.outUsd ? a : b;
 }
 
 function printPlan(plan: ExitPlan) {
@@ -108,6 +124,8 @@ async function check(mint: string) {
   const [tokenJson, pools] = await Promise.all([cg.get(`onchain/networks/solana/tokens/${mint}`), loadPools(cg, mint)]);
   const token = parseToken(tokenJson);
   const first = planExit(pools, side, SIZES[0]!, token.priceUsd);
+  // SOL's USD price as CoinGecko gives it on the token's own SOL pools, to value SOL-side quotes.
+  const solUsd = pools.find((p) => p.pair.address === SOL && (p.pair.priceUsd ?? 0) > 0)?.pair.priceUsd ?? null;
   log(`\n${token.symbol} (${mint})`);
   if (!first) {
     log('  no price, so nothing to compare');
@@ -127,10 +145,11 @@ async function check(mint: string) {
     const plan = planExit(pools, side, size, token.priceUsd)!;
     printPlan(plan);
     if (jupiter) {
-      const [all, direct] = await Promise.all([
-        jupiterOut(token, size, plan.referenceUsd, false).catch(() => null),
-        jupiterOut(token, size, plan.referenceUsd, true).catch(() => null),
-      ]);
+      const usdc = { mint: USDC, decimals: 6, usd: 1 };
+      const sol = solUsd ? { mint: SOL, decimals: 9, usd: solUsd } : null;
+      const ask = (direct: boolean, quote: typeof usdc | null) => (quote ? jupiterOut(token, size, plan.referenceUsd, direct, quote).catch(() => null) : null);
+      const [all, directUsdc, directSol] = await Promise.all([ask(false, usdc), ask(true, usdc), ask(true, sol)]);
+      const direct = better(directUsdc, directSol);
       const ours = plan.split?.outUsd ?? plan.best?.outUsd ?? null;
       const vs = (j: { outUsd: number } | null, mine: number | null | undefined) => (j && mine ? signed(mine / j.outUsd - 1) : 'n/a');
       log(
