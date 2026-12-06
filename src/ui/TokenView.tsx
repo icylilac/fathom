@@ -161,6 +161,7 @@ function Ready({ analysis: a, pools, onPoolsRetry }: { analysis: Analysis; pools
         state={pools}
         onRetry={onPoolsRetry}
         positionUsd={position.status === 'ready' ? positionSizeUsd(position.position.balance, a.token.priceUsd) : null}
+        basisUsd={view && !view.empty ? view.position.avgBuyUsd : null}
       />
 
       <WallTable walls={a.walls} />
