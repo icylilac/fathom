@@ -7,7 +7,7 @@ import { useMemo, useState, type FormEvent } from 'react';
 import type { PoolKind } from '../exit/fees.ts';
 import { planExit } from '../exit/plan.ts';
 import type { PoolQuote, Side } from '../exit/quote.ts';
-import { finePct, usd } from './format.ts';
+import { finePct, usd, usdShort } from './format.ts';
 import { readExit, replaceExit } from './exitUrl.ts';
 import { DEFAULT_SIZE_USD, exitHeadline, exitNotes, FLAG_LABEL, parseSize, poolLabel, SIZE_PRESETS, sizeLabel, splitWorthIt } from './exitView.ts';
 import type { PoolsState } from './usePools.ts';
@@ -162,7 +162,8 @@ function ExitBody({ plan, symbol }: { plan: NonNullable<ReturnType<typeof planEx
           <ul>
             {plan.excluded.map((q) => (
               <li key={q.pool.address}>
-                {poolLabel(q.pool, symbol)}: {usd(q.pool.reserveUsd)} reserves, price {finePct(q.vsMarket)} ({q.flags.map((f) => FLAG_LABEL[f]).join(', ')})
+                {poolLabel(q.pool, symbol)}: {usdShort(q.pool.reserveUsd)} reserves, price {finePct(q.vsMarket)} ({q.flags.map((f) => FLAG_LABEL[f]).join(', ')}
+                )
               </li>
             ))}
           </ul>
@@ -198,8 +199,8 @@ function QuoteRow({ q, symbol, best }: { q: PoolQuote; symbol: string; best: boo
       <td>{finePct(-q.impact)}</td>
       <td>{usd(q.outUsd)}</td>
       <td className={q.cost > 0 ? 'down' : 'up'}>{finePct(-q.cost)}</td>
-      <td>{usd(q.pool.reserveUsd)}</td>
-      <td>{usd(q.depth2Usd)}</td>
+      <td>{usdShort(q.pool.reserveUsd)}</td>
+      <td>{usdShort(q.depth2Usd)}</td>
     </tr>
   );
 }
