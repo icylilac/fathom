@@ -684,3 +684,6 @@ button.small {
   margin: 8px 0 0;
   padding-left: 18px;
 }
+.exit button.show-all {
+  margin: 10px 0 0;
+}

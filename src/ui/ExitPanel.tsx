@@ -118,8 +118,13 @@ function SizePicker({ sizeUsd, positionUsd, onSize }: { sizeUsd: number; positio
   );
 }
 
+/** Rows shown before "Show all": past the first few, pools are usually too thin to matter at any size. */
+const VISIBLE_ROWS = 5;
+
 function ExitBody({ plan, symbol }: { plan: NonNullable<ReturnType<typeof planExit>>; symbol: string }) {
   const s = plan.split;
+  const [all, setAll] = useState(false);
+  const rows = all ? plan.ranked : plan.ranked.slice(0, VISIBLE_ROWS);
   return (
     <>
       <p className="exit-headline">{exitHeadline(plan, symbol)}</p>
@@ -146,11 +151,16 @@ function ExitBody({ plan, symbol }: { plan: NonNullable<ReturnType<typeof planEx
               </tr>
             </thead>
             <tbody>
-              {plan.ranked.map((q, i) => (
+              {rows.map((q, i) => (
                 <QuoteRow key={q.pool.address} q={q} symbol={symbol} best={i === 0} />
               ))}
             </tbody>
           </table>
+          {plan.ranked.length > VISIBLE_ROWS && (
+            <button type="button" className="inline show-all" onClick={() => setAll((v) => !v)} aria-expanded={all}>
+              {all ? 'Show the cheapest five' : `Show all ${plan.ranked.length} ranked pools`}
+            </button>
+          )}
         </div>
       )}
 
