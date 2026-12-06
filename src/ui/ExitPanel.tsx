@@ -141,8 +141,8 @@ function ExitBody({ plan, symbol, basisUsd }: { plan: NonNullable<ReturnType<typ
       {mine && (
         <p className="exit-mine">
           Against your average of {usd(basisUsd)}, this sell would {mine.realizedUsd >= 0 ? 'realize a profit of' : 'lock in a loss of'}{' '}
-          <span className={mine.realizedUsd >= 0 ? 'up' : 'down'}>{usd(Math.abs(mine.realizedUsd))}</span>. Counting exit costs, it breaks even with the market
-          at {usd(mine.breakevenUsd)}, not {usd(basisUsd)}.
+          <span className={mine.realizedUsd >= 0 ? 'up' : 'down'}>{usd(Math.abs(mine.realizedUsd))}</span>. Counting exit costs, the price has to be{' '}
+          {finePct(mine.breakevenUsd / basisUsd! - 1)} above your average to break even.
         </p>
       )}
 
