@@ -83,7 +83,7 @@ describe('encodeSnapshot', () => {
       walls: [1, 2, 3].map(() => ({ priceUsd: tiny, sharePct: 33.33 })),
       you: { avgBuyUsd: tiny, balance: 123456789012 },
     });
-    expect(new TextEncoder().encode(memo).length).toBeLessThan(MAX_MEMO_BYTES / 2);
+    expect(new TextEncoder().encode(memo).length).toBeLessThan(Math.min(300, MAX_MEMO_BYTES));
   });
 });
 

@@ -19,8 +19,13 @@ import { decodeBase58 } from './address.ts';
 export const MEMO_PROGRAM = 'MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr';
 /** The first Memo program, still accepted when reading. */
 export const MEMO_V1_PROGRAM = 'Memo1UhkJRfHyvLMcVucJwxXeuD728EqVDDwQDxFMNo';
-/** A Solana packet is 1232 bytes; keeping the memo well under that leaves room for the rest. */
-export const MAX_MEMO_BYTES = 560;
+/**
+ * The Memo program spends about 350 compute units per byte checking the text is UTF-8: measured
+ * on mainnet at 66k for 183 bytes, 142k for 400 and 198k for 560, against a default budget of
+ * 200k. 400 bytes leaves headroom without asking the wallet for a bigger budget, and is far
+ * under the 1232-byte packet limit. A snapshot is under 300.
+ */
+export const MAX_MEMO_BYTES = 400;
 
 /** Solana's variable-length integer: 7 bits a byte, low bits first. */
 export function compactU16(n: number): number[] {
