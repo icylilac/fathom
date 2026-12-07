@@ -772,3 +772,117 @@ a.small-link {
 .snapshot .error {
   margin-top: 12px;
 }
+/* Verify page */
+a.brand {
+  color: var(--ink);
+  text-decoration: none;
+}
+.verify a.back {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 24px;
+  border: 1px solid var(--dusk);
+  color: var(--muted);
+  font-size: 13px;
+  text-decoration: none;
+}
+.verify-head {
+  margin: 24px 0 8px;
+}
+.verify-head .eyebrow {
+  color: var(--dusk);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.verify-head h1,
+.verify-empty h1 {
+  margin: 6px 0 10px;
+  font:
+    300 clamp(32px, 5vw, 52px) / 1.05 'Inter Tight',
+    sans-serif;
+  letter-spacing: -0.03em;
+}
+.verify-empty h1 {
+  font-size: clamp(26px, 4vw, 38px);
+}
+.verify-head .symbol {
+  color: var(--dusk);
+}
+.verify-head .note {
+  max-width: 640px;
+}
+.section-title {
+  margin: 28px 0 0;
+  font:
+    500 18px 'Inter Tight',
+    sans-serif;
+}
+.since {
+  margin: 10px 0 0;
+  padding: 16px 18px 16px 36px;
+  border-radius: 16px;
+  background: var(--panel);
+}
+.since li + li {
+  margin-top: 6px;
+}
+.checks {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.checks li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--panel);
+  border: 1px solid #3a2842;
+}
+.checks .mark {
+  flex: 0 0 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 600;
+  background: #3a2842;
+  color: var(--muted);
+}
+.checks .check-good .mark {
+  background: var(--rose);
+  color: var(--bg);
+}
+.checks .check-warn .mark {
+  background: var(--dusk);
+  color: var(--bg);
+}
+.checks .check-bad {
+  border-color: var(--rose);
+}
+.checks .check-bad .mark {
+  background: transparent;
+  border: 1px solid var(--rose);
+  color: var(--rose);
+}
+.checks strong {
+  display: block;
+  font-weight: 500;
+}
+.checks span:not(.mark) {
+  color: var(--muted);
+  font-size: 14px;
+}
+.walls-table td.up {
+  color: var(--rose);
+}
+.verify-empty {
+  margin-top: 24px;
+}
