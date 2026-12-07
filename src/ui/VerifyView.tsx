@@ -2,7 +2,7 @@
  * The public page for a snapshot, at /verify/<signature>: what the memo says, what could be
  * checked about it, and what happened to the price after.
  */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Verification } from '../snapshot/verify.ts';
 import { shortAddress } from '../solana/address.ts';
 import { pct, shortDate, signedPct, usd } from './format.ts';
@@ -87,6 +87,14 @@ function Snapshot({ signature, v }: { signature: string; v: Found }) {
   const s = v.snapshot;
   const name = v.token?.name ?? s.symbol;
   const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    // A shared link should read as the snapshot it is, in the tab and in history.
+    const before = document.title;
+    document.title = `${s.symbol} snapshot, ${shortDate(s.takenAt * 1000)} · Fathom`;
+    return () => {
+      document.title = before;
+    };
+  }, [s.symbol, s.takenAt]);
   const copy = () =>
     void navigator.clipboard?.writeText(window.location.href).then(() => {
       setCopied(true);
