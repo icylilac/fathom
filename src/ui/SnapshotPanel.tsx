@@ -26,7 +26,8 @@ export function SnapshotPanel({ analysis, chosen, position, basisUsd }: Snapshot
   const wallet = chosen?.via ?? null;
   const canSend = wallet !== null && canSignAndSend(wallet);
   const balance = position.status === 'ready' && position.position.wallet === chosen?.address ? position.position.balance : 0;
-  const you = includeYou && canSend && balance > 0 ? { avgBuyUsd: basisUsd, balance } : null;
+  const share = includeYou && canSend && balance > 0;
+  const you = useMemo(() => (share ? { avgBuyUsd: basisUsd, balance } : null), [share, basisUsd, balance]);
 
   // The preview is rebuilt on change; the real one is stamped with the time it is written.
   const preview = useMemo(() => encodeSnapshot(buildSnapshot(analysis, { you })), [analysis, you]);
