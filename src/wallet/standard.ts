@@ -8,8 +8,10 @@
  *   - wallets that load later dispatch `wallet-standard:register-wallet` with a callback, which
  *     the page calls with the same `register` function.
  *
- * Fathom only ever uses `standard:connect` to read the wallet's public address. It never asks
- * for a signature or a transaction.
+ * Fathom uses `standard:connect` to read the wallet's public address. The only thing it ever
+ * asks a wallet to sign is a snapshot: one memo transaction, through
+ * `solana:signAndSendTransaction`, which the wallet shows in full before the user approves it.
+ * It never asks for a token transfer or a message signature.
  */
 
 export interface WalletAccount {
@@ -31,6 +33,15 @@ interface ConnectFeature {
 interface DisconnectFeature {
   disconnect(): Promise<void>;
 }
+
+interface SignAndSendFeature {
+  signAndSendTransaction(
+    ...inputs: { account: WalletAccount; chain: string; transaction: Uint8Array; options?: { commitment?: string } }[]
+  ): Promise<readonly { signature: Uint8Array }[]>;
+}
+
+/** The chain a snapshot is written to. */
+export const SOLANA_MAINNET = 'solana:mainnet';
 
 interface RegisterApi {
   register(...wallets: StandardWallet[]): () => void;
@@ -94,4 +105,24 @@ export async function connectWallet(w: StandardWallet): Promise<string | null> {
 export async function disconnectWallet(w: StandardWallet): Promise<void> {
   const d = w.features['standard:disconnect'] as Partial<DisconnectFeature> | undefined;
   if (typeof d?.disconnect === 'function') await d.disconnect();
+}
+
+/** True when the wallet can sign and send a transaction itself on mainnet, which a snapshot needs. */
+export function canSignAndSend(w: StandardWallet, chain = SOLANA_MAINNET): boolean {
+  const f = w.features['solana:signAndSendTransaction'] as Partial<SignAndSendFeature> | undefined;
+  return typeof f?.signAndSendTransaction === 'function' && w.chains.includes(chain);
+}
+
+/**
+ * Asks the wallet to sign a transaction and send it, and returns the signature bytes. The wallet
+ * wants its own account object back, not just the address, so it is looked up on the wallet.
+ */
+export async function signAndSend(w: StandardWallet, address: string, transaction: Uint8Array, chain = SOLANA_MAINNET): Promise<Uint8Array> {
+  if (!canSignAndSend(w, chain)) throw new Error(`${w.name} cannot send transactions on ${chain}`);
+  const account = w.accounts.find((a) => a.address === address);
+  if (!account) throw new Error(`${w.name} is no longer connected to ${address}`);
+  const f = w.features['solana:signAndSendTransaction'] as SignAndSendFeature;
+  const [out] = await f.signAndSendTransaction({ account, chain, transaction, options: { commitment: 'confirmed' } });
+  if (!out?.signature || out.signature.length !== 64) throw new Error(`${w.name} did not return a signature`);
+  return out.signature;
 }

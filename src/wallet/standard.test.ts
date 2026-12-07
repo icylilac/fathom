@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { connectWallet, disconnectWallet, isSolanaWallet, watchWallets, type StandardWallet } from './standard.ts';
+import { canSignAndSend, connectWallet, disconnectWallet, isSolanaWallet, signAndSend, watchWallets, type StandardWallet } from './standard.ts';
 
 const ADDRESS = 'DHGaqE14JmUtGG7hgbupFeC5cVPTkjzztXH3GicNZcyB';
 
@@ -99,5 +99,45 @@ describe('disconnectWallet', () => {
     await disconnectWallet(wallet('Phantom', { features: { 'standard:connect': { connect: vi.fn() }, 'standard:disconnect': { disconnect } } }));
     expect(disconnect).toHaveBeenCalledOnce();
     await expect(disconnectWallet(wallet('Bare'))).resolves.toBeUndefined();
+  });
+});
+
+describe('signAndSend', () => {
+  const sig = new Uint8Array(64).fill(7);
+  const account = { address: ADDRESS, publicKey: new Uint8Array(32), chains: ['solana:mainnet'] };
+  const sender = (signAndSendTransaction = vi.fn(async () => [{ signature: sig }])) =>
+    wallet('Phantom', {
+      accounts: [account],
+      features: { 'standard:connect': { connect: vi.fn() }, 'solana:signAndSendTransaction': { version: '1.0.0', signAndSendTransaction } },
+    });
+
+  it('knows which wallets can send on mainnet', () => {
+    expect(canSignAndSend(sender())).toBe(true);
+    expect(canSignAndSend(wallet('ConnectOnly'))).toBe(false);
+    expect(canSignAndSend(sender(), 'solana:testnet')).toBe(false);
+  });
+
+  it("passes the wallet's own account object, the chain and the bytes", async () => {
+    const fn = vi.fn(async () => [{ signature: sig }]);
+    const tx = new Uint8Array([1, 2, 3]);
+    await expect(signAndSend(sender(fn), ADDRESS, tx)).resolves.toBe(sig);
+    expect(fn).toHaveBeenCalledWith({ account, chain: 'solana:mainnet', transaction: tx, options: { commitment: 'confirmed' } });
+  });
+
+  it('refuses when the wallet cannot send or lost the account', async () => {
+    await expect(signAndSend(wallet('ConnectOnly'), ADDRESS, new Uint8Array())).rejects.toThrow(/cannot send/);
+    await expect(signAndSend(sender(), 'So11111111111111111111111111111111111111112', new Uint8Array())).rejects.toThrow(/no longer connected/);
+  });
+
+  it('refuses a missing or malformed signature', async () => {
+    await expect(signAndSend(sender(vi.fn(async () => [])), ADDRESS, new Uint8Array())).rejects.toThrow(/did not return/);
+    await expect(signAndSend(sender(vi.fn(async () => [{ signature: new Uint8Array(10) }])), ADDRESS, new Uint8Array())).rejects.toThrow(/did not return/);
+  });
+
+  it('passes on a rejection from the user', async () => {
+    const no = vi.fn(async () => {
+      throw new Error('User rejected the request.');
+    });
+    await expect(signAndSend(sender(no), ADDRESS, new Uint8Array())).rejects.toThrow(/rejected/);
   });
 });
