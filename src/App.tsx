@@ -4,7 +4,9 @@ import { holderCoverage, MINT_RE, type HolderCoverage } from './cg/coverage.ts';
 import { parseInfo, parseTopHolders, parseToken } from './cg/parse.ts';
 import type { TokenInfo, TokenMarket } from './cg/types.ts';
 import { usd } from './ui/format.ts';
+import { readVerifyPath } from './ui/snapshotView.ts';
 import { TokenView } from './ui/TokenView.tsx';
+import { VerifyView } from './ui/VerifyView.tsx';
 
 const PRESETS = [
   { label: 'USELESS', mint: 'Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk' },
@@ -38,6 +40,25 @@ function setUrl(mint: string | null, view: 'waterline' | null) {
 }
 
 export function App() {
+  // /verify/<signature> is its own page: a snapshot's public record.
+  const verify = readVerifyPath(window.location.pathname);
+  if (verify) {
+    return (
+      <div className="wrap">
+        <header className="top">
+          <a className="brand" href="/">
+            fathom
+          </a>
+        </header>
+        <VerifyView signature={verify} />
+        <footer>Data by CoinGecko API · Recorded on Solana</footer>
+      </div>
+    );
+  }
+  return <Checker />;
+}
+
+function Checker() {
   const [mint, setMint] = useState(() => initialMint() ?? PRESETS[0]!.mint);
   const [check, setCheck] = useState<Check | null>(null);
   const [error, setError] = useState<string | null>(null);
