@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkRpcBody, DEFAULT_RPC_URL, MAX_BODY_BYTES, rpcUrl } from './_rpcPolicy.ts';
+import { checkRpcBody, DEFAULT_RPC_URL, MAX_BODY_BYTES, MAX_STATUSES, rpcUrl } from './_rpcPolicy.ts';
 
 const OWNER = 'DHGaqE14JmUtGG7hgbupFeC5cVPTkjzztXH3GicNZcyB';
 const MINT = 'Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk';
@@ -25,6 +25,25 @@ describe('checkRpcBody', () => {
       SIG,
       { encoding: 'jsonParsed', maxSupportedTransactionVersion: 0 },
     ]);
+  });
+
+  it('forwards the two calls a snapshot needs: a blockhash and signature statuses', () => {
+    expect(forwarded(req('getLatestBlockhash', [{ commitment: 'confirmed' }])).params).toEqual([{ commitment: 'confirmed' }]);
+    expect(forwarded(req('getLatestBlockhash', [])).params).toEqual([{}]);
+    expect(forwarded(req('getSignatureStatuses', [[SIG], { searchTransactionHistory: true }])).params).toEqual([[SIG], { searchTransactionHistory: true }]);
+    expect(forwarded(req('getSignatureStatuses', [[SIG]])).params).toEqual([[SIG], { searchTransactionHistory: false }]);
+  });
+
+  it('drops blockhash options it does not know', () => {
+    expect(forwarded(req('getLatestBlockhash', [{ commitment: 'processed', minContextSlot: 5 }])).params).toEqual([{}]);
+  });
+
+  it('refuses status checks on anything but a short list of signatures', () => {
+    for (const params of [[], [SIG], [[]], [['nope']], [Array(MAX_STATUSES + 1).fill(SIG)], [[SIG], 'x']]) {
+      const r = checkRpcBody(req('getSignatureStatuses', params));
+      expect(r.ok, JSON.stringify(params)).toBe(false);
+      expect(r.ok ? 0 : r.status).toBe(400);
+    }
   });
 
   it('keeps the request id and fills in safe defaults', () => {
