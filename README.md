@@ -51,7 +51,7 @@ For Bitcoin and Ethereum, tools like Glassnode show this clearly. For the thousa
 
 Paste any Solana token and Fathom draws its **waterline** and **breakeven walls** over the last 30 days of price, with how much of the supply is underwater.
 
-Then connect a wallet (Phantom, Solflare, Backpack or any Wallet Standard wallet), or paste any address, and Fathom puts it **on the map**: what you paid against everyone else, how far you are from breaking even, the sellers waiting between here and your breakeven, and how your entry compares with the token's most profitable traders. A "you" line marks your average on the chart. Fathom only reads the public address; it never asks to sign anything.
+Then connect a wallet (Phantom, Solflare, Backpack or any Wallet Standard wallet), or paste any address, and Fathom puts it **on the map**: what you paid against everyone else, how far you are from breaking even, the sellers waiting between here and your breakeven, and how your entry compares with the token's most profitable traders. A "you" line marks your average on the chart. Fathom only reads the public address. The one thing it ever asks a wallet to sign is a snapshot, and only when you press save.
 
 <p align="center">
   <img src="docs/images/token-view-day3.png" alt="Fathom's token view with a wallet placed on the map: its P/L, rank among holders, sellers ahead of it and the best traders, and a 'you' line on the chart" width="85%" />
@@ -63,6 +63,13 @@ And when it's time to move, Fathom shows **the cheapest exit**: every pool that 
   <img src="docs/images/token-view-day4.png" alt="Fathom's cheapest-exit panel: a $25,000 USELESS sell quoted across every pool, the cheapest first, with a three-pool split and the loss against the wallet's average" width="85%" />
 </p>
 
+Found something worth keeping? **Save it on Solana.** One click writes the waterline as it stands, with its walls, into a Solana memo signed by your wallet. It moves no tokens and costs one network fee (about 0.000005 SOL). Every snapshot gets a public page at `/verify/<signature>`. The page reads the snapshot back from the chain, shows who signed it and when, and checks its price against CoinGecko's candles from that moment. Then it shows what happened next: where the price went, whether holders got back to the waterline, and which walls it reached. Your own position is left out unless you choose to include it.
+
+<p align="center">
+  <img src="docs/images/verify-day5.png" alt="Fathom's verify page for a USELESS snapshot: the waterline and walls as written, what the price did since, and checks for the chain record, the signer, the timing and the price against CoinGecko" width="85%" />
+  <br /><sub>The verify page for a test snapshot. Its checks and "since then" run on live CoinGecko data.</sub>
+</p>
+
 How it works, briefly:
 
 - **Buy prices come from three places.** CoinGecko's top holders and top traders where it knows them, and Fathom's own replay of the token's recent trades for everyone else. Each number keeps its source.
@@ -71,6 +78,7 @@ How it works, briefly:
 - **It tells you how much to trust it.** Every view shows how much of the supply has a known buy price, and warns when that share is low. For old tokens like BONK it is a sliver, and Fathom says so. See the [live check](docs/waterline-check.md).
 - **Your own buy price, from the best source there is.** CoinGecko's top holders or top traders if they list you, the trade tape if you traded recently, and otherwise your own transactions read from Solana: each swap priced from the USDC or SOL you paid, transfers at the market price. Fathom says which source it used and how much of your balance it explains, and you can type your real entry if you know better. See the [position check](docs/position-check.md).
 - **"Where you stand" is about supply, not wallets.** "You bought lower than 68%" means 68% of the priced supply held by others paid more than you did.
+- **A snapshot proves when, not who computed it.** The chain shows which wallet wrote the memo and when, and it can't be backdated. It can't prove the numbers weren't edited before signing, so the verify page checks the price against CoinGecko at that time and says plainly what it can't check. See [how snapshots work](docs/snapshots.md).
 - **Exit quotes come from pool reserves.** Each pool is estimated as a constant-product pool from its CoinGecko reserves, with its fee taken off. Checked against Jupiter's live quotes, that lands within 0.1% for constant-product pools. Private market makers that CoinGecko doesn't list can beat it, and the panel says so. See [how it's estimated](docs/exit-model.md) and the [exit check](docs/exit-check.md).
 
 One early finding shaped the plan: for most tokens, the largest holders' buy prices aren't published anywhere. So Fathom reconstructs them from each token's trading history instead.
@@ -81,7 +89,7 @@ One early finding shaped the plan: for most tokens, the largest holders' buy pri
 - [x] The waterline and breakeven walls for any token
 - [x] Wallet connect and "where you stand"
 - [x] Cheapest exit across pools
-- [ ] One-click snapshots on Solana, with a public verify page
+- [x] One-click snapshots on Solana, with a public verify page
 - [ ] The Waterline Board: trending tokens ranked by how many holders are underwater
 - [ ] Browser extension that shows the waterline on the sites you already use
 
@@ -98,9 +106,11 @@ pnpm dev
 pnpm waterline         # print the waterline for a few live tokens
 pnpm position <mint> <wallet>   # print where a wallet stands in a token
 pnpm exits [<mint>] [--size 500,5000] [--buy] [--jupiter]   # print the cheapest exit, optionally checked against Jupiter
+pnpm snapshot <mint>             # print the memo a snapshot would write (--devnet writes one with a throwaway key)
+pnpm snapshot --verify <sig>     # read a snapshot back from mainnet, with the verify page's checks
 ```
 
-Wallet lookups go through `/api/rpc`, a small edge proxy that forwards only three read-only Solana calls. It uses public mainnet unless `SOLANA_RPC_URL` is set; a keyed RPC makes long wallet histories faster.
+Wallet lookups go through `/api/rpc`, a small edge proxy that forwards only five read-only Solana calls: three to read a wallet, plus a recent blockhash and signature statuses for snapshots. The wallet sends a snapshot itself, so the proxy never sends anything. It uses public mainnet unless `SOLANA_RPC_URL` is set; a keyed RPC makes long wallet histories faster.
 
 ## Credits
 
