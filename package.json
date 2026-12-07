@@ -17,7 +17,8 @@
     "spike": "node --env-file=.env scripts/spike.ts",
     "waterline": "node --env-file=.env scripts/waterline.ts",
     "position": "node --env-file=.env scripts/position.ts",
-    "exits": "node --env-file=.env scripts/exits.ts"
+    "exits": "node --env-file=.env scripts/exits.ts",
+    "snapshot": "node --env-file=.env scripts/snapshot.ts"
   },
   "dependencies": {
     "react": "^19.3.1",

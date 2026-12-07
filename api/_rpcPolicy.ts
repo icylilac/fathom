@@ -1,8 +1,10 @@
 /**
  * What the Solana RPC proxy will forward. Fathom only reads: a wallet's token accounts for one
- * mint, the signatures on those accounts, and the transactions behind them. Every other method
- * (sending transactions, simulating, heavy scans like getProgramAccounts) is refused, so the
- * RPC key behind the proxy can't be borrowed for anything else.
+ * mint, the signatures on those accounts, and the transactions behind them; and, for snapshots,
+ * a recent blockhash and the status of the signatures it is waiting on. The wallet sends the
+ * snapshot itself, so the proxy never sends anything. Every other method (sending transactions,
+ * simulating, heavy scans like getProgramAccounts) is refused, so the RPC key behind the proxy
+ * can't be borrowed for anything else.
  *
  * Requests are rebuilt from the fields we expect rather than passed through, so unknown options
  * never reach the upstream node. Files starting with "_" are not deployed as routes by Vercel.
@@ -12,6 +14,8 @@
 export const MAX_BODY_BYTES = 2048;
 /** Most signatures one getSignaturesForAddress call may ask for. */
 export const MAX_SIGNATURES = 100;
+/** Most signatures one getSignatureStatuses call may ask about. A snapshot waits on one. */
+export const MAX_STATUSES = 4;
 /** Public mainnet RPC, used when SOLANA_RPC_URL is not set. Rate-limited, but needs no key. */
 export const DEFAULT_RPC_URL = 'https://api.mainnet-beta.solana.com';
 
@@ -54,6 +58,16 @@ const METHODS: Record<string, (params: unknown[]) => unknown[] | string> = {
     const version = opts.maxSupportedTransactionVersion ?? 1;
     if (version !== 0 && version !== 1) return 'maxSupportedTransactionVersion must be 0 or 1';
     return [signature, { encoding: 'jsonParsed', maxSupportedTransactionVersion: version, commitment: commitment(opts) }];
+  },
+  getLatestBlockhash([opts = {}]) {
+    if (!isObject(opts)) return 'bad options';
+    return [{ commitment: commitment(opts) }];
+  },
+  getSignatureStatuses([signatures, opts = {}]) {
+    if (!Array.isArray(signatures) || signatures.length < 1 || signatures.length > MAX_STATUSES) return `signatures must be a list of 1 to ${MAX_STATUSES}`;
+    if (!signatures.every(isSignature)) return 'signatures must be transaction signatures';
+    if (!isObject(opts)) return 'bad options';
+    return [signatures, { searchTransactionHistory: opts.searchTransactionHistory === true }];
   },
 };
 

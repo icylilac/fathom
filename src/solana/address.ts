@@ -30,6 +30,31 @@ export function decodeBase58(s: string): Uint8Array | null {
   return Uint8Array.from(bytes.reverse());
 }
 
+/** Encodes bytes as base58: the inverse of decodeBase58, for signatures and keys a wallet hands back as bytes. */
+export function encodeBase58(bytes: Uint8Array): string {
+  const digits: number[] = [];
+  for (const byte of bytes) {
+    let carry = byte;
+    for (let i = 0; i < digits.length; i++) {
+      carry += digits[i]! << 8;
+      digits[i] = carry % 58;
+      carry = Math.floor(carry / 58);
+    }
+    while (carry > 0) {
+      digits.push(carry % 58);
+      carry = Math.floor(carry / 58);
+    }
+  }
+  let out = '';
+  // Each leading zero byte is a leading "1".
+  for (const byte of bytes) {
+    if (byte !== 0) break;
+    out += '1';
+  }
+  for (let i = digits.length - 1; i >= 0; i--) out += ALPHABET[digits[i]!];
+  return out;
+}
+
 /** True for a base58 string that decodes to exactly 32 bytes: a wallet, token account or mint. */
 export function isAddress(s: string): boolean {
   const t = s.trim();

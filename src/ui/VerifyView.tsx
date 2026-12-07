@@ -1,0 +1,222 @@
+/**
+ * The public page for a snapshot, at /verify/<signature>: what the memo says, what could be
+ * checked about it, and what happened to the price after.
+ */
+import { useEffect, useState } from 'react';
+import type { Verification } from '../snapshot/verify.ts';
+import { shortAddress } from '../solana/address.ts';
+import { pct, shortDate, signedPct, usd } from './format.ts';
+import { explorerAddress, explorerTx } from './snapshotView.ts';
+import { MISSING_TRIES, useVerify } from './useVerify.ts';
+import { sinceLines, verifyChecks, type Found, type Tone } from './verifyView.ts';
+
+const MARK: Record<Tone, string> = { good: '✓', warn: '!', bad: '✕', info: 'i' };
+
+export function VerifyView({ signature }: { signature: string }) {
+  const [attempt, setAttempt] = useState(0);
+  const state = useVerify(signature, attempt);
+
+  return (
+    <section className="verify">
+      {state.status === 'loading' && (
+        <div className="loading" role="status" aria-live="polite">
+          <div className="label">
+            {state.tries > 1 ? `Waiting for the transaction to show up (try ${state.tries} of ${MISSING_TRIES})…` : 'Reading the snapshot from Solana…'}
+          </div>
+        </div>
+      )}
+
+      {state.status === 'error' && (
+        <div className="error" role="alert">
+          {state.message}{' '}
+          <button type="button" className="inline" onClick={() => setAttempt((n) => n + 1)}>
+            Try again
+          </button>
+        </div>
+      )}
+
+      {state.status === 'ready' && state.verification.status !== 'found' && (
+        <NotFound signature={signature} verification={state.verification} onRetry={() => setAttempt((n) => n + 1)} />
+      )}
+      {state.status === 'ready' && state.verification.status === 'found' && <Snapshot signature={signature} v={state.verification} />}
+    </section>
+  );
+}
+
+function NotFound({
+  signature,
+  verification: v,
+  onRetry,
+}: {
+  signature: string;
+  verification: Exclude<Verification, { status: 'found' }>;
+  onRetry: () => void;
+}) {
+  const title =
+    v.status === 'missing'
+      ? 'No transaction with this signature yet'
+      : v.status === 'failed'
+        ? 'This transaction failed, so nothing was recorded'
+        : 'This transaction is not a Fathom snapshot';
+  return (
+    <div className="verify-empty">
+      <h1>{title}</h1>
+      <p className="note">
+        {v.status === 'missing'
+          ? 'A snapshot that was just sent can take a few seconds to appear. If it was sent from a wallet on devnet or testnet, this page only reads mainnet.'
+          : v.status === 'not-snapshot'
+            ? `${v.reason}.`
+            : 'The memo in a failed transaction is never recorded.'}
+      </p>
+      {v.status === 'not-snapshot' && v.memo && <pre className="memo">{v.memo}</pre>}
+      <div className="actions">
+        {v.status === 'missing' && (
+          <button type="button" className="small" onClick={onRetry}>
+            Look again
+          </button>
+        )}
+        <a className="small-link" href={explorerTx(signature)} target="_blank" rel="noreferrer">
+          Open in Solana Explorer
+        </a>
+      </div>
+    </div>
+  );
+}
+
+function Snapshot({ signature, v }: { signature: string; v: Found }) {
+  const s = v.snapshot;
+  const name = v.token?.name ?? s.symbol;
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    // A shared link should read as the snapshot it is, in the tab and in history.
+    const before = document.title;
+    document.title = `${s.symbol} snapshot, ${shortDate(s.takenAt * 1000)} · Fathom`;
+    return () => {
+      document.title = before;
+    };
+  }, [s.symbol, s.takenAt]);
+  const copy = () =>
+    void navigator.clipboard?.writeText(window.location.href).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    });
+
+  return (
+    <>
+      <header className="verify-head">
+        <div className="eyebrow">Snapshot on Solana · {shortDate(s.takenAt * 1000)}</div>
+        <h1>
+          {name} <span className="symbol">{s.symbol}</span>
+        </h1>
+        <p className="note">
+          Fathom&apos;s waterline for this token as {shortAddress(v.signer)} saw it, written into a Solana memo. Below: what could be checked, and what happened
+          after.
+        </p>
+        <div className="actions">
+          <a className="button primary" href={`/?mint=${s.mint}&view=waterline`}>
+            See today&apos;s waterline →
+          </a>
+          <button type="button" className="small" onClick={copy}>
+            {copied ? 'Copied' : 'Copy link'}
+          </button>
+          <a className="small-link" href={explorerTx(signature)} target="_blank" rel="noreferrer">
+            Solana Explorer
+          </a>
+        </div>
+      </header>
+
+      <h3 className="section-title">Then</h3>
+      <div className="grid">
+        <div className="card">
+          <div className="label">Price</div>
+          <div className="value">{usd(s.priceUsd)}</div>
+        </div>
+        <div className="card">
+          <div className="label">Waterline (average buy price)</div>
+          <div className="value">{usd(s.waterlineUsd)}</div>
+          <div className="sub">
+            {s.priceUsd !== null && s.waterlineUsd !== null && s.waterlineUsd > 0 ? `Price was ${signedPct(s.priceUsd / s.waterlineUsd - 1)} vs the line` : ' '}
+          </div>
+        </div>
+        <div className="card">
+          <div className="label">Underwater</div>
+          <div className="value">{pct(s.underwaterPct)}</div>
+          <div className="sub">of priced supply; at least {pct(s.underwaterSupplyPct)} of all supply</div>
+        </div>
+        <div className="card">
+          <div className="label">Supply with a known buy price</div>
+          <div className="value">{pct(s.knownPct)}</div>
+          <div className="sub">Confidence: {s.confidence}</div>
+        </div>
+      </div>
+
+      {s.walls.length > 0 && (
+        <div className="table-card">
+          <h3>Breakeven walls then</h3>
+          <table className="walls-table">
+            <thead>
+              <tr>
+                <th scope="col">Price</th>
+                <th scope="col">Underwater supply</th>
+                <th scope="col">Reached since</th>
+              </tr>
+            </thead>
+            <tbody>
+              {v.since.walls.map((w) => (
+                <tr key={w.priceUsd}>
+                  <td>{usd(w.priceUsd)}</td>
+                  <td>{pct(w.sharePct)}</td>
+                  <td className={w.reached ? 'up' : 'muted'}>{v.since.highUsd === null ? 'n/a' : w.reached ? 'Yes' : 'Not yet'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {s.you && (
+        <div className="table-card">
+          <h3>The signer&apos;s position, as they published it</h3>
+          <p className="note">
+            {s.you.balance.toLocaleString('en-US', { maximumFractionDigits: 2 })} {s.symbol} at an average of {usd(s.you.avgBuyUsd)}.{' '}
+            <a href={`/?mint=${s.mint}&view=waterline&wallet=${v.signer}`}>See where this wallet stands today</a>.
+          </p>
+        </div>
+      )}
+
+      <h3 className="section-title">Since then</h3>
+      <ul className="since">
+        {sinceLines(v).map((l) => (
+          <li key={l}>{l}</li>
+        ))}
+      </ul>
+
+      <h3 className="section-title">Checks</h3>
+      <ul className="checks">
+        {verifyChecks(v).map((c) => (
+          <li key={c.title} className={`check-${c.tone}`}>
+            <span className="mark" aria-hidden="true">
+              {MARK[c.tone]}
+            </span>
+            <div>
+              <strong>{c.title}</strong>
+              <span>{c.body}</span>
+            </div>
+          </li>
+        ))}
+      </ul>
+
+      <div className="table-card">
+        <h3>The memo</h3>
+        <pre className="memo">{v.memo}</pre>
+        <p className="note">
+          Signed by{' '}
+          <a href={explorerAddress(v.signer)} target="_blank" rel="noreferrer">
+            {v.signer}
+          </a>
+          . The format is described in Fathom&apos;s docs: one line of key=value fields, readable on any explorer.
+        </p>
+      </div>
+    </>
+  );
+}

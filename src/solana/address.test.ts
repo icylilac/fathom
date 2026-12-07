@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { decodeBase58, isAddress, shortAddress } from './address.ts';
+import { decodeBase58, encodeBase58, isAddress, shortAddress } from './address.ts';
 
 describe('decodeBase58', () => {
   it('decodes known values', () => {
@@ -12,6 +12,24 @@ describe('decodeBase58', () => {
 
   it('rejects characters outside the alphabet', () => {
     expect(decodeBase58('0OIl')).toBeNull();
+  });
+});
+
+describe('encodeBase58', () => {
+  it('encodes known values', () => {
+    expect(encodeBase58(new Uint8Array([]))).toBe('');
+    expect(encodeBase58(new Uint8Array([0]))).toBe('1');
+    expect(encodeBase58(new Uint8Array([1]))).toBe('2');
+    expect(encodeBase58(new Uint8Array([1, 0]))).toBe('5R');
+    expect(encodeBase58(new Uint8Array([0, 0]))).toBe('11');
+  });
+
+  it('round-trips addresses and 64-byte signatures', () => {
+    for (const a of ['Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk', 'MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr', '11111111111111111111111111111111']) {
+      expect(encodeBase58(decodeBase58(a)!)).toBe(a);
+    }
+    const sig = new Uint8Array(64).map((_, i) => (i * 37 + 11) & 0xff);
+    expect(decodeBase58(encodeBase58(sig))).toEqual(sig);
   });
 });
 
