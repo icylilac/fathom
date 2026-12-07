@@ -46,11 +46,11 @@ export function SnapshotPanel({ analysis, chosen, position, basisUsd }: Snapshot
         how the price moved after. It moves no tokens and costs one network fee, about 0.000005 SOL.
       </p>
 
-      <pre className="memo" aria-label="The memo that will be written">
-        {preview}
+      <pre className="memo" aria-label={state.status === 'done' ? 'The memo that was written' : 'The memo that will be written'}>
+        {state.status === 'done' ? state.written.memo : preview}
       </pre>
 
-      {canSend && balance > 0 && (
+      {canSend && balance > 0 && state.status !== 'done' && (
         <label className="check">
           <input type="checkbox" checked={includeYou} onChange={(e) => setIncludeYou(e.target.checked)} disabled={working} />
           Include my position (average buy price and balance). It will be public.
