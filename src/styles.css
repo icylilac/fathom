@@ -777,17 +777,6 @@ a.brand {
   color: var(--ink);
   text-decoration: none;
 }
-.verify a.back {
-  display: inline-flex;
-  align-items: center;
-  height: 32px;
-  padding: 0 12px;
-  border-radius: 24px;
-  border: 1px solid var(--dusk);
-  color: var(--muted);
-  font-size: 13px;
-  text-decoration: none;
-}
 .verify-head {
   margin: 24px 0 8px;
 }

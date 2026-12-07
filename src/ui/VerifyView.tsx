@@ -18,10 +18,6 @@ export function VerifyView({ signature }: { signature: string }) {
 
   return (
     <section className="verify">
-      <a className="back" href="/">
-        ← Fathom
-      </a>
-
       {state.status === 'loading' && (
         <div className="loading" role="status" aria-live="polite">
           <div className="label">
