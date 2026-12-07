@@ -10,6 +10,7 @@ import { ExitPanel } from './ExitPanel.tsx';
 import { positionSizeUsd } from './exitView.ts';
 import { coverageBanner, dataNotes } from './notes.ts';
 import { PriceChart } from './PriceChart.tsx';
+import { SnapshotPanel } from './SnapshotPanel.tsx';
 import { StandPanel } from './StandPanel.tsx';
 import { standView } from './standView.ts';
 import { useAnalysis } from './useAnalysis.ts';
@@ -165,6 +166,8 @@ function Ready({ analysis: a, pools, onPoolsRetry }: { analysis: Analysis; pools
       />
 
       <WallTable walls={a.walls} />
+
+      <SnapshotPanel analysis={a} chosen={chosen} position={position} basisUsd={view && !view.empty ? view.position.avgBuyUsd : null} />
 
       <div className="table-card notes">
         <h3>Where these numbers come from</h3>
