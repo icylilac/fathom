@@ -7,10 +7,7 @@ import { signAndSend, type StandardWallet } from '../wallet/standard.ts';
 import { writeError } from './snapshotView.ts';
 
 export type WriteState =
-  | { status: 'idle' }
-  | { status: 'working'; step: WriteStep }
-  | { status: 'done'; written: Written }
-  | { status: 'error'; message: string };
+  { status: 'idle' } | { status: 'working'; step: WriteStep } | { status: 'done'; written: Written } | { status: 'error'; message: string };
 
 export function useSnapshotWrite() {
   const [state, setState] = useState<WriteState>({ status: 'idle' });

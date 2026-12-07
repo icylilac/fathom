@@ -63,7 +63,11 @@ export function SnapshotPanel({ analysis, chosen, position, basisUsd }: Snapshot
             <a className="button primary" href={verifyPath(state.written.signature)}>
               Open the verify page →
             </a>
-            <button type="button" className="small" onClick={() => void navigator.clipboard?.writeText(new URL(verifyPath(state.written.signature), window.location.origin).href)}>
+            <button
+              type="button"
+              className="small"
+              onClick={() => void navigator.clipboard?.writeText(new URL(verifyPath(state.written.signature), window.location.origin).href)}
+            >
               Copy link
             </button>
             <a className="small-link" href={explorerTx(state.written.signature)} target="_blank" rel="noreferrer">
