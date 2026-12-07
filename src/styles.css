@@ -697,3 +697,78 @@ button.small {
 .exit-mine .up {
   color: var(--ink);
 }
+/* Snapshots */
+.snapshot {
+  margin-top: 14px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: var(--panel);
+  border: 1px solid #3a2842;
+}
+.snapshot h3 {
+  margin: 0 0 6px;
+  font:
+    500 18px 'Inter Tight',
+    sans-serif;
+}
+.memo {
+  margin: 12px 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid #3a2842;
+  color: var(--muted);
+  font:
+    12px/1.5 ui-monospace,
+    'SF Mono',
+    Consolas,
+    monospace;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+.snapshot label.check {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.snapshot label.check input {
+  accent-color: var(--rose);
+}
+.actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.snapshot-done strong {
+  display: block;
+  margin-bottom: 10px;
+}
+a.button {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 24px;
+  border: 1px solid var(--rose);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+}
+a.button.primary {
+  background: var(--rose);
+  color: var(--bg);
+}
+a.button.primary:hover {
+  background: #ffb3c1;
+  border-color: #ffb3c1;
+}
+a.small-link {
+  font-size: 14px;
+}
+.snapshot .error {
+  margin-top: 12px;
+}
