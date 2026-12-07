@@ -2,7 +2,7 @@
  * Snapshots from the terminal, with the same code the app uses.
  *
  *   pnpm snapshot <mint>                      print the memo a snapshot of this token would write
- *   pnpm snapshot --verify <signature>        read a snapshot back from mainnet
+ *   pnpm snapshot --verify <signature>        read a snapshot back from mainnet, with the verify page's checks
  *   pnpm snapshot <mint> --devnet             write a real snapshot to devnet with a throwaway key,
  *                                             then read it back (airdrops devnet SOL if needed)
  *   pnpm snapshot --verify <signature> --devnet
@@ -19,9 +19,11 @@ import { createLimiter } from '../src/lib/limiter.ts';
 import { buildSnapshot } from '../src/snapshot/build.ts';
 import { encodeSnapshot } from '../src/snapshot/payload.ts';
 import { readSnapshot, type ReadResult } from '../src/snapshot/read.ts';
+import { verifySnapshot } from '../src/snapshot/verify.ts';
 import { writeSnapshot } from '../src/snapshot/write.ts';
 import { decodeBase58, encodeBase58, isAddress } from '../src/solana/address.ts';
 import { createRpc } from '../src/solana/rpc.ts';
+import { sinceLines, verifyChecks } from '../src/ui/verifyView.ts';
 
 const DEVNET_URL = 'https://api.devnet.solana.com';
 const KEY_FILE = '.scratch/devnet-key.json';
@@ -32,6 +34,16 @@ const args = process.argv.slice(2).filter((a, i, all) => !a.startsWith('--') && 
 
 const url = devnet ? DEVNET_URL : rpcUrl(process.env);
 const rpc = createRpc({ url, limiter: createLimiter({ perMinute: url === DEFAULT_RPC_URL || devnet ? 100 : 600, concurrency: 1 }) });
+
+const key = process.env.COINGECKO_API_KEY;
+const cg = key
+  ? createClient({
+      baseUrl: 'https://pro-api.coingecko.com/api/v3',
+      headers: { 'x-cg-pro-api-key': key },
+      limiter: createLimiter({ perMinute: 300, concurrency: 4 }),
+      cache: false,
+    })
+  : null;
 
 function report(sig: string, r: ReadResult) {
   console.log(`\nsignature  ${sig}`);
@@ -54,11 +66,21 @@ function report(sig: string, r: ReadResult) {
 
 async function verify(sig: string) {
   // A fresh transaction can take a few seconds to show up in getTransaction.
+  let r: ReadResult = { status: 'missing' };
   for (let i = 0; i < 10; i++) {
-    const r = await readSnapshot(rpc, sig);
-    if (r.status !== 'missing' || i === 9) return report(sig, r);
+    r = await readSnapshot(rpc, sig);
+    if (r.status !== 'missing') break;
     await new Promise((res) => setTimeout(res, 2000));
   }
+  report(sig, r);
+  if (r.status !== 'found') return;
+  if (!cg) return console.log('\n(no COINGECKO_API_KEY, so the price checks were skipped)');
+  const v = await verifySnapshot(rpc, cg, sig);
+  if (v.status !== 'found') return;
+  console.log('\nchecks');
+  for (const c of verifyChecks(v)) console.log(`  ${{ good: '✓', warn: '!', bad: '✕', info: 'i' }[c.tone]} ${c.title}: ${c.body}`);
+  console.log('\nsince then');
+  for (const l of sinceLines(v)) console.log(`  ${l}`);
 }
 
 /** A throwaway ed25519 key, kept as a 32-byte seed so it can be reused between runs. */
@@ -103,21 +125,14 @@ if (verifyAt >= 0) {
   await verify(sig);
 } else {
   const mint = args[0];
-  const key = process.env.COINGECKO_API_KEY;
   if (!mint || !isAddress(mint)) {
     console.error('Usage: pnpm snapshot <mint> [--devnet]   or   pnpm snapshot --verify <signature> [--devnet]');
     process.exit(1);
   }
-  if (!key) {
+  if (!cg) {
     console.error('COINGECKO_API_KEY is missing. Copy .env.example to .env and add your key.');
     process.exit(1);
   }
-  const cg = createClient({
-    baseUrl: 'https://pro-api.coingecko.com/api/v3',
-    headers: { 'x-cg-pro-api-key': key },
-    limiter: createLimiter({ perMinute: 300, concurrency: 4 }),
-    cache: false,
-  });
   const a = await loadAnalysis(cg, mint);
   const snapshot = buildSnapshot(a);
   const memo = encodeSnapshot(snapshot);
