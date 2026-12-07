@@ -17,8 +17,9 @@ const REJECTED = /reject|denied|declined|cancel|user (closed|aborted)/i;
 export function writeError(err: unknown, wallet: string): string {
   const message = err instanceof Error ? err.message : String(err);
   const code = (err as { code?: number } | null)?.code;
-  if (code === 4001 || REJECTED.test(message)) return `You cancelled the snapshot in ${wallet}. Nothing was written.`;
+  // The network's own rejection comes first: its message says "rejected" too.
   if (err instanceof SnapshotFailed) return `${message}. No fee beyond the network's was taken.`;
+  if (code === 4001 || REJECTED.test(message)) return `You cancelled the snapshot in ${wallet}. Nothing was written.`;
   if (/insufficient|no record of a prior credit|AccountNotFound|InvalidAccountForFee/i.test(message))
     return `This wallet needs a little SOL to pay the network fee (about 0.000005 SOL).`;
   if (err instanceof HttpError && err.status === 429) return 'The Solana RPC is rate-limiting right now. Try again in a minute.';
