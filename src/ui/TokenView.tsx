@@ -22,9 +22,11 @@ import { readWallet, replaceWallet } from './walletUrl.ts';
 export interface TokenViewProps {
   mint: string;
   onBack: () => void;
+  /** Where the back link goes, in words. Default: the data check. */
+  backLabel?: string;
 }
 
-export function TokenView({ mint, onBack }: TokenViewProps) {
+export function TokenView({ mint, onBack, backLabel = 'Back to data check' }: TokenViewProps) {
   const [attempt, setAttempt] = useState(0);
   const state = useAnalysis(mint, attempt);
   // One extra call, started with the analysis so the exit panel is ready when the rest is.
@@ -34,7 +36,7 @@ export function TokenView({ mint, onBack }: TokenViewProps) {
   return (
     <section className="token-view">
       <button type="button" className="back" onClick={onBack}>
-        ← Back to data check
+        ← {backLabel}
       </button>
 
       {state.status === 'loading' && <Loading progress={state.progress} />}

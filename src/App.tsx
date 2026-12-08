@@ -4,7 +4,7 @@ import { holderCoverage, MINT_RE, type HolderCoverage } from './cg/coverage.ts';
 import { parseInfo, parseTopHolders, parseToken } from './cg/parse.ts';
 import type { TokenInfo, TokenMarket } from './cg/types.ts';
 import { BoardView } from './ui/BoardView.tsx';
-import { isBoardPath } from './ui/boardUrl.ts';
+import { BOARD_PATH, cameFromBoard, isBoardPath } from './ui/boardUrl.ts';
 import { usd } from './ui/format.ts';
 import { readVerifyPath } from './ui/snapshotView.ts';
 import { TokenView } from './ui/TokenView.tsx';
@@ -138,6 +138,13 @@ function Checker() {
   }
 
   function closeWaterline() {
+    // Opened from the board: go back to it, with its sort and window if it's the page we came from.
+    if (cameFromBoard(window.location.search)) {
+      const ref = document.referrer ? new URL(document.referrer) : null;
+      if (ref && ref.origin === window.location.origin && isBoardPath(ref.pathname)) window.history.back();
+      else window.location.assign(BOARD_PATH);
+      return;
+    }
     const m = viewMint;
     setUrl(m, null);
     setViewMint(null);
@@ -148,7 +155,7 @@ function Checker() {
     return (
       <div className="wrap">
         <TopBar page="token" />
-        <TokenView key={viewMint} mint={viewMint} onBack={closeWaterline} />
+        <TokenView key={viewMint} mint={viewMint} onBack={closeWaterline} backLabel={cameFromBoard(window.location.search) ? 'Back to the board' : undefined} />
         <footer>Data by CoinGecko API</footer>
       </div>
     );
