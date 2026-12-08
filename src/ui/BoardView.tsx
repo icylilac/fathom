@@ -2,7 +2,7 @@
  * The Waterline Board: trending Solana tokens ranked by how much of their priced supply is
  * underwater. Rows fill in as each token is read; any row opens the token's full view.
  */
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { readyRows, type Entry } from '../board/load.ts';
 import { rankRows, SORT_LABELS, SORTS, type SortKey } from '../board/rank.ts';
 import type { BoardRow } from '../board/row.ts';
@@ -22,6 +22,15 @@ export function BoardView() {
     setQueryState(q);
     replaceBoardQuery(q);
   };
+
+  useEffect(() => {
+    // A shared link should read as the board in the tab and in history.
+    const before = document.title;
+    document.title = `Waterline Board, trending over ${query.duration} · Fathom`;
+    return () => {
+      document.title = before;
+    };
+  }, [query.duration]);
 
   const entries = useMemo<readonly Entry[]>(() => (state.status === 'reading' || state.status === 'done' ? state.entries : []), [state]);
   const ready = useMemo(() => readyRows(entries), [entries]);
