@@ -18,7 +18,8 @@
     "waterline": "node --env-file=.env scripts/waterline.ts",
     "position": "node --env-file=.env scripts/position.ts",
     "exits": "node --env-file=.env scripts/exits.ts",
-    "snapshot": "node --env-file=.env scripts/snapshot.ts"
+    "snapshot": "node --env-file=.env scripts/snapshot.ts",
+    "board": "node --env-file=.env scripts/board.ts"
   },
   "dependencies": {
     "react": "^19.3.1",

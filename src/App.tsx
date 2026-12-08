@@ -3,9 +3,12 @@ import { cg } from './cg/client.ts';
 import { holderCoverage, MINT_RE, type HolderCoverage } from './cg/coverage.ts';
 import { parseInfo, parseTopHolders, parseToken } from './cg/parse.ts';
 import type { TokenInfo, TokenMarket } from './cg/types.ts';
+import { BoardView } from './ui/BoardView.tsx';
+import { BOARD_PATH, cameFromBoard, isBoardPath } from './ui/boardUrl.ts';
 import { usd } from './ui/format.ts';
 import { readVerifyPath } from './ui/snapshotView.ts';
 import { TokenView } from './ui/TokenView.tsx';
+import { TopBar } from './ui/TopBar.tsx';
 import { VerifyView } from './ui/VerifyView.tsx';
 
 const PRESETS = [
@@ -45,13 +48,19 @@ export function App() {
   if (verify) {
     return (
       <div className="wrap">
-        <header className="top">
-          <a className="brand" href="/">
-            fathom
-          </a>
-        </header>
+        <TopBar page="verify" />
         <VerifyView signature={verify} />
         <footer>Data by CoinGecko API · Recorded on Solana</footer>
+      </div>
+    );
+  }
+  // /board is the Waterline Board: trending tokens ranked by how many holders are underwater.
+  if (isBoardPath(window.location.pathname)) {
+    return (
+      <div className="wrap">
+        <TopBar page="board" />
+        <BoardView />
+        <footer>Data by CoinGecko API</footer>
       </div>
     );
   }
@@ -129,6 +138,13 @@ function Checker() {
   }
 
   function closeWaterline() {
+    // Opened from the board: go back to it, with its sort and window if it's the page we came from.
+    if (cameFromBoard(window.location.search)) {
+      const ref = document.referrer ? new URL(document.referrer) : null;
+      if (ref && ref.origin === window.location.origin && isBoardPath(ref.pathname)) window.history.back();
+      else window.location.assign(BOARD_PATH);
+      return;
+    }
     const m = viewMint;
     setUrl(m, null);
     setViewMint(null);
@@ -138,10 +154,8 @@ function Checker() {
   if (viewMint) {
     return (
       <div className="wrap">
-        <header className="top">
-          <span className="brand">fathom</span>
-        </header>
-        <TokenView key={viewMint} mint={viewMint} onBack={closeWaterline} />
+        <TopBar page="token" />
+        <TokenView key={viewMint} mint={viewMint} onBack={closeWaterline} backLabel={cameFromBoard(window.location.search) ? 'Back to the board' : undefined} />
         <footer>Data by CoinGecko API</footer>
       </div>
     );
@@ -150,15 +164,16 @@ function Checker() {
   const c = check?.coverage;
   return (
     <div className="wrap">
-      <header className="top">
-        <span className="brand">fathom</span>
-      </header>
+      <TopBar page="home" />
 
       <section className="hero">
         <h1>Know where you stand on any Solana token.</h1>
         <p>
           Who is in profit, where holders bought, and the cheapest way out. Paste a token to see its waterline and breakeven walls, or check how much buy-price
           data CoinGecko has for it.
+        </p>
+        <p className="hero-board">
+          <a href={BOARD_PATH}>Or see which trending tokens have the most holders underwater on the Waterline Board →</a>
         </p>
       </section>
 

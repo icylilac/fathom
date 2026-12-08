@@ -875,3 +875,176 @@ a.brand {
 .verify-empty {
   margin-top: 24px;
 }
+
+/* The Waterline Board */
+.board-head {
+  margin: 40px 0 22px;
+}
+.board-head h1 {
+  margin: 0;
+  font:
+    300 clamp(40px, 6vw, 72px) / 0.95 'Inter Tight',
+    sans-serif;
+  letter-spacing: -0.04em;
+}
+.board-head p {
+  margin: 14px 0 0;
+  max-width: 64ch;
+  color: var(--muted);
+}
+.board-controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.board-sort,
+.board-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.board-sort select {
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 18px;
+  border: 1px solid var(--dusk);
+  background: var(--panel);
+  color: var(--ink);
+  font:
+    14px Inter,
+    sans-serif;
+}
+.board-check input {
+  accent-color: var(--rose);
+  width: 16px;
+  height: 16px;
+}
+.board .loading,
+.board .error {
+  margin-top: 16px;
+}
+.board-headline {
+  margin-top: 18px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  border: 1px solid var(--rose);
+}
+.board-headline strong {
+  display: block;
+  font:
+    500 clamp(20px, 2.4vw, 26px) / 1.25 'Inter Tight',
+    sans-serif;
+  letter-spacing: -0.01em;
+}
+.board-headline span {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 15px;
+}
+.board-table th,
+.board-table td {
+  white-space: nowrap;
+}
+.board-table td.down {
+  color: var(--rose);
+}
+.board-table tbody tr:hover {
+  background: #33203a;
+}
+.board-token {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.board-token img,
+.board-dot {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #3a2842;
+}
+.board-token .muted {
+  display: block;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.board-symbol {
+  display: block;
+  font-weight: 600;
+}
+.board-token:hover .board-symbol {
+  color: var(--rose);
+}
+.board-under {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.board-under .strength > span {
+  background: var(--rose);
+}
+.board-thin td {
+  opacity: 0.6;
+}
+.board-waiting td {
+  opacity: 0.5;
+}
+.chip-partial {
+  border-color: var(--dusk);
+  color: var(--muted);
+}
+@media (max-width: 720px) {
+  .board-table th:nth-child(n + 4):not(:nth-child(6)),
+  .board-table td:nth-child(n + 4):not(:nth-child(6)) {
+    display: none;
+  }
+  .board-waiting td:nth-child(3) {
+    display: table-cell;
+  }
+  .board-token .muted {
+    max-width: 110px;
+  }
+  .board-under .strength {
+    width: 44px;
+  }
+}
+.top-nav {
+  display: flex;
+  gap: 18px;
+  margin-left: auto;
+  font-size: 14px;
+}
+.top-nav a {
+  color: var(--muted);
+  text-decoration: none;
+}
+.top-nav a:hover,
+.top-nav a[aria-current='page'] {
+  color: var(--rose);
+}
+.hero p.hero-board {
+  margin-top: 10px;
+  font-size: 15px;
+}
+.hero-board a {
+  text-decoration: none;
+}
+.hero-board a:hover {
+  text-decoration: underline;
+}
+.board-read {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.board-read button.inline {
+  margin-left: 4px;
+}

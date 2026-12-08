@@ -20,6 +20,8 @@ export interface LoadOptions extends BookOptions {
   minTradeUsd?: number;
   /** Top holders to ask for. Default 40. */
   holders?: number;
+  /** Fetch 4-hour candles for the chart. Default true; the board draws no chart and skips them. */
+  candles?: boolean;
   /** Fixed "now" in unix seconds, for tests. */
   now?: number;
   onProgress?: (step: Progress) => void;
@@ -68,7 +70,7 @@ async function optional<T>(p: Promise<T>): Promise<T | null> {
 }
 
 export async function loadAnalysis(client: CgClient, mint: string, opts: LoadOptions = {}): Promise<Analysis> {
-  const { days = 30, maxPages = 25, minTradeUsd = 10, holders: holderCount = 40, onProgress } = opts;
+  const { days = 30, maxPages = 25, minTradeUsd = 10, holders: holderCount = 40, candles: withCandles = true, onProgress } = opts;
   const now = opts.now ?? Math.floor(Date.now() / 1000);
   const from = now - Math.min(30, Math.max(1, days)) * 86400;
   const before = client.calls;
@@ -79,7 +81,7 @@ export async function loadAnalysis(client: CgClient, mint: string, opts: LoadOpt
     client.get(base),
     optional(client.get(`${base}/top_holders`, { holders: holderCount, include_pnl_details: true })),
     optional(client.get(`${base}/top_traders`, { traders: 50 })),
-    optional(client.get(`${base}/ohlcv/hour`, { aggregate: 4, limit: 180 })),
+    withCandles ? optional(client.get(`${base}/ohlcv/hour`, { aggregate: 4, limit: 180 })) : null,
   ]);
   const token = parseToken(tokenJson);
   const holders: Holder[] | null = holdersJson ? parseTopHolders(holdersJson) : null;

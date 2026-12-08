@@ -70,6 +70,13 @@ Found something worth keeping? **Save it on Solana.** One click writes the water
   <br /><sub>The verify page for a test snapshot. Its checks and "since then" run on live CoinGecko data.</sub>
 </p>
 
+Don't know which token to look at? **The Waterline Board** at [`/board`](https://fathomsolana.xyz/board) reads the 20 Solana tokens trending right now and ranks them by how much of their supply is underwater. Each row shows the waterline, how far the price is from it, the next breakeven wall and how much of the supply Fathom could price. Tokens with too little priced supply sink to the bottom, so a sliver of data can't top the board. Pick the last 1, 6 or 24 hours, sort by the gap or the nearest wall, and open any row for the full read.
+
+<p align="center">
+  <img src="docs/images/board-day6.png" alt="The Waterline Board: 7 of 17 trending Solana tokens have most of their holders underwater, ranked with each one's waterline, gap, next wall and coverage" width="85%" />
+  <br /><sub>The board on live trending tokens. Rows fill in as each token is read.</sub>
+</p>
+
 How it works, briefly:
 
 - **Buy prices come from three places.** CoinGecko's top holders and top traders where it knows them, and Fathom's own replay of the token's recent trades for everyone else. Each number keeps its source.
@@ -79,6 +86,7 @@ How it works, briefly:
 - **Your own buy price, from the best source there is.** CoinGecko's top holders or top traders if they list you, the trade tape if you traded recently, and otherwise your own transactions read from Solana: each swap priced from the USDC or SOL you paid, transfers at the market price. Fathom says which source it used and how much of your balance it explains, and you can type your real entry if you know better. See the [position check](docs/position-check.md).
 - **"Where you stand" is about supply, not wallets.** "You bought lower than 68%" means 68% of the priced supply held by others paid more than you did.
 - **A snapshot proves when, not who computed it.** The chain shows which wallet wrote the memo and when, and it can't be backdated. It can't prove the numbers weren't edited before signing, so the verify page checks the price against CoinGecko at that time and says plainly what it can't check. See [how snapshots work](docs/snapshots.md).
+- **The board is a quick read.** Each trending token gets the same engine on a lighter budget: its latest 500 trades instead of 2,500, about 8 calls instead of 29. Checked against the full read on 19 live tokens, the underwater share landed within a median 2.2 points, with the same top seven. Young, busy tokens can miss by more, which is why every row opens the full read. See [how the board works](docs/board.md) and the [board check](docs/board-check.md).
 - **Exit quotes come from pool reserves.** Each pool is estimated as a constant-product pool from its CoinGecko reserves, with its fee taken off. Checked against Jupiter's live quotes, that lands within 0.1% for constant-product pools. Private market makers that CoinGecko doesn't list can beat it, and the panel says so. See [how it's estimated](docs/exit-model.md) and the [exit check](docs/exit-check.md).
 
 One early finding shaped the plan: for most tokens, the largest holders' buy prices aren't published anywhere. So Fathom reconstructs them from each token's trading history instead.
@@ -90,7 +98,7 @@ One early finding shaped the plan: for most tokens, the largest holders' buy pri
 - [x] Wallet connect and "where you stand"
 - [x] Cheapest exit across pools
 - [x] One-click snapshots on Solana, with a public verify page
-- [ ] The Waterline Board: trending tokens ranked by how many holders are underwater
+- [x] The Waterline Board: trending tokens ranked by how many holders are underwater
 - [ ] Browser extension that shows the waterline on the sites you already use
 
 ## Built with
@@ -108,6 +116,7 @@ pnpm position <mint> <wallet>   # print where a wallet stands in a token
 pnpm exits [<mint>] [--size 500,5000] [--buy] [--jupiter]   # print the cheapest exit, optionally checked against Jupiter
 pnpm snapshot <mint>             # print the memo a snapshot would write (--devnet writes one with a throwaway key)
 pnpm snapshot --verify <sig>     # read a snapshot back from mainnet, with the verify page's checks
+pnpm board [--duration 1h] [--compare]   # the Waterline Board for live trending tokens, optionally checked against the full read
 ```
 
 Wallet lookups go through `/api/rpc`, a small edge proxy that forwards only five read-only Solana calls: three to read a wallet, plus a recent blockhash and signature statuses for snapshots. The wallet sends a snapshot itself, so the proxy never sends anything. It uses public mainnet unless `SOLANA_RPC_URL` is set; a keyed RPC makes long wallet histories faster.
