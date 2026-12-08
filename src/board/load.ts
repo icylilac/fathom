@@ -23,7 +23,7 @@ export interface BoardOptions {
   limit?: number;
   /** Tape pages per token. Default 5. */
   maxPages?: number;
-  /** Tokens analysed at once. Default 3. */
+  /** Tokens analysed at once. Default 6: each one pages its tape in turn, so parallel tokens are what make it quick. */
   concurrency?: number;
   /** Called with every entry after each change, in trending order. */
   onUpdate?: (entries: readonly Entry[]) => void;
@@ -35,7 +35,7 @@ export interface BoardOptions {
 export const QUICK = { maxPages: 5, candles: false } as const;
 
 export async function loadBoard(client: CgClient, opts: BoardOptions = {}): Promise<Entry[]> {
-  const { duration = '6h', limit = 20, maxPages = QUICK.maxPages, concurrency = 3, onUpdate, cancelled = () => false, now } = opts;
+  const { duration = '6h', limit = 20, maxPages = QUICK.maxPages, concurrency = 6, onUpdate, cancelled = () => false, now } = opts;
   const tokens = await fetchTrending(client, { duration, limit });
   const entries: Entry[] = tokens.map((token) => ({ status: 'pending', token }));
   onUpdate?.([...entries]);
