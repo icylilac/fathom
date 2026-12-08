@@ -1,0 +1,217 @@
+/**
+ * The Waterline Board: trending Solana tokens ranked by how much of their priced supply is
+ * underwater. Rows fill in as each token is read; any row opens the token's full view.
+ */
+import { useMemo, useState } from 'react';
+import { readyRows, type Entry } from '../board/load.ts';
+import { rankRows, SORT_LABELS, SORTS, type SortKey } from '../board/rank.ts';
+import type { BoardRow } from '../board/row.ts';
+import { boardSummary } from '../board/summary.ts';
+import { DURATIONS } from '../board/trending.ts';
+import { readBoardQuery, replaceBoardQuery, tokenHref, type BoardQuery } from './boardUrl.ts';
+import { coverageLabel, headline, poolAge, windowLabel } from './boardView.ts';
+import { finePct, pct, signedPct, usd } from './format.ts';
+import { boardProgress, useBoard } from './useBoard.ts';
+
+export function BoardView() {
+  const [query, setQueryState] = useState<BoardQuery>(() => readBoardQuery(window.location.search));
+  const [attempt, setAttempt] = useState(0);
+  const state = useBoard(query.duration, attempt);
+  const setQuery = (next: Partial<BoardQuery>) => {
+    const q = { ...query, ...next };
+    setQueryState(q);
+    replaceBoardQuery(q);
+  };
+
+  const entries = useMemo<readonly Entry[]>(() => (state.status === 'reading' || state.status === 'done' ? state.entries : []), [state]);
+  const ready = useMemo(() => readyRows(entries), [entries]);
+  const rows = useMemo(() => rankRows(ready, { sort: query.sort, hideLow: query.hideLow }), [ready, query.sort, query.hideLow]);
+  const summary = useMemo(() => boardSummary(ready), [ready]);
+  const head = headline(summary);
+  const waiting = entries.filter((e) => e.status !== 'ready');
+  const hidden = ready.length - rows.length;
+  const progress = boardProgress(entries);
+
+  return (
+    <section className="board">
+      <header className="board-head">
+        <h1>The Waterline Board</h1>
+        <p>
+          The Solana tokens trending over {windowLabel(query.duration)}, ranked by how much of their supply is held above today&apos;s price. Each one is read
+          from its holders, its top traders and its latest trades.
+        </p>
+      </header>
+
+      <div className="board-controls">
+        <div className="toggle" role="group" aria-label="Trending window">
+          {DURATIONS.map((d) => (
+            <button key={d} type="button" aria-pressed={query.duration === d} onClick={() => setQuery({ duration: d })}>
+              {d}
+            </button>
+          ))}
+        </div>
+        <label className="board-sort">
+          <span>Sort</span>
+          <select value={query.sort} onChange={(e) => setQuery({ sort: e.target.value as SortKey })}>
+            {SORTS.map((s) => (
+              <option key={s} value={s}>
+                {SORT_LABELS[s]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="board-check">
+          <input type="checkbox" checked={query.hideLow} onChange={(e) => setQuery({ hideLow: e.target.checked })} />
+          Hide thin coverage
+        </label>
+      </div>
+
+      {state.status === 'listing' && (
+        <div className="loading" role="status" aria-live="polite">
+          <div className="label">Loading the trending list…</div>
+          <div className="meter" aria-hidden="true">
+            <span style={{ width: '5%' }} />
+          </div>
+        </div>
+      )}
+
+      {state.status === 'error' && (
+        <div className="error" role="alert">
+          {state.message}{' '}
+          <button type="button" className="inline" onClick={() => setAttempt((n) => n + 1)}>
+            Try again
+          </button>
+        </div>
+      )}
+
+      {head && (
+        <div className="board-headline">
+          <strong>{head.title}</strong>
+          {head.sub && <span>{head.sub}</span>}
+        </div>
+      )}
+
+      {state.status === 'reading' && (
+        <div className="loading" role="status" aria-live="polite">
+          <div className="label">
+            Reading {progress.total} trending tokens: {progress.done} done
+          </div>
+          <div className="meter" aria-hidden="true">
+            <span style={{ width: `${Math.max(5, (progress.done / Math.max(1, progress.total)) * 100)}%` }} />
+          </div>
+        </div>
+      )}
+
+      {entries.length > 0 && (
+        <div className="table-card board-table-wrap">
+          <table className="walls-table board-table">
+            <thead>
+              <tr>
+                <th scope="col">#</th>
+                <th scope="col">Token</th>
+                <th scope="col">Underwater</th>
+                <th scope="col">Price</th>
+                <th scope="col">Waterline</th>
+                <th scope="col">vs line</th>
+                <th scope="col">Next wall</th>
+                <th scope="col">Coverage</th>
+                <th scope="col">24h</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r, i) => (
+                <Row key={r.token.mint} row={r} place={i + 1} />
+              ))}
+              {waiting.map((e) => (
+                <tr key={e.token.mint} className="board-waiting">
+                  <td />
+                  <td>
+                    <TokenCell entry={e} />
+                  </td>
+                  <td colSpan={7} className="muted">
+                    {e.status === 'pending' ? 'Reading…' : `Couldn't read this one${e.httpStatus ? ` (CoinGecko ${e.httpStatus})` : ''}.`}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {hidden > 0 && (
+            <p className="note">
+              {hidden} {hidden === 1 ? 'token is' : 'tokens are'} hidden because too little of {hidden === 1 ? 'its' : 'their'} supply has a known buy price.
+            </p>
+          )}
+        </div>
+      )}
+
+      <div className="table-card notes">
+        <h3>How the board is read</h3>
+        <ul>
+          <li>
+            <strong>Underwater</strong> is the share of the priced supply whose holders paid more than today&apos;s price. The <strong>waterline</strong> is
+            what they paid on average, and <strong>vs line</strong> is how far the price is from it.
+          </li>
+          <li>
+            <strong>Next wall</strong> is the nearest price above today&apos;s where a cluster of underwater holders would get their money back, so sellers tend to
+            wait there.
+          </li>
+          <li>
+            <strong>Coverage</strong> is how much of the supply has a known buy price. Tokens with thin coverage (under 8%) sink to the bottom, whatever their
+            numbers, so a sliver of supply can&apos;t top the board.
+          </li>
+          <li>
+            The board is a quick read: each token&apos;s latest 500 trades over $10, plus CoinGecko&apos;s top 40 holders and top 50 traders. Open a token for the
+            full read, with 2,500 trades, the chart, your own position and the cheapest exit.
+          </li>
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+function TokenCell({ entry }: { entry: Pick<Entry, 'token'> }) {
+  const t = entry.token;
+  const age = poolAge(t.pool.createdAt);
+  return (
+    <a className="board-token" href={tokenHref(t.mint)}>
+      {t.image ? <img src={t.image} alt="" width={28} height={28} loading="lazy" /> : <span className="board-dot" aria-hidden="true" />}
+      <span>
+        <span className="board-symbol">{t.symbol}</span>
+        <span className="muted">
+          {t.name}
+          {age ? ` · pool ${age} old` : ''}
+        </span>
+      </span>
+    </a>
+  );
+}
+
+function Row({ row: r, place }: { row: BoardRow; place: number }) {
+  const thin = r.confidence === 'low';
+  const change = r.token.change.h24;
+  return (
+    <tr className={thin ? 'board-thin' : undefined}>
+      <td className="muted">{place}</td>
+      <td>
+        <TokenCell entry={r} />
+      </td>
+      <td>
+        <span className="board-under">
+          <span className="strength" aria-hidden="true">
+            <span style={{ width: `${Math.min(100, r.underwaterPct ?? 0)}%` }} />
+          </span>
+          {pct(r.underwaterPct)}
+        </span>
+      </td>
+      <td>{usd(r.priceUsd)}</td>
+      <td>{usd(r.waterlineUsd)}</td>
+      <td className={r.gap !== null && r.gap < 0 ? 'down' : undefined}>{signedPct(r.gap)}</td>
+      <td>{r.wall ? `${usd(r.wall.priceUsd)} (${finePct(r.wall.distance)})` : <span className="muted">None</span>}</td>
+      <td>
+        <span className={`chip chip-${r.confidence === 'good' ? 'good' : thin ? 'low' : 'partial'}`} title={`${pct(r.knownPct)} of supply has a known buy price`}>
+          {coverageLabel(r.confidence)} · {pct(r.knownPct)}
+        </span>
+      </td>
+      <td className={change !== null && change < 0 ? 'down' : undefined}>{change === null ? 'n/a' : signedPct(change / 100)}</td>
+    </tr>
+  );
+}
