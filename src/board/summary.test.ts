@@ -13,8 +13,20 @@ describe('median', () => {
 
 describe('boardSummary', () => {
   it('counts trusted rows that are mostly underwater and finds the deepest', () => {
-    const deep = boardRow(trending('deep'), analysis(1, [[400, 2], [50, 0.5]]));
-    const shallow = boardRow(trending('shallow'), analysis(1, [[100, 2], [300, 0.5]]));
+    const deep = boardRow(
+      trending('deep'),
+      analysis(1, [
+        [400, 2],
+        [50, 0.5],
+      ]),
+    );
+    const shallow = boardRow(
+      trending('shallow'),
+      analysis(1, [
+        [100, 2],
+        [300, 0.5],
+      ]),
+    );
     // 1 token out of 1,000,000 priced: low coverage, so it doesn't count even though it's all underwater.
     const thin = boardRow(trending('thin'), analysis(1, [[1, 9]], 1_000_000));
     const s = boardSummary([deep, shallow, thin]);

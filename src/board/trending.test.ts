@@ -51,7 +51,14 @@ describe('parseTrending', () => {
   });
 
   it('skips pools of two quote tokens and survives missing fields', () => {
-    const json = { data: [{ attributes: {}, relationships: { base_token: { data: { id: SOL } }, quote_token: { data: { id: 'solana_EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v' } } } }] };
+    const json = {
+      data: [
+        {
+          attributes: {},
+          relationships: { base_token: { data: { id: SOL } }, quote_token: { data: { id: 'solana_EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v' } } },
+        },
+      ],
+    };
     expect(parseTrending(json)).toEqual([]);
     expect(parseTrending({})).toEqual([]);
   });

@@ -20,7 +20,11 @@ export function headline(s: BoardSummary): { title: string; sub: string } | null
       : `${n} of ${s.trusted} trending tokens ${n === 1 ? 'has' : 'have'} most of ${n === 1 ? 'its' : 'their'} holders underwater`;
   const gap = s.medianGap;
   const typical =
-    gap === null ? '' : Math.abs(gap) < 0.005 ? 'The typical one trades right at its waterline.' : `The typical one trades ${signedPct(gap)} against its waterline.`;
+    gap === null
+      ? ''
+      : Math.abs(gap) < 0.005
+        ? 'The typical one trades right at its waterline.'
+        : `The typical one trades ${signedPct(gap)} against its waterline.`;
   const left = s.read - s.trusted;
   const thin = left > 0 ? ` ${left} more ${left === 1 ? 'has' : 'have'} too little priced supply to count.` : '';
   return { title, sub: `${typical}${thin}`.trim() };

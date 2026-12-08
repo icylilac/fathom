@@ -151,16 +151,16 @@ export function BoardView() {
             what they paid on average, and <strong>vs line</strong> is how far the price is from it.
           </li>
           <li>
-            <strong>Next wall</strong> is the nearest price above today&apos;s where a cluster of underwater holders would get their money back, so sellers tend to
-            wait there.
+            <strong>Next wall</strong> is the nearest price above today&apos;s where a cluster of underwater holders would get their money back, so sellers tend
+            to wait there.
           </li>
           <li>
             <strong>Coverage</strong> is how much of the supply has a known buy price. Tokens with thin coverage (under 8%) sink to the bottom, whatever their
             numbers, so a sliver of supply can&apos;t top the board.
           </li>
           <li>
-            The board is a quick read: each token&apos;s latest 500 trades over $10, plus CoinGecko&apos;s top 40 holders and top 50 traders. Open a token for the
-            full read, with 2,500 trades, the chart, your own position and the cheapest exit.
+            The board is a quick read: each token&apos;s latest 500 trades over $10, plus CoinGecko&apos;s top 40 holders and top 50 traders. Open a token for
+            the full read, with 2,500 trades, the chart, your own position and the cheapest exit.
           </li>
         </ul>
       </div>
@@ -207,7 +207,10 @@ function Row({ row: r, place }: { row: BoardRow; place: number }) {
       <td className={r.gap !== null && r.gap < 0 ? 'down' : undefined}>{signedPct(r.gap)}</td>
       <td>{r.wall ? `${usd(r.wall.priceUsd)} (${finePct(r.wall.distance)})` : <span className="muted">None</span>}</td>
       <td>
-        <span className={`chip chip-${r.confidence === 'good' ? 'good' : thin ? 'low' : 'partial'}`} title={`${pct(r.knownPct)} of supply has a known buy price`}>
+        <span
+          className={`chip chip-${r.confidence === 'good' ? 'good' : thin ? 'low' : 'partial'}`}
+          title={`${pct(r.knownPct)} of supply has a known buy price`}
+        >
           {coverageLabel(r.confidence)} · {pct(r.knownPct)}
         </span>
       </td>

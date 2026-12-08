@@ -89,7 +89,7 @@ export function parseTrending(json: unknown): TrendingToken[] {
     out.push({
       rank: out.length + 1,
       mint,
-      symbol: String(t.symbol ?? (String(a.name ?? '').split(' / ')[onBase ? 0 : 1] ?? '')),
+      symbol: String(t.symbol ?? String(a.name ?? '').split(' / ')[onBase ? 0 : 1] ?? ''),
       name: String(t.name ?? t.symbol ?? ''),
       image,
       pool: {

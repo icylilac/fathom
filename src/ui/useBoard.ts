@@ -5,10 +5,7 @@ import type { Duration } from '../board/trending.ts';
 import { cg } from '../cg/client.ts';
 import { errorMessage } from './useAnalysis.ts';
 
-export type BoardState =
-  | { status: 'listing' }
-  | { status: 'error'; message: string }
-  | { status: 'reading' | 'done'; entries: readonly Entry[] };
+export type BoardState = { status: 'listing' } | { status: 'error'; message: string } | { status: 'reading' | 'done'; entries: readonly Entry[] };
 
 export function boardError(err: unknown): string {
   const status = (err as { status?: number }).status;
