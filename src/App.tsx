@@ -8,6 +8,7 @@ import { isBoardPath } from './ui/boardUrl.ts';
 import { usd } from './ui/format.ts';
 import { readVerifyPath } from './ui/snapshotView.ts';
 import { TokenView } from './ui/TokenView.tsx';
+import { TopBar } from './ui/TopBar.tsx';
 import { VerifyView } from './ui/VerifyView.tsx';
 
 const PRESETS = [
@@ -47,11 +48,7 @@ export function App() {
   if (verify) {
     return (
       <div className="wrap">
-        <header className="top">
-          <a className="brand" href="/">
-            fathom
-          </a>
-        </header>
+        <TopBar page="verify" />
         <VerifyView signature={verify} />
         <footer>Data by CoinGecko API · Recorded on Solana</footer>
       </div>
@@ -61,11 +58,7 @@ export function App() {
   if (isBoardPath(window.location.pathname)) {
     return (
       <div className="wrap">
-        <header className="top">
-          <a className="brand" href="/">
-            fathom
-          </a>
-        </header>
+        <TopBar page="board" />
         <BoardView />
         <footer>Data by CoinGecko API</footer>
       </div>
@@ -154,9 +147,7 @@ function Checker() {
   if (viewMint) {
     return (
       <div className="wrap">
-        <header className="top">
-          <span className="brand">fathom</span>
-        </header>
+        <TopBar page="token" />
         <TokenView key={viewMint} mint={viewMint} onBack={closeWaterline} />
         <footer>Data by CoinGecko API</footer>
       </div>
@@ -166,9 +157,7 @@ function Checker() {
   const c = check?.coverage;
   return (
     <div className="wrap">
-      <header className="top">
-        <span className="brand">fathom</span>
-      </header>
+      <TopBar page="home" />
 
       <section className="hero">
         <h1>Know where you stand on any Solana token.</h1>
