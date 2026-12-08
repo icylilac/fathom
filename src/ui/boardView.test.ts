@@ -38,6 +38,7 @@ describe('labels', () => {
     expect(poolAge(now - 5 * 3_600_000, now)).toBe('5h');
     expect(poolAge(now - 3 * 86_400_000, now)).toBe('3d');
     expect(poolAge(now - 200 * 86_400_000, now)).toBe('6mo');
+    expect(poolAge(now - 760 * 86_400_000, now)).toBe('2y');
     expect(poolAge(null, now)).toBeNull();
     expect(poolAge(now + 1, now)).toBeNull();
   });

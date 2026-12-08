@@ -34,7 +34,7 @@ export function coverageLabel(c: Confidence): string {
   return c === 'good' ? 'Good' : c === 'partial' ? 'Partial' : 'Thin';
 }
 
-/** How long the trending pool has existed: "3h", "2d", "5mo". */
+/** How long the trending pool has existed: "3h", "2d", "5mo", "2y". */
 export function poolAge(createdAt: number | null, now = Date.now()): string | null {
   if (createdAt === null || !(createdAt <= now)) return null;
   const h = (now - createdAt) / 3_600_000;
@@ -42,5 +42,6 @@ export function poolAge(createdAt: number | null, now = Date.now()): string | nu
   if (h < 48) return `${Math.floor(h)}h`;
   const d = h / 24;
   if (d < 60) return `${Math.floor(d)}d`;
-  return `${Math.floor(d / 30)}mo`;
+  if (d < 365) return `${Math.floor(d / 30)}mo`;
+  return `${Math.floor(d / 365)}y`;
 }
