@@ -1009,6 +1009,12 @@ a.brand {
   .board-waiting td:nth-child(3) {
     display: table-cell;
   }
+  .board-token .muted {
+    max-width: 110px;
+  }
+  .board-under .strength {
+    width: 44px;
+  }
 }
 .top-nav {
   display: flex;
