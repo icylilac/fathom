@@ -172,6 +172,9 @@ function Checker() {
           Who is in profit, where holders bought, and the cheapest way out. Paste a token to see its waterline and breakeven walls, or check how much buy-price
           data CoinGecko has for it.
         </p>
+        <p className="hero-board">
+          <a href={BOARD_PATH}>Or see which trending tokens have the most holders underwater on the Waterline Board →</a>
+        </p>
       </section>
 
       <form className="search" onSubmit={onSubmit}>

@@ -1024,3 +1024,13 @@ a.brand {
 .top-nav a[aria-current='page'] {
   color: var(--rose);
 }
+.hero p.hero-board {
+  margin-top: 10px;
+  font-size: 15px;
+}
+.hero-board a {
+  text-decoration: none;
+}
+.hero-board a:hover {
+  text-decoration: underline;
+}
