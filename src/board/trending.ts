@@ -109,3 +109,32 @@ export function parseTrending(json: unknown): TrendingToken[] {
   }
   return out;
 }
+
+export interface FetchTrendingOptions {
+  duration?: Duration;
+  /** Tokens wanted. Default 20. */
+  limit?: number;
+  /** Page cap, 20 pools a page. Default 3: duplicates rarely eat more than a page. */
+  maxPages?: number;
+}
+
+/** Trending tokens for a window, paging until `limit` distinct tokens are found. */
+export async function fetchTrending(client: CgClient, opts: FetchTrendingOptions = {}): Promise<TrendingToken[]> {
+  const { duration = '6h', limit = 20, maxPages = 3 } = opts;
+  const pools: PoolJson[] = [];
+  const included: TokenJson[] = [];
+  let list: TrendingToken[] = [];
+  for (let page = 1; page <= maxPages; page++) {
+    const json = await client.get<{ data?: PoolJson[]; included?: TokenJson[] }>('onchain/networks/solana/trending_pools', {
+      duration,
+      include: 'base_token,quote_token',
+      page,
+    });
+    pools.push(...(json.data ?? []));
+    included.push(...(json.included ?? []));
+    list = parseTrending({ data: pools, included });
+    // A short page is the last one.
+    if (list.length >= limit || (json.data?.length ?? 0) < 20) break;
+  }
+  return list.slice(0, limit);
+}
