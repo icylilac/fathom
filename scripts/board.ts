@@ -5,12 +5,15 @@
  *   pnpm board                       (top 20 trending over 6h)
  *   pnpm board --duration 1h --limit 10
  *   pnpm board --full                (the token view's full 25-page tape instead of the quick 5)
+ *   pnpm board --compare             (also reads each token on the full budget and prints how far the quick read is off)
  *   pnpm board --write               (also saves the output to docs/board-check.md)
  *
  * Reads COINGECKO_API_KEY from .env; the key is never printed.
  */
 import { writeFileSync } from 'node:fs';
+import { loadAnalysis } from '../src/analysis/load.ts';
 import { loadBoard, readyRows } from '../src/board/load.ts';
+import { boardRow, type BoardRow } from '../src/board/row.ts';
 import { rankRows } from '../src/board/rank.ts';
 import { boardSummary } from '../src/board/summary.ts';
 import { DURATIONS, type Duration } from '../src/board/trending.ts';
@@ -36,6 +39,7 @@ if (!DURATIONS.includes(duration)) {
 const limit = Number(flag('limit') ?? 20);
 const full = process.argv.includes('--full');
 const write = process.argv.includes('--write');
+const compare = process.argv.includes('--compare');
 
 const client = createClient({
   baseUrl: 'https://pro-api.coingecko.com/api/v3',
@@ -83,6 +87,37 @@ rows.forEach((r, i) => {
   );
 });
 for (const e of entries) if (e.status === 'failed') log(`    ${e.token.symbol} (${e.token.mint}): failed${e.httpStatus ? ` with ${e.httpStatus}` : ''}`);
+if (compare) {
+  // The same tokens on the token view's full budget: how much does the quick read move the numbers?
+  log();
+  log(`Quick (5 pages) against full (25 pages), in percentage points of priced supply underwater:`);
+  log(`${pad('token', 12)} ${pad('quick', 7)} ${pad('full', 7)} ${pad('diff', 7)} ${pad('known q/f', 14)} rank by full`);
+  const full = new Map<string, BoardRow>();
+  for (const r of rows) {
+    try {
+      full.set(r.token.mint, boardRow(r.token, await loadAnalysis(client, r.token.mint, { maxPages: 25, candles: false })));
+    } catch {
+      // Left out of the comparison.
+    }
+  }
+  const byFull = rankRows([...full.values()]).map((r) => r.token.mint);
+  const diffs: number[] = [];
+  for (const r of rows) {
+    const f = full.get(r.token.mint);
+    if (!f) continue;
+    const d = r.underwaterPct !== null && f.underwaterPct !== null ? r.underwaterPct - f.underwaterPct : null;
+    if (d !== null) diffs.push(Math.abs(d));
+    log(
+      `${pad(r.token.symbol, 12)} ${pad(pct(r.underwaterPct), 7)} ${pad(pct(f.underwaterPct), 7)} ${pad(d === null ? 'n/a' : `${d > 0 ? '+' : ''}${d.toFixed(1)}`, 7)} ${pad(`${pct(r.knownPct)}/${pct(f.knownPct)}`, 14)} #${byFull.indexOf(r.token.mint) + 1}`,
+    );
+  }
+  diffs.sort((a, b) => a - b);
+  const mid = diffs.length ? diffs[diffs.length >> 1]! : null;
+  log(
+    `Median gap ${mid === null ? 'n/a' : `${mid.toFixed(1)} points`}, largest ${diffs.length ? `${diffs.at(-1)!.toFixed(1)} points` : 'n/a'}, over ${diffs.length} tokens`,
+  );
+}
+
 log();
 log(`${client.calls} calls in ${((Date.now() - started) / 1000).toFixed(0)}s, ${full ? 'full 25-page' : 'quick 5-page'} tape per token`);
 
