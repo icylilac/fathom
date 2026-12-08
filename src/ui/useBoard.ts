@@ -5,7 +5,11 @@ import type { Duration } from '../board/trending.ts';
 import { cg } from '../cg/client.ts';
 import { errorMessage } from './useAnalysis.ts';
 
-export type BoardState = { status: 'listing' } | { status: 'error'; message: string } | { status: 'reading' | 'done'; entries: readonly Entry[] };
+export type BoardState =
+  | { status: 'listing' }
+  | { status: 'error'; message: string }
+  | { status: 'reading'; entries: readonly Entry[] }
+  | { status: 'done'; entries: readonly Entry[]; readAt: number };
 
 export function boardError(err: unknown): string {
   const status = (err as { status?: number }).status;
@@ -25,7 +29,7 @@ export function useBoard(duration: Duration, attempt = 0): BoardState {
     let live = true;
     setState({ status: 'listing' });
     loadBoard(cg, { duration, cancelled: () => !live, onUpdate: (entries) => live && setState({ status: 'reading', entries }) })
-      .then((entries) => live && setState({ status: 'done', entries }))
+      .then((entries) => live && setState({ status: 'done', entries, readAt: Date.now() }))
       .catch((err: unknown) => live && setState({ status: 'error', message: boardError(err) }));
     return () => {
       live = false;

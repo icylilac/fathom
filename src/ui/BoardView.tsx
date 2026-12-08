@@ -10,7 +10,7 @@ import { boardSummary } from '../board/summary.ts';
 import { DURATIONS } from '../board/trending.ts';
 import { readBoardQuery, replaceBoardQuery, tokenHref, type BoardQuery } from './boardUrl.ts';
 import { coverageLabel, headline, poolAge, windowLabel } from './boardView.ts';
-import { finePct, pct, signedPct, usd } from './format.ts';
+import { finePct, pct, shortDate, signedPct, usd } from './format.ts';
 import { boardProgress, useBoard } from './useBoard.ts';
 
 export function BoardView() {
@@ -109,6 +109,15 @@ export function BoardView() {
             <span style={{ width: `${Math.max(5, (progress.done / Math.max(1, progress.total)) * 100)}%` }} />
           </div>
         </div>
+      )}
+
+      {state.status === 'done' && (
+        <p className="board-read">
+          Read {shortDate(state.readAt)}.{' '}
+          <button type="button" className="inline" onClick={() => setAttempt((n) => n + 1)}>
+            Refresh
+          </button>
+        </p>
       )}
 
       {entries.length > 0 && (
