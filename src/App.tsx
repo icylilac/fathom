@@ -3,6 +3,8 @@ import { cg } from './cg/client.ts';
 import { holderCoverage, MINT_RE, type HolderCoverage } from './cg/coverage.ts';
 import { parseInfo, parseTopHolders, parseToken } from './cg/parse.ts';
 import type { TokenInfo, TokenMarket } from './cg/types.ts';
+import { BoardView } from './ui/BoardView.tsx';
+import { isBoardPath } from './ui/boardUrl.ts';
 import { usd } from './ui/format.ts';
 import { readVerifyPath } from './ui/snapshotView.ts';
 import { TokenView } from './ui/TokenView.tsx';
@@ -52,6 +54,20 @@ export function App() {
         </header>
         <VerifyView signature={verify} />
         <footer>Data by CoinGecko API · Recorded on Solana</footer>
+      </div>
+    );
+  }
+  // /board is the Waterline Board: trending tokens ranked by how many holders are underwater.
+  if (isBoardPath(window.location.pathname)) {
+    return (
+      <div className="wrap">
+        <header className="top">
+          <a className="brand" href="/">
+            fathom
+          </a>
+        </header>
+        <BoardView />
+        <footer>Data by CoinGecko API</footer>
       </div>
     );
   }
