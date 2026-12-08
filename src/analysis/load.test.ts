@@ -72,6 +72,14 @@ describe('loadAnalysis', () => {
     expect(a.candles).toEqual([]);
   });
 
+  it('skips the candles when asked, saving a call', async () => {
+    const client = fakeClient();
+    const a = await loadAnalysis(client, MINT, { now: 2_000_000_000, candles: false });
+    expect(a.candles).toEqual([]);
+    expect(a.calls).toBe(4);
+    expect(client.log.some(([p]) => p.includes('/ohlcv/'))).toBe(false);
+  });
+
   it('fails when the token itself is unknown', async () => {
     await expect(loadAnalysis(fakeClient(['/']), MINT)).rejects.toMatchObject({ status: 404 });
   });
