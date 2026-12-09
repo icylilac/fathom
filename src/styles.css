@@ -131,6 +131,7 @@ button:disabled {
 }
 .card {
   padding: 16px 18px;
+  backdrop-filter: blur(10px);
   border-radius: var(--radius);
   background: var(--panel);
   border: var(--border);
@@ -322,6 +323,7 @@ button.inline {
   color: var(--muted);
 }
 .chart-card {
+  backdrop-filter: blur(10px);
   margin-top: 14px;
   padding: 16px 12px 8px;
   border-radius: var(--radius);
@@ -343,6 +345,7 @@ button.inline {
   transition: width 0.3s ease;
 }
 .table-card {
+  backdrop-filter: blur(10px);
   margin-top: 14px;
   padding: 16px 18px;
   border-radius: var(--radius);
