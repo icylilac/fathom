@@ -1,5 +1,5 @@
 /**
- * The Waterline Board: trending Solana tokens ranked by how much of their priced supply is
+ * The Underwater Board: trending Solana tokens ranked by how much of their priced supply is
  * underwater. Rows fill in as each token is read; any row opens the token's full view.
  */
 import { useEffect, useMemo, useState } from 'react';
@@ -27,7 +27,7 @@ export function BoardView() {
   useEffect(() => {
     // A shared link should read as the board in the tab and in history.
     const before = document.title;
-    document.title = `Waterline Board, trending over ${query.duration} · Fathom`;
+    document.title = `Underwater Board, trending over ${query.duration} · Fathom`;
     return () => {
       document.title = before;
     };
@@ -45,7 +45,7 @@ export function BoardView() {
   return (
     <section className="board">
       <header className="board-head">
-        <h1>The Waterline Board</h1>
+        <h1>The Underwater Board</h1>
         <p>
           The Solana tokens trending over {windowLabel(query.duration)}, ranked by how much of their supply is held above today&apos;s price. Each one is read
           from its holders, its top traders and its latest trades.
@@ -130,8 +130,8 @@ export function BoardView() {
                 <th scope="col">Token</th>
                 <th scope="col">Underwater</th>
                 <th scope="col">Price</th>
-                <th scope="col">Waterline</th>
-                <th scope="col">vs line</th>
+                <th scope="col">Avg entry</th>
+                <th scope="col">vs avg entry</th>
                 <th scope="col">Next wall</th>
                 <th scope="col">Coverage</th>
                 <th scope="col">24h</th>
@@ -166,8 +166,8 @@ export function BoardView() {
         <h3>How the board is read</h3>
         <ul>
           <li>
-            <strong>Underwater</strong> is the share of the priced supply whose holders paid more than today&apos;s price. The <strong>waterline</strong> is
-            what they paid on average, and <strong>vs line</strong> is how far the price is from it.
+            <strong>Underwater</strong> is the share of the priced supply whose holders paid more than today&apos;s price. The <strong>avg entry</strong> is
+            what holders paid on average, and <strong>vs avg entry</strong> is how far the price is from it.
           </li>
           <li>
             <strong>Next wall</strong> is the nearest price above today&apos;s where a cluster of underwater holders would get their money back, so sellers tend
