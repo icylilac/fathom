@@ -40,6 +40,15 @@ export function TopBar({ page }: { page: Page }) {
             ),
           )}
         </nav>
+        <div className="top-status">
+          <span className="net-pill" title="Prices from CoinGecko's Solana onchain data; wallets and snapshots read from Solana mainnet">
+            <span className="net-dot" aria-hidden="true" />
+            Solana mainnet
+          </span>
+          <span className="ro-badge" title="Fathom reads public data. It never asks to move your tokens; a snapshot only writes a memo you sign.">
+            Read-only
+          </span>
+        </div>
       </div>
     </header>
   );
