@@ -527,9 +527,6 @@ button.small {
 .stand-grid .card {
   background: var(--bg);
 }
-.card .value.down {
-  color: var(--rose);
-}
 .chip {
   display: inline-block;
   padding: 1px 8px;
@@ -691,9 +688,6 @@ button.small {
 .exit-table tr.best {
   background: rgba(169, 149, 196, 0.1);
 }
-.exit-table td.down {
-  color: var(--rose);
-}
 .exit-excluded {
   margin-top: 12px;
   font-size: 13px;
@@ -713,12 +707,6 @@ button.small {
   margin: 10px 0 0;
   font-size: 14px;
   color: var(--muted);
-}
-.exit-mine .down {
-  color: var(--rose);
-}
-.exit-mine .up {
-  color: var(--ink);
 }
 /* Snapshots */
 .snapshot {
@@ -892,9 +880,6 @@ a.brand {
   color: var(--muted);
   font-size: 14px;
 }
-.walls-table td.up {
-  color: var(--rose);
-}
 .verify-empty {
   margin-top: 24px;
 }
@@ -971,9 +956,6 @@ a.brand {
 .board-table th,
 .board-table td {
   white-space: nowrap;
-}
-.board-table td.down {
-  color: var(--rose);
 }
 .board-table tbody tr:hover {
   background: rgba(169, 149, 196, 0.1);

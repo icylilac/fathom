@@ -11,6 +11,7 @@ import { DURATIONS } from '../board/trending.ts';
 import { readBoardQuery, replaceBoardQuery, tokenHref, type BoardQuery } from './boardUrl.ts';
 import { coverageLabel, headline, poolAge, windowLabel } from './boardView.ts';
 import { finePct, pct, shortDate, signedPct, usd } from './format.ts';
+import { toneClass, withArrow } from './tone.ts';
 import { boardProgress, useBoard } from './useBoard.ts';
 
 export function BoardView() {
@@ -222,7 +223,7 @@ function Row({ row: r, place }: { row: BoardRow; place: number }) {
       </td>
       <td>{usd(r.priceUsd)}</td>
       <td>{usd(r.waterlineUsd)}</td>
-      <td className={r.gap !== null && r.gap < 0 ? 'down' : undefined}>{signedPct(r.gap)}</td>
+      <td className={toneClass(r.gap)}>{withArrow(signedPct(r.gap), r.gap)}</td>
       <td>{r.wall ? `${usd(r.wall.priceUsd)} (${finePct(r.wall.distance)})` : <span className="muted">None</span>}</td>
       <td>
         <span
@@ -232,7 +233,7 @@ function Row({ row: r, place }: { row: BoardRow; place: number }) {
           {coverageLabel(r.confidence)} · {pct(r.knownPct)}
         </span>
       </td>
-      <td className={change !== null && change < 0 ? 'down' : undefined}>{change === null ? 'n/a' : signedPct(change / 100)}</td>
+      <td className={toneClass(change === null ? null : change / 100)}>{change === null ? 'n/a' : withArrow(signedPct(change / 100), change / 100)}</td>
     </tr>
   );
 }
