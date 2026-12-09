@@ -133,6 +133,7 @@ button:disabled {
   padding: 16px 18px;
   border-radius: var(--radius);
   background: var(--panel);
+  border: var(--border);
 }
 .card .label {
   font-size: 13px;
@@ -147,7 +148,7 @@ button:disabled {
 .meter {
   height: 10px;
   border-radius: 5px;
-  background: #3a2842;
+  background: rgba(203, 191, 211, 0.12);
   overflow: hidden;
   margin-top: 8px;
 }
@@ -165,7 +166,8 @@ button:disabled {
   margin-top: 20px;
   padding: 14px 18px;
   border-radius: var(--radius);
-  background: #3a1a26;
+  border: 1px solid rgba(255, 143, 163, 0.4);
+  background: rgba(255, 143, 163, 0.08);
   color: #ffd0d8;
 }
 footer {
@@ -182,7 +184,7 @@ footer {
     sans-serif;
 }
 .chart .grid line {
-  stroke: #3a2842;
+  stroke: var(--line);
   stroke-width: 1;
 }
 .chart .grid text,
@@ -265,7 +267,7 @@ footer {
 }
 .chart .hover rect {
   fill: var(--panel);
-  stroke: #3a2842;
+  stroke: var(--line);
 }
 .chart .hover text {
   fill: var(--muted);
@@ -324,12 +326,14 @@ button.inline {
   padding: 16px 12px 8px;
   border-radius: var(--radius);
   background: var(--panel);
+  border: var(--border);
 }
 .loading {
   margin-top: 28px;
   padding: 18px;
   border-radius: var(--radius);
   background: var(--panel);
+  border: var(--border);
 }
 .loading .label {
   font-size: 14px;
@@ -344,6 +348,7 @@ button.inline {
   border-radius: var(--radius);
   background: var(--panel);
   overflow-x: auto;
+  border: var(--border);
 }
 .table-card h3 {
   margin: 0 0 10px;
@@ -363,18 +368,18 @@ button.inline {
   font-size: 12px;
   color: var(--muted);
   padding: 6px 10px 6px 0;
-  border-bottom: 1px solid #3a2842;
+  border-bottom: var(--border);
 }
 .walls-table td {
   padding: 8px 10px 8px 0;
-  border-bottom: 1px solid #3a2842;
+  border-bottom: var(--border);
 }
 .strength {
   display: inline-block;
   width: 80px;
   height: 8px;
   border-radius: 4px;
-  background: #3a2842;
+  background: rgba(203, 191, 211, 0.12);
   overflow: hidden;
   vertical-align: middle;
 }
@@ -442,7 +447,7 @@ button.small {
   padding: 16px 18px;
   border-radius: var(--radius);
   background: var(--panel);
-  border: 1px solid #3a2842;
+  border: var(--border);
 }
 .stand-head {
   display: flex;
@@ -577,7 +582,7 @@ button.small {
   padding: 16px 18px;
   border-radius: var(--radius);
   background: var(--panel);
-  border: 1px solid #3a2842;
+  border: var(--border);
 }
 .exit-head {
   display: flex;
@@ -681,7 +686,7 @@ button.small {
   color: var(--ink);
 }
 .exit-table tr.best {
-  background: #33203a;
+  background: rgba(169, 149, 196, 0.1);
 }
 .exit-table td.down {
   color: var(--rose);
@@ -718,7 +723,7 @@ button.small {
   padding: 16px 18px;
   border-radius: var(--radius);
   background: var(--panel);
-  border: 1px solid #3a2842;
+  border: var(--border);
 }
 .snapshot h3 {
   margin: 0 0 6px;
@@ -731,7 +736,7 @@ button.small {
   padding: 10px 12px;
   border-radius: 10px;
   background: var(--bg);
-  border: 1px solid #3a2842;
+  border: var(--border);
   color: var(--muted);
   font:
     12px/1.5 ui-monospace,
@@ -847,7 +852,7 @@ a.brand {
   padding: 12px 16px;
   border-radius: var(--radius);
   background: var(--panel);
-  border: 1px solid #3a2842;
+  border: var(--border);
 }
 .checks .mark {
   flex: 0 0 24px;
@@ -857,7 +862,7 @@ a.brand {
   place-items: center;
   font-size: 13px;
   font-weight: 600;
-  background: #3a2842;
+  background: rgba(203, 191, 211, 0.12);
   color: var(--muted);
 }
 .checks .check-good .mark {
@@ -968,7 +973,7 @@ a.brand {
   color: var(--rose);
 }
 .board-table tbody tr:hover {
-  background: #33203a;
+  background: rgba(169, 149, 196, 0.1);
 }
 .board-token {
   display: flex;
@@ -983,7 +988,7 @@ a.brand {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: #3a2842;
+  background: rgba(203, 191, 211, 0.12);
 }
 .board-token .muted {
   display: block;
