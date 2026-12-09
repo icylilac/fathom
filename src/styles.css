@@ -1,11 +1,21 @@
-/* Night desk: plum-black ground, white ink, rose for what matters, dusk lilac for the rest. */
+/* Night desk, day 7: a darker ground, glass panels, mint for gains, rose for losses, lilac for the rest. */
 :root {
-  --bg: #1a0f1f;
-  --panel: #2a1a30;
+  --ground: #120a16;
+  --glass: rgba(42, 26, 48, 0.62);
+  --glass-strong: rgba(52, 33, 60, 0.82);
+  --line: rgba(203, 191, 211, 0.14);
   --ink: #ffffff;
-  --muted: #d9cde0;
+  --muted: #cbbfd3;
+  --mint: #5eead4;
   --rose: #ff8fa3;
-  --dusk: #8f7aa8;
+  --lilac: #a995c4;
+  --radius: 10px;
+  --border: 1px solid var(--line);
+  --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Consolas, monospace;
+  /* Older names, kept so every rule picks up the new palette. */
+  --bg: var(--ground);
+  --panel: var(--glass);
+  --dusk: var(--lilac);
   color-scheme: dark;
 }
 * {
@@ -14,7 +24,12 @@
 }
 body {
   margin: 0;
-  background: var(--bg);
+  min-height: 100vh;
+  background-color: var(--ground);
+  /* A faint dot grid, fixed so it reads as the desk under the panels. */
+  background-image: radial-gradient(rgba(203, 191, 211, 0.09) 1px, transparent 1px);
+  background-size: 22px 22px;
+  background-attachment: fixed;
   color: var(--ink);
   font:
     16px/1.55 Inter,
