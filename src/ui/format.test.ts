@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compact, finePct, pct, shortDate, signedPct, usd, usdShort } from './format.ts';
+import { ago, compact, finePct, pct, shortDate, signedPct, usd, usdShort } from './format.ts';
 
 describe('format', () => {
   it('formats prices across many orders of magnitude', () => {
@@ -57,5 +57,24 @@ describe('usdShort', () => {
     expect(usdShort(3_880.7)).toBe('$3.88K');
     expect(usdShort(135.25)).toBe('$135');
     expect(usdShort(undefined)).toBe('n/a');
+  });
+});
+
+describe('ago', () => {
+  const now = Date.UTC(2026, 11, 9, 12);
+  it('counts seconds, then minutes, hours and days', () => {
+    expect(ago(now - 4_000, now)).toBe('4s ago');
+    expect(ago(now - 3 * 60_000, now)).toBe('3m ago');
+    expect(ago(now - 2 * 3_600_000, now)).toBe('2h ago');
+    expect(ago(now - 5 * 86_400_000, now)).toBe('5d ago');
+  });
+
+  it('reads the same moment, or a clock ahead, as just now', () => {
+    expect(ago(now, now)).toBe('just now');
+    expect(ago(now + 5_000, now)).toBe('just now');
+  });
+
+  it('has no answer without a time', () => {
+    expect(ago(null, now)).toBe('n/a');
   });
 });

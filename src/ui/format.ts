@@ -52,3 +52,16 @@ export function usdShort(n: number | null | undefined): string {
   if (Math.abs(n) < 1_000) return `$${Math.round(n).toLocaleString('en-US')}`;
   return `$${n.toLocaleString('en-US', { notation: 'compact', maximumFractionDigits: 2 })}`;
 }
+
+/** How long ago, short: "4s ago", "3m ago", "2h ago", "5d ago". A clock running ahead reads as "just now". */
+export function ago(ms: number | null | undefined, now = Date.now()): string {
+  if (ms === null || ms === undefined || !Number.isFinite(ms)) return 'n/a';
+  const s = Math.floor((now - ms) / 1000);
+  if (s < 1) return 'just now';
+  if (s < 60) return `${s}s ago`;
+  const m = Math.floor(s / 60);
+  if (m < 60) return `${m}m ago`;
+  const h = Math.floor(m / 60);
+  if (h < 48) return `${h}h ago`;
+  return `${Math.floor(h / 24)}d ago`;
+}
