@@ -8,6 +8,7 @@ import type { Analysis } from '../analysis/load.ts';
 import type { PositionProgress } from '../analysis/position.ts';
 import type { LastAt, Stand } from '../basis/stand.ts';
 import { compact, pct, shortDate, signedPct, usd } from './format.ts';
+import { Skeleton } from './Skeleton.tsx';
 import { basisConfidence, SOURCE_LABEL, standNotes, type BasisConfidence } from './standNotes.ts';
 import { parsePrice, type StandView } from './standView.ts';
 import { toneClass, withArrow } from './tone.ts';
@@ -93,14 +94,7 @@ function PositionLoading({ progress, symbol }: { progress: PositionProgress | nu
       ? 'Pricing each buy from the swap itself or CoinGecko candles…'
       : 'Reading the wallet’s balance and checking CoinGecko’s lists…';
   const width = h ? 15 + (h.read / Math.max(1, h.total)) * 75 : progress?.stage === 'prices' ? 92 : 8;
-  return (
-    <div className="loading" role="status" aria-live="polite">
-      <div className="label">{label}</div>
-      <div className="meter" aria-hidden="true">
-        <span style={{ width: `${width}%` }} />
-      </div>
-    </div>
-  );
+  return <Skeleton label={label} progress={width} shapes={[['cards', 3]]} />;
 }
 
 function when(l: LastAt | null): string {

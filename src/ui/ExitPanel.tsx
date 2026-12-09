@@ -8,6 +8,7 @@ import type { PoolKind } from '../exit/fees.ts';
 import { planExit } from '../exit/plan.ts';
 import type { PoolQuote, Side } from '../exit/quote.ts';
 import { finePct, usd, usdShort } from './format.ts';
+import { Skeleton } from './Skeleton.tsx';
 import { toneClass, withArrow } from './tone.ts';
 import { readExit, replaceExit } from './exitUrl.ts';
 import { afterCosts, DEFAULT_SIZE_USD, exitHeadline, exitNotes, FLAG_LABEL, parseSize, poolLabel, SIZE_PRESETS, sizeLabel, splitWorthIt } from './exitView.ts';
@@ -60,11 +61,7 @@ export function ExitPanel({ symbol, priceUsd, state, onRetry, positionUsd, basis
 
       <SizePicker sizeUsd={sizeUsd} positionUsd={side === 'sell' ? positionUsd : null} onSize={(n) => update({ sizeUsd: n === DEFAULT_SIZE_USD ? null : n })} />
 
-      {state.status === 'loading' && (
-        <div className="loading" role="status" aria-live="polite">
-          <div className="label">Loading every pool that trades {symbol}…</div>
-        </div>
-      )}
+      {state.status === 'loading' && <Skeleton label={`Reading every pool that trades ${symbol}`} shapes={[['line'], ['rows', 4]]} />}
       {state.status === 'error' && (
         <div className="error" role="alert">
           {state.message}{' '}

@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import type { Verification } from '../snapshot/verify.ts';
 import { shortAddress } from '../solana/address.ts';
 import { pct, shortDate, usd } from './format.ts';
+import { Skeleton } from './Skeleton.tsx';
 import { Change } from './Change.tsx';
 import { explorerAddress, explorerTx } from './snapshotView.ts';
 import { MISSING_TRIES, useVerify } from './useVerify.ts';
@@ -20,11 +21,10 @@ export function VerifyView({ signature }: { signature: string }) {
   return (
     <section className="verify">
       {state.status === 'loading' && (
-        <div className="loading" role="status" aria-live="polite">
-          <div className="label">
-            {state.tries > 1 ? `Waiting for the transaction to show up (try ${state.tries} of ${MISSING_TRIES})…` : 'Reading the snapshot from Solana…'}
-          </div>
-        </div>
+        <Skeleton
+          label={state.tries > 1 ? `Waiting for the transaction to show up (try ${state.tries} of ${MISSING_TRIES})` : 'Reading the snapshot from Solana'}
+          shapes={[['line'], ['cards', 4], ['rows', 4]]}
+        />
       )}
 
       {state.status === 'error' && (
