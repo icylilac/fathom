@@ -11,6 +11,7 @@ import { ExitPanel } from './ExitPanel.tsx';
 import { positionSizeUsd } from './exitView.ts';
 import { coverageBanner, dataNotes } from './notes.ts';
 import { PriceChart } from './PriceChart.tsx';
+import { Skeleton } from './Skeleton.tsx';
 import { SnapshotPanel } from './SnapshotPanel.tsx';
 import { StandPanel } from './StandPanel.tsx';
 import { standView } from './standView.ts';
@@ -72,16 +73,15 @@ export function TokenView({ mint, onBack, backLabel = 'Back to data check' }: To
 function Loading({ progress }: { progress: Progress | null }) {
   const tape = progress?.stage === 'tape' ? progress : null;
   return (
-    <div className="loading" role="status" aria-live="polite">
-      <div className="label">
-        {tape
+    <Skeleton
+      label={
+        tape
           ? `Reading the trade tape: page ${tape.pages} of up to ${tape.maxPages}, ${tape.trades.toLocaleString('en-US')} trades so far`
-          : 'Loading price, holders and traders…'}
-      </div>
-      <div className="meter" aria-hidden="true">
-        <span style={{ width: `${tape ? Math.min(100, 10 + (tape.pages / tape.maxPages) * 90) : 5}%` }} />
-      </div>
-    </div>
+          : 'Reading price, holders and traders'
+      }
+      progress={tape ? 10 + (tape.pages / tape.maxPages) * 90 : 5}
+      shapes={[['line'], ['cards', 4], ['chart']]}
+    />
   );
 }
 
