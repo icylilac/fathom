@@ -6,6 +6,7 @@ import { useMemo, useState } from 'react';
 import type { Analysis, Progress } from '../analysis/load.ts';
 import type { Wall } from '../basis/walls.ts';
 import { compact, pct, signedPct, usd } from './format.ts';
+import { Change } from './Change.tsx';
 import { ExitPanel } from './ExitPanel.tsx';
 import { positionSizeUsd } from './exitView.ts';
 import { coverageBanner, dataNotes } from './notes.ts';
@@ -109,7 +110,15 @@ function Ready({ analysis: a, pools, onPoolsRetry }: { analysis: Analysis; pools
         <div className="card">
           <div className="label">Waterline (average buy price)</div>
           <div className="value">{usd(w.priceUsd)}</div>
-          <div className="sub">{w.gap === null ? 'No priced holders yet' : `Price is ${signedPct(w.gap)} vs the line`}</div>
+          <div className="sub">
+            {w.gap === null ? (
+              'No priced holders yet'
+            ) : (
+              <>
+                Price is <Change ratio={w.gap} /> vs the line
+              </>
+            )}
+          </div>
         </div>
         <div className="card">
           <div className="label">Underwater</div>

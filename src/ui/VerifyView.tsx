@@ -5,7 +5,8 @@
 import { useEffect, useState } from 'react';
 import type { Verification } from '../snapshot/verify.ts';
 import { shortAddress } from '../solana/address.ts';
-import { pct, shortDate, signedPct, usd } from './format.ts';
+import { pct, shortDate, usd } from './format.ts';
+import { Change } from './Change.tsx';
 import { explorerAddress, explorerTx } from './snapshotView.ts';
 import { MISSING_TRIES, useVerify } from './useVerify.ts';
 import { sinceLines, verifyChecks, type Found, type Tone } from './verifyView.ts';
@@ -135,7 +136,13 @@ function Snapshot({ signature, v }: { signature: string; v: Found }) {
           <div className="label">Waterline (average buy price)</div>
           <div className="value">{usd(s.waterlineUsd)}</div>
           <div className="sub">
-            {s.priceUsd !== null && s.waterlineUsd !== null && s.waterlineUsd > 0 ? `Price was ${signedPct(s.priceUsd / s.waterlineUsd - 1)} vs the line` : ' '}
+            {s.priceUsd !== null && s.waterlineUsd !== null && s.waterlineUsd > 0 ? (
+              <>
+                Price was <Change ratio={s.priceUsd / s.waterlineUsd - 1} /> vs the line
+              </>
+            ) : (
+              ' '
+            )}
           </div>
         </div>
         <div className="card">
