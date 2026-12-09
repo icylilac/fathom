@@ -14,6 +14,7 @@ import { PriceChart } from './PriceChart.tsx';
 import { SnapshotPanel } from './SnapshotPanel.tsx';
 import { StandPanel } from './StandPanel.tsx';
 import { standView } from './standView.ts';
+import { UpdatedAgo } from './UpdatedAgo.tsx';
 import { useAnalysis } from './useAnalysis.ts';
 import { usePools, type PoolsState } from './usePools.ts';
 import { usePosition } from './usePosition.ts';
@@ -52,7 +53,18 @@ export function TokenView({ mint, onBack, backLabel = 'Back to data check' }: To
         </div>
       )}
 
-      {state.status === 'ready' && <Ready analysis={state.analysis} pools={pools} onPoolsRetry={() => setPoolsAttempt((n) => n + 1)} />}
+      {state.status === 'ready' && (
+        <Ready
+          analysis={state.analysis}
+          readAt={state.readAt}
+          onRefresh={() => {
+            setAttempt((n) => n + 1);
+            setPoolsAttempt((n) => n + 1);
+          }}
+          pools={pools}
+          onPoolsRetry={() => setPoolsAttempt((n) => n + 1)}
+        />
+      )}
     </section>
   );
 }
@@ -73,7 +85,16 @@ function Loading({ progress }: { progress: Progress | null }) {
   );
 }
 
-function Ready({ analysis: a, pools, onPoolsRetry }: { analysis: Analysis; pools: PoolsState; onPoolsRetry: () => void }) {
+interface ReadyProps {
+  analysis: Analysis;
+  /** When the analysis was read, for "Updated 12s ago". */
+  readAt: number;
+  onRefresh: () => void;
+  pools: PoolsState;
+  onPoolsRetry: () => void;
+}
+
+function Ready({ analysis: a, readAt, onRefresh, pools, onPoolsRetry }: ReadyProps) {
   // A linked `&wallet=` opens read-only; a connected wallet is written back so the view can be shared.
   const [chosen] = useChosenWallet();
   const [attempt, setAttempt] = useState(0);
@@ -103,7 +124,10 @@ function Ready({ analysis: a, pools, onPoolsRetry }: { analysis: Analysis; pools
         <h2>
           {a.token.name} <span className="symbol">{a.token.symbol}</span>
         </h2>
-        <div className="price">{usd(a.token.priceUsd)}</div>
+        <div className="token-price">
+          <div className="price">{usd(a.token.priceUsd)}</div>
+          <UpdatedAgo at={readAt} onRefresh={onRefresh} />
+        </div>
       </header>
 
       {banner && (
