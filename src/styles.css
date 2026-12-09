@@ -1324,3 +1324,10 @@ button.refresh:hover:not(:disabled) {
     background: rgba(203, 191, 211, 0.1);
   }
 }
+/* Names stay in the text face inside numeric tables. */
+.walls-table .board-token,
+.walls-table .pool-name,
+.walls-table td .muted {
+  font-family: Inter, system-ui, sans-serif;
+  letter-spacing: 0;
+}
