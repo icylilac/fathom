@@ -144,7 +144,7 @@ function Checker() {
     setMint(m);
     setUrl(m, 'waterline');
     setViewMint(m);
-    window.scrollTo({ top: 0 });
+    window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
   function closeWaterline() {
