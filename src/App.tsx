@@ -6,9 +6,10 @@ import type { TokenInfo, TokenMarket } from './cg/types.ts';
 import { BoardView } from './ui/BoardView.tsx';
 import { BOARD_PATH, cameFromBoard, isBoardPath } from './ui/boardUrl.ts';
 import { usd } from './ui/format.ts';
-import { readVerifyPath } from './ui/snapshotView.ts';
+import { isVerifyHome, readVerifyPath } from './ui/snapshotView.ts';
 import { TokenView } from './ui/TokenView.tsx';
 import { TopBar } from './ui/TopBar.tsx';
+import { VerifyHome } from './ui/VerifyHome.tsx';
 import { VerifyView } from './ui/VerifyView.tsx';
 
 const PRESETS = [
@@ -51,6 +52,15 @@ export function App() {
         <TopBar page="verify" />
         <VerifyView signature={verify} />
         <footer>Data by CoinGecko API · Recorded on Solana</footer>
+      </div>
+    );
+  }
+  if (isVerifyHome(window.location.pathname)) {
+    return (
+      <div className="wrap">
+        <TopBar page="verify" />
+        <VerifyHome />
+        <footer>Recorded on Solana</footer>
       </div>
     );
   }
