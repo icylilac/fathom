@@ -83,14 +83,14 @@ describe('sinceLines', () => {
     expect(sinceLines(found)).toEqual([
       'USELESS is $0.120 now, +50% since the snapshot.',
       'It has traded between $0.0700 and $0.140 since.',
-      'The price has been back above the waterline ($0.107) since: holders at the average broke even.',
+      "The price has been back above the holders' avg entry ($0.107) since: holders at the average broke even.",
       '2 of 2 breakeven walls reached since.',
     ]);
   });
 
-  it('says when the waterline is still out of reach', () => {
+  it('says when the avg entry is still out of reach', () => {
     const v = { ...found, since: { ...found.since, touchedWaterline: false, walls: [{ priceUsd: 0.13, sharePct: 22, reached: false }] } };
-    expect(sinceLines(v)).toContain("The price hasn't reached the waterline ($0.107) since: the average holder is still underwater.");
+    expect(sinceLines(v)).toContain("The price hasn't reached the holders' avg entry ($0.107) since: the average holder is still underwater.");
     expect(sinceLines(v)).toContain('0 of 1 breakeven wall reached since.');
   });
 

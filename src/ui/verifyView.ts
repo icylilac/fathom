@@ -75,7 +75,7 @@ export function verifyChecks(v: Found): CheckRow[] {
   rows.push({
     tone: 'info',
     title: 'What this can’t prove',
-    body: 'The waterline and walls are Fathom’s estimate at the time. The chain proves they were published then, by this wallet; it can’t prove they weren’t edited before signing. Open today’s waterline to compare.',
+    body: 'The holders’ avg entry and the walls are Fathom’s estimate at the time. The chain proves they were published then, by this wallet; it can’t prove they weren’t edited before signing. Open today’s check to compare.',
   });
   return rows;
 }
@@ -90,8 +90,8 @@ export function sinceLines(v: Found): string[] {
   if (n.touchedWaterline !== null && s.waterlineUsd !== null) {
     lines.push(
       n.touchedWaterline
-        ? `The price has been back above the waterline (${usd(s.waterlineUsd)}) since: holders at the average broke even.`
-        : `The price hasn't reached the waterline (${usd(s.waterlineUsd)}) since: the average holder is still underwater.`,
+        ? `The price has been back above the holders' avg entry (${usd(s.waterlineUsd)}) since: holders at the average broke even.`
+        : `The price hasn't reached the holders' avg entry (${usd(s.waterlineUsd)}) since: the average holder is still underwater.`,
     );
   }
   const reached = n.walls.filter((w) => w.reached).length;

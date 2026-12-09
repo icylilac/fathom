@@ -110,12 +110,12 @@ function Snapshot({ signature, v }: { signature: string; v: Found }) {
           {name} <span className="symbol">{s.symbol}</span>
         </h1>
         <p className="note">
-          Fathom&apos;s waterline for this token as <span className="num">{shortAddress(v.signer)}</span> saw it, written into a Solana memo. Below: what could
-          be checked, and what happened after.
+          Fathom&apos;s read of this token&apos;s holders&apos; avg entry as <span className="num">{shortAddress(v.signer)}</span> saw it, written into a Solana
+          memo. Below: what could be checked, and what happened after.
         </p>
         <div className="actions">
           <a className="button primary" href={`/?mint=${s.mint}&view=waterline`}>
-            See today&apos;s waterline →
+            See today&apos;s check →
           </a>
           <button type="button" className="small" onClick={copy}>
             {copied ? 'Copied' : 'Copy link'}
@@ -133,12 +133,12 @@ function Snapshot({ signature, v }: { signature: string; v: Found }) {
           <div className="value">{usd(s.priceUsd)}</div>
         </div>
         <div className="card">
-          <div className="label">Waterline (average buy price)</div>
+          <div className="label">Holders&apos; avg entry</div>
           <div className="value">{usd(s.waterlineUsd)}</div>
           <div className="sub">
             {s.priceUsd !== null && s.waterlineUsd !== null && s.waterlineUsd > 0 ? (
               <>
-                Price was <Change ratio={s.priceUsd / s.waterlineUsd - 1} /> vs the line
+                Price was <Change ratio={s.priceUsd / s.waterlineUsd - 1} /> vs the avg entry
               </>
             ) : (
               ' '
