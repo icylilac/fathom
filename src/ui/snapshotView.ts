@@ -38,6 +38,19 @@ export function readVerifyPath(pathname: string): string | null {
   return m && SIGNATURE_RE.test(m[1]!) ? m[1]! : null;
 }
 
+/** /verify on its own: the page where a signature is pasted in. */
+export function isVerifyHome(pathname: string): boolean {
+  return /^\/verify\/?$/.test(pathname);
+}
+
+/** A pasted signature, or an explorer or Fathom link to one, as a bare signature; null if none. */
+export function parseSignature(input: string): string | null {
+  const s = input.trim();
+  const m = /(?:\/tx\/|\/verify\/)([1-9A-HJ-NP-Za-km-z]+)/.exec(s);
+  const sig = m ? m[1]! : s;
+  return SIGNATURE_RE.test(sig) ? sig : null;
+}
+
 export function explorerTx(signature: string): string {
   return `https://explorer.solana.com/tx/${signature}`;
 }
