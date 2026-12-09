@@ -1,5 +1,5 @@
 /**
- * Prints the Waterline Board for live trending Solana tokens, using the same loader, quick
+ * Prints the Underwater Board for live trending Solana tokens, using the same loader, quick
  * budget and ranking as the app.
  *
  *   pnpm board                       (top 20 trending over 6h)
@@ -65,10 +65,12 @@ const rows = rankRows(readyRows(entries));
 const s = boardSummary(rows);
 
 log(`Trending over ${duration}: ${entries.length} tokens, ${rows.length} read, ${s.trusted} with partial or good coverage`);
-log(`${s.mostlyUnderwater} of ${s.trusted} have most of their priced supply underwater; the median one trades ${signed(s.medianGap)} vs its waterline`);
+log(
+  `${s.mostlyUnderwater} of ${s.trusted} have most of their priced supply underwater; the median one trades ${signed(s.medianGap)} vs its holders' avg entry`,
+);
 log();
 log(
-  `${pad('#', 3)} ${pad('token', 12)} ${pad('price', 10)} ${pad('waterline', 10)} ${pad('vs line', 8)} ${pad('under', 7)} ${pad('known', 7)} ${pad('conf', 8)} ${pad('next wall', 10)} trend`,
+  `${pad('#', 3)} ${pad('token', 12)} ${pad('price', 10)} ${pad('avg entry', 10)} ${pad('vs entry', 8)} ${pad('under', 7)} ${pad('known', 7)} ${pad('conf', 8)} ${pad('next wall', 10)} trend`,
 );
 rows.forEach((r, i) => {
   log(

@@ -1,20 +1,40 @@
-/** The header on every page: the brand, which goes home, and the way to the board. */
-import { BOARD_PATH } from './boardUrl.ts';
+/** The bar on every page: the brand, the main sections, and where Fathom reads from. Sticks to the top. */
+import { NAV, type Page } from './topNav.ts';
+import { WalletChip } from './WalletChip.tsx';
 
-export function TopBar({ page }: { page: 'home' | 'board' | 'token' | 'verify' }) {
+export function TopBar({ page }: { page: Page }) {
   return (
     <header className="top">
-      <a className="brand" href="/">
-        fathom
-      </a>
-      <nav className="top-nav" aria-label="Main">
-        <a href="/" aria-current={page === 'home' ? 'page' : undefined}>
-          Check a token
+      <div className="top-inner">
+        <a className="brand" href="/">
+          <span className="brand-mark" aria-hidden="true" />
+          fathom
         </a>
-        <a href={BOARD_PATH} aria-current={page === 'board' ? 'page' : undefined}>
-          Waterline Board
-        </a>
-      </nav>
+        <nav className="top-nav" aria-label="Main">
+          {NAV.map((item) =>
+            item.href ? (
+              <a key={item.label} href={item.href} aria-current={item.pages.includes(page) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            ) : (
+              <span key={item.label} className="soon" aria-disabled="true" title="Coming soon">
+                {item.label}
+                <small>soon</small>
+              </span>
+            ),
+          )}
+        </nav>
+        <div className="top-status">
+          <span className="net-pill" title="Prices from CoinGecko's Solana onchain data; wallets and snapshots read from Solana mainnet">
+            <span className="net-dot" aria-hidden="true" />
+            Solana mainnet
+          </span>
+          <span className="ro-badge" title="Fathom reads public data. It never asks to move your tokens; a snapshot only writes a memo you sign.">
+            Read-only
+          </span>
+          <WalletChip />
+        </div>
+      </div>
     </header>
   );
 }

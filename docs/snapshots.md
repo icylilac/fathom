@@ -1,6 +1,6 @@
 # Snapshots on Solana
 
-A snapshot is a token's waterline at one moment, written into a Solana memo by the user's own wallet. It answers a question a screenshot can't: **what did Fathom show, and when?** Every snapshot gets a public page at `/verify/<signature>` where anyone can read it back, check it against independent data, and see what the price did after.
+A snapshot is a token's avg entry at one moment, written into a Solana memo by the user's own wallet. It answers a question a screenshot can't: **what did Fathom show, and when?** Every snapshot gets a public page at `/verify/<signature>` where anyone can read it back, check it against independent data, and see what the price did after.
 
 ## What gets written
 
@@ -16,7 +16,7 @@ fathom/1 mint=Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk sym=USELESS t=1796612
 | `sym`   | its symbol, letters and digits only                                                     |
 | `t`     | when the analysis ran, unix seconds                                                     |
 | `px`    | price in USD                                                                            |
-| `wl`    | the waterline: the supply-weighted average buy price                                    |
+| `wl`    | the holders' avg entry: the supply-weighted average buy price                           |
 | `uw`    | % of priced supply that is underwater                                                   |
 | `uws`   | % of all supply known to be underwater (a floor)                                        |
 | `kn`    | % of supply with a known buy price                                                      |
@@ -57,8 +57,8 @@ The chain proves **who** wrote the memo (the signer) and **when** (the block tim
 | Recorded   | The transaction exists, succeeded, and carries a Fathom memo from the Memo program. Failed transactions and other programs' instructions are refused.                                                                             |
 | Timing     | The block time against the memo's `t`. Up to 15 minutes later is on time. Much later is flagged as possibly stale. A `t` more than 2 minutes _after_ the block is flagged: a wrong clock or a hand-made memo.                     |
 | Price      | The memo's price against CoinGecko's 15-minute candles from an hour before to an hour after `t`. Within 5% of their low–high range is a match. Further out, the page gives the gap and says to treat the other numbers with care. |
-| Since then | Today's price and the change, the high and low since (hourly candles for up to 1,000 hours, daily after that), whether the price has been back above the waterline, and which of the walls it reached.                            |
-| The limit  | The waterline and walls are Fathom's estimate at the time. The chain proves they were published then by this wallet, not that they weren't edited before signing. The page links today's waterline to compare.                    |
+| Since then | Today's price and the change, the high and low since (hourly candles for up to 1,000 hours, daily after that), whether the price has been back above the holders' avg entry, and which of the walls it reached.                   |
+| The limit  | The holders' avg entry and walls are Fathom's estimate at the time. The chain proves they were published then by this wallet, not that they weren't edited before signing. The page links today's avg entry to compare.           |
 
 The checks cost at most three CoinGecko calls (candles around the snapshot, candles since, today's token). Each is optional: if one fails, its check says it couldn't run and the snapshot still shows.
 

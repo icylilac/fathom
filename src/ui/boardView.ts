@@ -23,8 +23,8 @@ export function headline(s: BoardSummary): { title: string; sub: string } | null
     gap === null
       ? ''
       : Math.abs(gap) < 0.005
-        ? 'The typical one trades right at its waterline.'
-        : `The typical one trades ${signedPct(gap)} against its waterline.`;
+        ? "The typical one trades right at its holders' avg entry."
+        : `The typical one trades ${signedPct(gap)} against its holders' avg entry.`;
   const left = s.read - s.trusted;
   const thin = left > 0 ? ` ${left} more ${left === 1 ? 'has' : 'have'} too little priced supply to count.` : '';
   return { title, sub: `${typical}${thin}`.trim() };

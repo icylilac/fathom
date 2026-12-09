@@ -1,5 +1,5 @@
 /**
- * The token chart: 30 days of price with the waterline and the breakeven walls drawn over it.
+ * The token chart: 30 days of price with the holders' avg entry and the breakeven walls drawn over it.
  * Plain SVG in a fixed viewBox that scales to the container.
  */
 import { useState, type PointerEvent } from 'react';
@@ -56,10 +56,10 @@ export function PriceChart({ candles, priceUsd, waterlineUsd, walls, profile = [
   const hc = hover !== null ? candles[hover] : undefined;
   const tipX = hc ? Math.min(x(hc.t) + 10, PLOT.right - 178) : 0;
 
-  // Labels sit at the right end of the plot, nudged apart so the waterline and walls never collide.
+  // Labels sit at the right end of the plot, nudged apart so the avg entry and walls never collide.
   const you = youUsd !== null && youUsd >= domain[0] && youUsd <= domain[1] ? youUsd : null;
   const marks = [
-    ...(waterlineUsd !== null ? [{ key: 'waterline', y: y(waterlineUsd), text: `Waterline ${usd(waterlineUsd)}`, cls: 'label-waterline' }] : []),
+    ...(waterlineUsd !== null ? [{ key: 'waterline', y: y(waterlineUsd), text: `Avg entry ${usd(waterlineUsd)}`, cls: 'label-waterline' }] : []),
     ...(you !== null ? [{ key: 'you', y: y(you), text: `You ${usd(you)}`, cls: 'label-you' }] : []),
     ...shown.map((w) => ({
       key: `wall-${w.priceUsd}`,
@@ -158,7 +158,7 @@ export function PriceChart({ candles, priceUsd, waterlineUsd, walls, profile = [
           </text>
           {waterlineUsd !== null && (
             <text x={tipX + 10} y={PLOT.top + 56}>
-              {signedPct(hc.c / waterlineUsd - 1)} vs waterline
+              {signedPct(hc.c / waterlineUsd - 1)} vs avg entry
             </text>
           )}
           {you !== null && (

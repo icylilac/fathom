@@ -5,7 +5,9 @@
 import { useEffect, useState } from 'react';
 import type { Verification } from '../snapshot/verify.ts';
 import { shortAddress } from '../solana/address.ts';
-import { pct, shortDate, signedPct, usd } from './format.ts';
+import { pct, shortDate, usd } from './format.ts';
+import { Skeleton } from './Skeleton.tsx';
+import { Change } from './Change.tsx';
 import { explorerAddress, explorerTx } from './snapshotView.ts';
 import { MISSING_TRIES, useVerify } from './useVerify.ts';
 import { sinceLines, verifyChecks, type Found, type Tone } from './verifyView.ts';
@@ -19,11 +21,10 @@ export function VerifyView({ signature }: { signature: string }) {
   return (
     <section className="verify">
       {state.status === 'loading' && (
-        <div className="loading" role="status" aria-live="polite">
-          <div className="label">
-            {state.tries > 1 ? `Waiting for the transaction to show up (try ${state.tries} of ${MISSING_TRIES})…` : 'Reading the snapshot from Solana…'}
-          </div>
-        </div>
+        <Skeleton
+          label={state.tries > 1 ? `Waiting for the transaction to show up (try ${state.tries} of ${MISSING_TRIES})` : 'Reading the snapshot from Solana'}
+          shapes={[['line'], ['cards', 4], ['rows', 4]]}
+        />
       )}
 
       {state.status === 'error' && (
@@ -109,12 +110,12 @@ function Snapshot({ signature, v }: { signature: string; v: Found }) {
           {name} <span className="symbol">{s.symbol}</span>
         </h1>
         <p className="note">
-          Fathom&apos;s waterline for this token as {shortAddress(v.signer)} saw it, written into a Solana memo. Below: what could be checked, and what happened
-          after.
+          Fathom&apos;s read of this token&apos;s holders&apos; avg entry as <span className="num">{shortAddress(v.signer)}</span> saw it, written into a Solana
+          memo. Below: what could be checked, and what happened after.
         </p>
         <div className="actions">
           <a className="button primary" href={`/?mint=${s.mint}&view=waterline`}>
-            See today&apos;s waterline →
+            See today&apos;s check →
           </a>
           <button type="button" className="small" onClick={copy}>
             {copied ? 'Copied' : 'Copy link'}
@@ -132,16 +133,24 @@ function Snapshot({ signature, v }: { signature: string; v: Found }) {
           <div className="value">{usd(s.priceUsd)}</div>
         </div>
         <div className="card">
-          <div className="label">Waterline (average buy price)</div>
+          <div className="label">Holders&apos; avg entry</div>
           <div className="value">{usd(s.waterlineUsd)}</div>
           <div className="sub">
-            {s.priceUsd !== null && s.waterlineUsd !== null && s.waterlineUsd > 0 ? `Price was ${signedPct(s.priceUsd / s.waterlineUsd - 1)} vs the line` : ' '}
+            {s.priceUsd !== null && s.waterlineUsd !== null && s.waterlineUsd > 0 ? (
+              <>
+                Price was <Change ratio={s.priceUsd / s.waterlineUsd - 1} /> vs the avg entry
+              </>
+            ) : (
+              ' '
+            )}
           </div>
         </div>
         <div className="card">
           <div className="label">Underwater</div>
           <div className="value">{pct(s.underwaterPct)}</div>
-          <div className="sub">of priced supply; at least {pct(s.underwaterSupplyPct)} of all supply</div>
+          <div className="sub">
+            of priced supply; at least <span className="num">{pct(s.underwaterSupplyPct)}</span> of all supply
+          </div>
         </div>
         <div className="card">
           <div className="label">Supply with a known buy price</div>
@@ -178,7 +187,8 @@ function Snapshot({ signature, v }: { signature: string; v: Found }) {
         <div className="table-card">
           <h3>The signer&apos;s position, as they published it</h3>
           <p className="note">
-            {s.you.balance.toLocaleString('en-US', { maximumFractionDigits: 2 })} {s.symbol} at an average of {usd(s.you.avgBuyUsd)}.{' '}
+            <span className="num">{s.you.balance.toLocaleString('en-US', { maximumFractionDigits: 2 })}</span> {s.symbol} at an average of{' '}
+            <span className="num">{usd(s.you.avgBuyUsd)}</span>.{' '}
             <a href={`/?mint=${s.mint}&view=waterline&wallet=${v.signer}`}>See where this wallet stands today</a>.
           </p>
         </div>

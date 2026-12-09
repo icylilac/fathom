@@ -19,20 +19,20 @@ export function coverageBanner(a: NoteInput): CoverageBanner | null {
     return {
       level: 'low',
       title: 'No buy prices found',
-      body: 'Neither CoinGecko nor the recent trade tape could price any holder of this token, so there is no waterline yet.',
+      body: "Neither CoinGecko nor the recent trade tape could price any holder of this token, so there is no holders' avg entry yet.",
     };
   }
   if (a.confidence === 'low') {
     return {
       level: 'low',
       title: `Low coverage: only ${pct(a.coverage.knownPct)} of supply has a known buy price`,
-      body: 'Treat the waterline and walls as a sketch of recent buyers, not the whole holder base. Large old holders, pools and exchanges are not priced.',
+      body: "Treat the holders' avg entry and the walls as a sketch of recent buyers, not the whole holder base. Large old holders, pools and exchanges are not priced.",
     };
   }
   return {
     level: 'partial',
     title: `Partial coverage: ${pct(a.coverage.knownPct)} of supply has a known buy price`,
-    body: 'The waterline reflects the holders we can price. The rest of the supply may have bought elsewhere.',
+    body: "The holders' avg entry reflects the holders we can price. The rest of the supply may have bought elsewhere.",
   };
 }
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { HttpError } from '../lib/retry.ts';
 import { SnapshotFailed } from '../snapshot/write.ts';
-import { explorerTx, readVerifyPath, stepLabel, verifyPath, writeError } from './snapshotView.ts';
+import { explorerTx, isVerifyHome, parseSignature, readVerifyPath, stepLabel, verifyPath, writeError } from './snapshotView.ts';
 
 const SIG = '49AA6SLEJBk9DUWBx8r7wFgmNAMtczR2niwE5LTjU88hTQtksBd9kdGaT43QP8jG5v5f7zGLi3LJaLpFBM22gdKP';
 
@@ -50,5 +50,21 @@ describe('verify paths', () => {
 
   it('links the explorer', () => {
     expect(explorerTx(SIG)).toBe(`https://explorer.solana.com/tx/${SIG}`);
+  });
+});
+
+describe('the verify home', () => {
+  const SIG = '5'.repeat(30) + 'a'.repeat(58);
+  it('is /verify with or without a slash', () => {
+    expect(isVerifyHome('/verify')).toBe(true);
+    expect(isVerifyHome('/verify/')).toBe(true);
+    expect(isVerifyHome(`/verify/${SIG}`)).toBe(false);
+  });
+
+  it('takes a bare signature, an explorer link or a Fathom link', () => {
+    expect(parseSignature(`  ${SIG} `)).toBe(SIG);
+    expect(parseSignature(`https://explorer.solana.com/tx/${SIG}?cluster=mainnet`)).toBe(SIG);
+    expect(parseSignature(`https://fathomsolana.xyz/verify/${SIG}`)).toBe(SIG);
+    expect(parseSignature('not a signature')).toBeNull();
   });
 });

@@ -1,5 +1,5 @@
 /**
- * "Save this on Solana": writes the waterline as it stands into a memo, signed by the connected
+ * "Save this on Solana": writes the holders' avg entry as it stands into a memo, signed by the connected
  * wallet, and links the public page where anyone can check it later.
  */
 import { useMemo, useState } from 'react';
@@ -10,7 +10,7 @@ import { canSignAndSend } from '../wallet/standard.ts';
 import { explorerTx, stepLabel, verifyPath } from './snapshotView.ts';
 import type { PositionState } from './usePosition.ts';
 import { useSnapshotWrite } from './useSnapshotWrite.ts';
-import type { ChosenWallet } from './WalletBar.tsx';
+import type { ChosenWallet } from '../wallet/chosen.ts';
 
 export interface SnapshotPanelProps {
   analysis: Analysis;
@@ -42,8 +42,8 @@ export function SnapshotPanel({ analysis, chosen, position, basisUsd }: Snapshot
     <section className="snapshot" aria-labelledby="snapshot-title">
       <h3 id="snapshot-title">Save this on Solana</h3>
       <p className="note">
-        Write today&apos;s waterline into a Solana memo, signed by your wallet. It gets a public page where anyone can check what Fathom showed and when, and
-        how the price moved after. It moves no tokens and costs one network fee, about 0.000005 SOL.
+        Write today&apos;s holders&apos; avg entry and walls into a Solana memo, signed by your wallet. It gets a public page where anyone can check what Fathom
+        showed and when, and how the price moved after. It moves no tokens and costs one network fee, about 0.000005 SOL.
       </p>
 
       <pre className="memo" aria-label={state.status === 'done' ? 'The memo that was written' : 'The memo that will be written'}>

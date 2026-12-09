@@ -2,22 +2,26 @@
  * The token view: where holders bought, how much of the supply is underwater, and the price
  * levels where they get back to even.
  */
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { Analysis, Progress } from '../analysis/load.ts';
 import type { Wall } from '../basis/walls.ts';
 import { compact, pct, signedPct, usd } from './format.ts';
+import { Change } from './Change.tsx';
 import { ExitPanel } from './ExitPanel.tsx';
 import { positionSizeUsd } from './exitView.ts';
 import { coverageBanner, dataNotes } from './notes.ts';
 import { PriceChart } from './PriceChart.tsx';
+import { Skeleton } from './Skeleton.tsx';
 import { SnapshotPanel } from './SnapshotPanel.tsx';
 import { StandPanel } from './StandPanel.tsx';
 import { standView } from './standView.ts';
+import { UpdatedAgo } from './UpdatedAgo.tsx';
 import { useAnalysis } from './useAnalysis.ts';
 import { usePools, type PoolsState } from './usePools.ts';
 import { usePosition } from './usePosition.ts';
-import { WalletBar, type ChosenWallet } from './WalletBar.tsx';
-import { readWallet, replaceWallet } from './walletUrl.ts';
+import { useChosenWallet } from '../wallet/chosen.ts';
+import { openWalletPicker } from './walletPicker.ts';
+import { replaceWallet } from './walletUrl.ts';
 
 export interface TokenViewProps {
   mint: string;
@@ -50,7 +54,18 @@ export function TokenView({ mint, onBack, backLabel = 'Back to data check' }: To
         </div>
       )}
 
-      {state.status === 'ready' && <Ready analysis={state.analysis} pools={pools} onPoolsRetry={() => setPoolsAttempt((n) => n + 1)} />}
+      {state.status === 'ready' && (
+        <Ready
+          analysis={state.analysis}
+          readAt={state.readAt}
+          onRefresh={() => {
+            setAttempt((n) => n + 1);
+            setPoolsAttempt((n) => n + 1);
+          }}
+          pools={pools}
+          onPoolsRetry={() => setPoolsAttempt((n) => n + 1)}
+        />
+      )}
     </section>
   );
 }
@@ -58,44 +73,61 @@ export function TokenView({ mint, onBack, backLabel = 'Back to data check' }: To
 function Loading({ progress }: { progress: Progress | null }) {
   const tape = progress?.stage === 'tape' ? progress : null;
   return (
-    <div className="loading" role="status" aria-live="polite">
-      <div className="label">
-        {tape
+    <Skeleton
+      label={
+        tape
           ? `Reading the trade tape: page ${tape.pages} of up to ${tape.maxPages}, ${tape.trades.toLocaleString('en-US')} trades so far`
-          : 'Loading price, holders and traders…'}
-      </div>
-      <div className="meter" aria-hidden="true">
-        <span style={{ width: `${tape ? Math.min(100, 10 + (tape.pages / tape.maxPages) * 90) : 5}%` }} />
-      </div>
-    </div>
+          : 'Reading price, holders and traders'
+      }
+      progress={tape ? 10 + (tape.pages / tape.maxPages) * 90 : 5}
+      shapes={[['line'], ['cards', 4], ['chart']]}
+    />
   );
 }
 
-function Ready({ analysis: a, pools, onPoolsRetry }: { analysis: Analysis; pools: PoolsState; onPoolsRetry: () => void }) {
+interface ReadyProps {
+  analysis: Analysis;
+  /** When the analysis was read, for "Updated 12s ago". */
+  readAt: number;
+  onRefresh: () => void;
+  pools: PoolsState;
+  onPoolsRetry: () => void;
+}
+
+function Ready({ analysis: a, readAt, onRefresh, pools, onPoolsRetry }: ReadyProps) {
   // A linked `&wallet=` opens read-only; a connected wallet is written back so the view can be shared.
-  const [chosen, setChosenState] = useState<ChosenWallet | null>(() => {
-    const address = readWallet(window.location.search);
-    return address ? { address, via: null } : null;
-  });
+  const [chosen] = useChosenWallet();
   const [attempt, setAttempt] = useState(0);
-  const [manualUsd, setManualUsd] = useState<number | null>(null);
-  const setChosen = (next: ChosenWallet | null) => {
-    setChosenState(next);
-    setManualUsd(null);
-    replaceWallet(next?.address ?? null);
-  };
+  // A typed entry price belongs to the wallet it was typed for: picking another one drops it.
+  const [manual, setManual] = useState<{ address: string | null; usd: number } | null>(null);
+  const manualUsd = manual && manual.address === (chosen?.address ?? null) ? manual.usd : null;
+  const setManualUsd = (usd: number | null) => setManual(usd === null ? null : { address: chosen?.address ?? null, usd });
+  useEffect(() => {
+    // The chosen wallet goes into the link, so this view can be shared as it stands.
+    replaceWallet(chosen?.address ?? null);
+  }, [chosen?.address]);
   const position = usePosition(a, chosen?.address ?? null, attempt);
   const view = useMemo(() => (position.status === 'ready' ? standView(a, position.position, manualUsd) : null), [a, position, manualUsd]);
   const w = a.waterline;
   const nearest = a.walls[0];
   const banner = coverageBanner(a);
+  useEffect(() => {
+    const before = document.title;
+    document.title = `${a.token.symbol}: holders' avg entry and breakeven walls · Fathom`;
+    return () => {
+      document.title = before;
+    };
+  }, [a.token.symbol]);
   return (
     <>
       <header className="token-head">
         <h2>
           {a.token.name} <span className="symbol">{a.token.symbol}</span>
         </h2>
-        <div className="price">{usd(a.token.priceUsd)}</div>
+        <div className="token-price">
+          <div className="price">{usd(a.token.priceUsd)}</div>
+          <UpdatedAgo at={readAt} onRefresh={onRefresh} />
+        </div>
       </header>
 
       {banner && (
@@ -107,9 +139,17 @@ function Ready({ analysis: a, pools, onPoolsRetry }: { analysis: Analysis; pools
 
       <div className="grid">
         <div className="card">
-          <div className="label">Waterline (average buy price)</div>
+          <div className="label">Holders&apos; avg entry</div>
           <div className="value">{usd(w.priceUsd)}</div>
-          <div className="sub">{w.gap === null ? 'No priced holders yet' : `Price is ${signedPct(w.gap)} vs the line`}</div>
+          <div className="sub">
+            {w.gap === null ? (
+              'No priced holders yet'
+            ) : (
+              <>
+                Price is <Change ratio={w.gap} /> vs the avg entry
+              </>
+            )}
+          </div>
         </div>
         <div className="card">
           <div className="label">Underwater</div>
@@ -136,12 +176,14 @@ function Ready({ analysis: a, pools, onPoolsRetry }: { analysis: Analysis; pools
       <section className="stand" aria-labelledby="stand-title">
         <div className="stand-head">
           <h3 id="stand-title">Where you stand</h3>
-          <WalletBar chosen={chosen} onChange={setChosen} />
         </div>
         {!chosen && (
           <p className="note">
             Connect a wallet, or paste any address, to see your position on this map: what you paid against other holders, how far you are from breaking even,
-            and how your entry compares with the best traders. Fathom only reads the public address.
+            and how your entry compares with the best traders. Fathom only reads the public address.{' '}
+            <button type="button" className="inline" onClick={() => openWalletPicker()}>
+              Choose a wallet
+            </button>
           </p>
         )}
         <StandPanel analysis={a} state={position} view={view} onRetry={() => setAttempt((n) => n + 1)} manualUsd={manualUsd} onManual={setManualUsd} />

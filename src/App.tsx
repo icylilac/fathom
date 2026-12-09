@@ -6,9 +6,10 @@ import type { TokenInfo, TokenMarket } from './cg/types.ts';
 import { BoardView } from './ui/BoardView.tsx';
 import { BOARD_PATH, cameFromBoard, isBoardPath } from './ui/boardUrl.ts';
 import { usd } from './ui/format.ts';
-import { readVerifyPath } from './ui/snapshotView.ts';
+import { isVerifyHome, readVerifyPath } from './ui/snapshotView.ts';
 import { TokenView } from './ui/TokenView.tsx';
 import { TopBar } from './ui/TopBar.tsx';
+import { VerifyHome } from './ui/VerifyHome.tsx';
 import { VerifyView } from './ui/VerifyView.tsx';
 
 const PRESETS = [
@@ -54,7 +55,16 @@ export function App() {
       </div>
     );
   }
-  // /board is the Waterline Board: trending tokens ranked by how many holders are underwater.
+  if (isVerifyHome(window.location.pathname)) {
+    return (
+      <div className="wrap">
+        <TopBar page="verify" />
+        <VerifyHome />
+        <footer>Recorded on Solana</footer>
+      </div>
+    );
+  }
+  // /board is the Underwater Board: trending tokens ranked by how many holders are underwater.
   if (isBoardPath(window.location.pathname)) {
     return (
       <div className="wrap">
@@ -134,7 +144,7 @@ function Checker() {
     setMint(m);
     setUrl(m, 'waterline');
     setViewMint(m);
-    window.scrollTo({ top: 0 });
+    window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
   function closeWaterline() {
@@ -169,11 +179,11 @@ function Checker() {
       <section className="hero">
         <h1>Know where you stand on any Solana token.</h1>
         <p>
-          Who is in profit, where holders bought, and the cheapest way out. Paste a token to see its waterline and breakeven walls, or check how much buy-price
-          data CoinGecko has for it.
+          Who is in profit, where holders bought, and the cheapest way out. Paste a token to see its holders' avg entry and breakeven walls, or check how much
+          buy-price data CoinGecko has for it.
         </p>
         <p className="hero-board">
-          <a href={BOARD_PATH}>Or see which trending tokens have the most holders underwater on the Waterline Board →</a>
+          <a href={BOARD_PATH}>Or see which trending tokens have the most holders underwater on the Underwater Board →</a>
         </p>
       </section>
 
@@ -183,7 +193,7 @@ function Checker() {
         </label>
         <input id="mint" value={mint} onChange={(e) => setMint(e.target.value)} placeholder="Paste a Solana token address" spellCheck={false} />
         <button type="button" className="primary" onClick={() => openWaterline(mint)}>
-          See the waterline
+          See the avg entry
         </button>
         <button type="submit" disabled={busy}>
           {busy ? 'Checking…' : 'Check data'}
@@ -239,10 +249,10 @@ function Checker() {
             </div>
           </div>
           <p className="note">
-            {c.withBasis} of {c.holders} top holders have a known buy price. The waterline fills in the rest of the supply from top traders and the trade tape.
+            {c.withBasis} of {c.holders} top holders have a known buy price. The full check fills in the rest of the supply from top traders and the trade tape.
           </p>
           <button type="button" className="primary" onClick={() => openWaterline(check.token.address)}>
-            See the {check.token.symbol} waterline →
+            See the {check.token.symbol} avg entry →
           </button>
         </>
       )}

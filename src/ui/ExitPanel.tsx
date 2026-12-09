@@ -8,6 +8,8 @@ import type { PoolKind } from '../exit/fees.ts';
 import { planExit } from '../exit/plan.ts';
 import type { PoolQuote, Side } from '../exit/quote.ts';
 import { finePct, usd, usdShort } from './format.ts';
+import { Skeleton } from './Skeleton.tsx';
+import { toneClass, withArrow } from './tone.ts';
 import { readExit, replaceExit } from './exitUrl.ts';
 import { afterCosts, DEFAULT_SIZE_USD, exitHeadline, exitNotes, FLAG_LABEL, parseSize, poolLabel, SIZE_PRESETS, sizeLabel, splitWorthIt } from './exitView.ts';
 import type { PoolsState } from './usePools.ts';
@@ -59,11 +61,7 @@ export function ExitPanel({ symbol, priceUsd, state, onRetry, positionUsd, basis
 
       <SizePicker sizeUsd={sizeUsd} positionUsd={side === 'sell' ? positionUsd : null} onSize={(n) => update({ sizeUsd: n === DEFAULT_SIZE_USD ? null : n })} />
 
-      {state.status === 'loading' && (
-        <div className="loading" role="status" aria-live="polite">
-          <div className="label">Loading every pool that trades {symbol}…</div>
-        </div>
-      )}
+      {state.status === 'loading' && <Skeleton label={`Reading every pool that trades ${symbol}`} shapes={[['line'], ['rows', 4]]} />}
       {state.status === 'error' && (
         <div className="error" role="alert">
           {state.message}{' '}
@@ -133,16 +131,19 @@ function ExitBody({ plan, symbol, basisUsd }: { plan: NonNullable<ReturnType<typ
       <p className="exit-headline">{exitHeadline(plan, symbol)}</p>
       {splitWorthIt(plan) && s && (
         <p className="exit-split">
-          <strong>Split it:</strong> {s.legs.map((l) => `${Math.round(l.share * 100)}% ${poolLabel(l.pool, symbol)}`).join(' + ')} gets about {usd(s.outUsd)},{' '}
-          {usd(s.gainUsd)} more than the cheapest single pool ({finePct(-s.cost)} against the market price).
+          <strong>Split it:</strong> {s.legs.map((l) => `${Math.round(l.share * 100)}% ${poolLabel(l.pool, symbol)}`).join(' + ')} gets about{' '}
+          <span className="num">{usd(s.outUsd)}</span>, <span className="num">{usd(s.gainUsd)}</span> more than the cheapest single pool (
+          <span className="num">{finePct(-s.cost)}</span> against the market price).
         </p>
       )}
 
       {mine && (
         <p className="exit-mine">
-          Against your average of {usd(basisUsd)}, this sell would {mine.realizedUsd >= 0 ? 'realize a profit of' : 'lock in a loss of'}{' '}
-          <span className={mine.realizedUsd >= 0 ? 'up' : 'down'}>{usd(Math.abs(mine.realizedUsd))}</span>. Counting exit costs, the price has to be{' '}
-          {finePct(mine.breakevenUsd / basisUsd! - 1).replace(/^\+/, '')} above your average to break even.
+          Against your average of <span className="num">{usd(basisUsd)}</span>, this sell would{' '}
+          {mine.realizedUsd >= 0 ? 'realize a profit of' : 'lock in a loss of'}{' '}
+          <span className={toneClass(mine.realizedUsd, 0.005)}>{withArrow(usd(Math.abs(mine.realizedUsd)), mine.realizedUsd, 0.005)}</span>. Counting exit
+          costs, the price has to be <span className="num">{finePct(mine.breakevenUsd / basisUsd! - 1).replace(/^\+/, '')}</span> above your average to break
+          even.
         </p>
       )}
 
@@ -183,8 +184,8 @@ function ExitBody({ plan, symbol, basisUsd }: { plan: NonNullable<ReturnType<typ
           <ul>
             {plan.excluded.map((q) => (
               <li key={q.pool.address}>
-                {poolLabel(q.pool, symbol)}: {usdShort(q.pool.reserveUsd)} reserves, price {finePct(q.vsMarket)} ({q.flags.map((f) => FLAG_LABEL[f]).join(', ')}
-                )
+                {poolLabel(q.pool, symbol)}: <span className="num">{usdShort(q.pool.reserveUsd)}</span> reserves, price{' '}
+                <span className="num">{finePct(q.vsMarket)}</span> ({q.flags.map((f) => FLAG_LABEL[f]).join(', ')})
               </li>
             ))}
           </ul>
@@ -219,7 +220,7 @@ function QuoteRow({ q, symbol, best }: { q: PoolQuote; symbol: string; best: boo
       </td>
       <td>{finePct(-q.impact)}</td>
       <td>{usd(q.outUsd)}</td>
-      <td className={q.cost > 0 ? 'down' : 'up'}>{finePct(-q.cost)}</td>
+      <td className={toneClass(-q.cost)}>{withArrow(finePct(-q.cost), -q.cost)}</td>
       <td>{usdShort(q.pool.reserveUsd)}</td>
       <td>{usdShort(q.depth2Usd)}</td>
     </tr>

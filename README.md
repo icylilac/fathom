@@ -27,11 +27,11 @@ For Bitcoin and Ethereum, tools like Glassnode show this clearly. For the thousa
 ## What you get
 
 <p align="center">
-  <img src="docs/images/token-view.svg" alt="Fathom token view: the waterline, breakeven walls, your position and the cheapest exit" width="100%" />
+  <img src="docs/images/token-view.svg" alt="Fathom token view: the holders' avg entry, breakeven walls, your position and the cheapest exit" width="100%" />
   <br /><sub>Design preview with sample data</sub>
 </p>
 
-**The waterline.** The average price holders paid. When the price sits below it, most holders are underwater, and the chart shows exactly how much of the supply that is.
+**The holders' avg entry.** The average price holders paid. When the price sits below it, most holders are underwater, and the chart shows exactly how much of the supply that is.
 
 **Breakeven walls.** Price levels where a large share of holders would get their money back. These are where sellers tend to wait, so they act like resistance.
 
@@ -49,7 +49,7 @@ For Bitcoin and Ethereum, tools like Glassnode show this clearly. For the thousa
 
 ## Today
 
-Paste any Solana token and Fathom draws its **waterline** and **breakeven walls** over the last 30 days of price, with how much of the supply is underwater.
+Paste any Solana token and Fathom draws its **avg entry** and **breakeven walls** over the last 30 days of price, with how much of the supply is underwater.
 
 Then connect a wallet (Phantom, Solflare, Backpack or any Wallet Standard wallet), or paste any address, and Fathom puts it **on the map**: what you paid against everyone else, how far you are from breaking even, the sellers waiting between here and your breakeven, and how your entry compares with the token's most profitable traders. A "you" line marks your average on the chart. Fathom only reads the public address. The one thing it ever asks a wallet to sign is a snapshot, and only when you press save.
 
@@ -63,19 +63,27 @@ And when it's time to move, Fathom shows **the cheapest exit**: every pool that 
   <img src="docs/images/token-view-day4.png" alt="Fathom's cheapest-exit panel: a $25,000 USELESS sell quoted across every pool, the cheapest first, with a three-pool split and the loss against the wallet's average" width="85%" />
 </p>
 
-Found something worth keeping? **Save it on Solana.** One click writes the waterline as it stands, with its walls, into a Solana memo signed by your wallet. It moves no tokens and costs one network fee (about 0.000005 SOL). Every snapshot gets a public page at `/verify/<signature>`. The page reads the snapshot back from the chain, shows who signed it and when, and checks its price against CoinGecko's candles from that moment. Then it shows what happened next: where the price went, whether holders got back to the waterline, and which walls it reached. Your own position is left out unless you choose to include it.
+Found something worth keeping? **Save it on Solana.** One click writes the holders' avg entry as it stands, with its walls, into a Solana memo signed by your wallet. It moves no tokens and costs one network fee (about 0.000005 SOL). Every snapshot gets a public page at `/verify/<signature>`. The page reads the snapshot back from the chain, shows who signed it and when, and checks its price against CoinGecko's candles from that moment. Then it shows what happened next: where the price went, whether holders got back to their avg entry, and which walls it reached. Your own position is left out unless you choose to include it.
 
 <p align="center">
-  <img src="docs/images/verify-day5.png" alt="Fathom's verify page for a USELESS snapshot: the waterline and walls as written, what the price did since, and checks for the chain record, the signer, the timing and the price against CoinGecko" width="85%" />
+  <img src="docs/images/verify-day5.png" alt="Fathom's verify page for a USELESS snapshot: the holders' avg entry and walls as written, what the price did since, and checks for the chain record, the signer, the timing and the price against CoinGecko" width="85%" />
   <br /><sub>The verify page for a test snapshot. Its checks and "since then" run on live CoinGecko data.</sub>
 </p>
 
-Don't know which token to look at? **The Waterline Board** at [`/board`](https://fathomsolana.xyz/board) reads the 20 Solana tokens trending right now and ranks them by how much of their supply is underwater. Each row shows the waterline, how far the price is from it, the next breakeven wall and how much of the supply Fathom could price. Tokens with too little priced supply sink to the bottom, so a sliver of data can't top the board. Pick the last 1, 6 or 24 hours, sort by the gap or the nearest wall, and open any row for the full read.
+Don't know which token to look at? **The Underwater Board** at [`/board`](https://fathomsolana.xyz/board) reads the 20 Solana tokens trending right now and ranks them by how much of their supply is underwater. Each row shows the holders' avg entry, how far the price is from it, the next breakeven wall and how much of the supply Fathom could price. Tokens with too little priced supply sink to the bottom, so a sliver of data can't top the board. Pick the last 1, 6 or 24 hours, sort by the gap or the nearest wall, and open any row for the full read.
 
 <p align="center">
-  <img src="docs/images/board-day6.png" alt="The Waterline Board: 7 of 17 trending Solana tokens have most of their holders underwater, ranked with each one's waterline, gap, next wall and coverage" width="85%" />
+  <img src="docs/images/board-day7.png" alt="The Underwater Board: 6 of 16 trending Solana tokens have most of their holders underwater, ranked with each one's avg entry, gap, next wall and coverage, gains in mint and losses in rose" width="85%" />
   <br /><sub>The board on live trending tokens. Rows fill in as each token is read.</sub>
 </p>
+
+Every page shares **one bar along the top**: Check, the Underwater Board and Verify, with Watchlist and Portfolio still to come. It also holds the network, a read-only badge and your wallet, shown as a chip with an identicon drawn from its address. Pick a wallet once and every page knows it. Prices, percentages and addresses are set in a monospaced face so they line up. Gains are mint with ▲ and losses rose with ▼. Each read says how long ago it was taken, with a ↻ to read it again. While something loads you see its shape, not a spinner, and that shimmer stops when your system asks for reduced motion.
+
+<p align="center">
+  <img src="docs/images/token-day7.png" alt="Fathom's token view in the day 7 look: the top bar with the network, read-only badge and wallet, the holders' avg entry with its gap in rose, and when the numbers were read" width="85%" />
+</p>
+
+Paste any snapshot's signature or explorer link at [`/verify`](https://fathomsolana.xyz/verify) to open its public page.
 
 How it works, briefly:
 
@@ -94,12 +102,14 @@ One early finding shaped the plan: for most tokens, the largest holders' buy pri
 ## Roadmap
 
 - [x] Live token data check
-- [x] The waterline and breakeven walls for any token
+- [x] The holders' avg entry and breakeven walls for any token
 - [x] Wallet connect and "where you stand"
 - [x] Cheapest exit across pools
 - [x] One-click snapshots on Solana, with a public verify page
-- [x] The Waterline Board: trending tokens ranked by how many holders are underwater
-- [ ] Browser extension that shows the waterline on the sites you already use
+- [x] The Underwater Board: trending tokens ranked by how many holders are underwater
+- [x] One look across every page: the top bar, wallet chip, avg-entry wording and loading skeletons
+- [ ] A token view rebuilt around the chart, with a draggable "what if" price and an exit slider
+- [ ] Browser extension that shows the holders' avg entry on the sites you already use
 
 ## Built with
 
@@ -111,12 +121,12 @@ Solana for wallets and verifiable snapshots, and CoinGecko's onchain data for pr
 pnpm install
 cp .env.example .env   # add a CoinGecko API key (and optionally SOLANA_RPC_URL)
 pnpm dev
-pnpm waterline         # print the waterline for a few live tokens
+pnpm waterline         # print the holders' avg entry for a few live tokens
 pnpm position <mint> <wallet>   # print where a wallet stands in a token
 pnpm exits [<mint>] [--size 500,5000] [--buy] [--jupiter]   # print the cheapest exit, optionally checked against Jupiter
 pnpm snapshot <mint>             # print the memo a snapshot would write (--devnet writes one with a throwaway key)
 pnpm snapshot --verify <sig>     # read a snapshot back from mainnet, with the verify page's checks
-pnpm board [--duration 1h] [--compare]   # the Waterline Board for live trending tokens, optionally checked against the full read
+pnpm board [--duration 1h] [--compare]   # the Underwater Board for live trending tokens, optionally checked against the full read
 ```
 
 Wallet lookups go through `/api/rpc`, a small edge proxy that forwards only five read-only Solana calls: three to read a wallet, plus a recent blockhash and signature statuses for snapshots. The wallet sends a snapshot itself, so the proxy never sends anything. It uses public mainnet unless `SOLANA_RPC_URL` is set; a keyed RPC makes long wallet histories faster.

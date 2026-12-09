@@ -61,3 +61,15 @@ describe('dataNotes', () => {
     expect(notes.join('\n')).toMatch(/no trades over \$10 in the last 30 days/);
   });
 });
+
+describe('the wording', () => {
+  it('calls the average buy price the avg entry, never the waterline', () => {
+    const cases = [input([]), input([pos(10)]), input([pos(100), pos(100), pos(100, false)])];
+    for (const c of cases) {
+      const b = coverageBanner(c);
+      if (b) expect(`${b.title} ${b.body}`).not.toMatch(/waterline/i);
+      for (const n of dataNotes(c)) expect(n).not.toMatch(/waterline/i);
+    }
+    expect(coverageBanner(input([]))?.body).toContain("holders' avg entry");
+  });
+});

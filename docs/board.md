@@ -1,4 +1,4 @@
-# The Waterline Board
+# The Underwater Board
 
 `/board` ranks the Solana tokens trending right now by how much of their supply is underwater: held by wallets that paid more than today's price. It answers "which of the hot tokens have a crowd of holders waiting to break even?" without opening them one by one.
 
@@ -31,7 +31,7 @@ A token that fails (a 404 or a timeout) gets a "couldn't read" row. It never sto
 ## How it ranks
 
 - **Most underwater** (default): the share of the priced supply held above the current price, highest first.
-- **Furthest below the line**: the price against the waterline, lowest first.
+- **Furthest below avg entry**: the price against the holders' avg entry, lowest first.
 - **Nearest wall**: the closest breakeven wall above the price, closest first.
 - **Trending rank**: CoinGecko's order.
 
@@ -39,7 +39,7 @@ Ties go to the better trending rank. A token with no answer for the sort key goe
 
 **Thin coverage sinks.** A token where under 8% of the supply has a known buy price is ranked below every token Fathom can stand behind, whatever its numbers, and its row is dimmed. Otherwise an old token with one priced whale could top the board at "100% underwater". "Hide thin coverage" drops those rows instead. Trending-rank order ignores coverage, because it is CoinGecko's order, not Fathom's.
 
-The headline counts only tokens with partial or good coverage: "7 of 17 trending tokens have most of their holders underwater", with the median gap to the waterline and how many tokens were left out for thin coverage.
+The headline counts only tokens with partial or good coverage: "7 of 17 trending tokens have most of their holders underwater", with the median gap to the holders' avg entry and how many tokens were left out for thin coverage.
 
 ## How close the quick read gets
 

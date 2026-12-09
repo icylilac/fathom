@@ -8,8 +8,10 @@ import type { Analysis } from '../analysis/load.ts';
 import type { PositionProgress } from '../analysis/position.ts';
 import type { LastAt, Stand } from '../basis/stand.ts';
 import { compact, pct, shortDate, signedPct, usd } from './format.ts';
+import { Skeleton } from './Skeleton.tsx';
 import { basisConfidence, SOURCE_LABEL, standNotes, type BasisConfidence } from './standNotes.ts';
 import { parsePrice, type StandView } from './standView.ts';
+import { toneClass, withArrow } from './tone.ts';
 import type { PositionState } from './usePosition.ts';
 
 export interface StandPanelProps {
@@ -92,14 +94,7 @@ function PositionLoading({ progress, symbol }: { progress: PositionProgress | nu
       ? 'Pricing each buy from the swap itself or CoinGecko candles…'
       : 'Reading the wallet’s balance and checking CoinGecko’s lists…';
   const width = h ? 15 + (h.read / Math.max(1, h.total)) * 75 : progress?.stage === 'prices' ? 92 : 8;
-  return (
-    <div className="loading" role="status" aria-live="polite">
-      <div className="label">{label}</div>
-      <div className="meter" aria-hidden="true">
-        <span style={{ width: `${width}%` }} />
-      </div>
-    </div>
-  );
+  return <Skeleton label={label} progress={width} shapes={[['cards', 3]]} />;
 }
 
 function when(l: LastAt | null): string {
@@ -123,7 +118,7 @@ function StandCards({ analysis: a, view, stand: s }: { analysis: Analysis; view:
           <div className="label">Your position</div>
           <div className="value">{usd(pl?.valueUsd ?? null)}</div>
           <div className="sub">
-            {compact(p.balance)} {a.token.symbol} at an average of {usd(basis)}
+            <span className="num">{compact(p.balance)}</span> {a.token.symbol} at an average of <span className="num">{usd(basis)}</span>
           </div>
           <div className="sub">
             <span className={`chip chip-${conf}`}>{CONFIDENCE[conf]}</span>
@@ -133,8 +128,8 @@ function StandCards({ analysis: a, view, stand: s }: { analysis: Analysis; view:
 
         <div className="card">
           <div className="label">Unrealized P/L</div>
-          <div className={`value ${pl && pl.unrealizedUsd < 0 ? 'down' : 'up'}`}>
-            {pl ? `${pl.unrealizedUsd < 0 ? '−' : '+'}${usd(Math.abs(pl.unrealizedUsd))}` : 'n/a'}
+          <div className={`value ${toneClass(pl?.unrealizedUsd, 0.005)}`}>
+            {pl ? withArrow(`${pl.unrealizedUsd < 0 ? '−' : '+'}${usd(Math.abs(pl.unrealizedUsd))}`, pl.unrealizedUsd, 0.005) : 'n/a'}
           </div>
           <div className="sub">
             {pl
@@ -143,7 +138,11 @@ function StandCards({ analysis: a, view, stand: s }: { analysis: Analysis; view:
                 : `${signedPct(pl.returnPct)} above your average`
               : ''}
           </div>
-          {p.realizedUsd !== null && Math.abs(p.realizedUsd) >= 0.01 && <div className="sub">Realized so far: {usd(p.realizedUsd)}</div>}
+          {p.realizedUsd !== null && Math.abs(p.realizedUsd) >= 0.01 && (
+            <div className="sub">
+              Realized so far: <span className="num">{usd(p.realizedUsd)}</span>
+            </div>
+          )}
         </div>
 
         <div className="card">
@@ -151,7 +150,7 @@ function StandCards({ analysis: a, view, stand: s }: { analysis: Analysis; view:
           <div className="value">{rank ? pct(rank.boughtLowerThan) : 'n/a'}</div>
           <div className="sub">
             {rank ? `of other holders' priced supply: they paid more than you. ` : 'No other holder has a known buy price. '}
-            {s.vsWaterline !== null && `Your average is ${signedPct(s.vsWaterline)} against the waterline.`}
+            {s.vsWaterline !== null && `Your average is ${signedPct(s.vsWaterline)} against the holders' avg entry.`}
           </div>
           <div className="sub">Price was last at your average: {when(s.basisLastAt)}</div>
         </div>
@@ -174,7 +173,7 @@ function StandCards({ analysis: a, view, stand: s }: { analysis: Analysis; view:
 
         <div className="card">
           <div className="label">Against the best traders</div>
-          <div className="value">{s.traders ? `${signedPct(s.traders.vsMedianBasis)}` : 'n/a'}</div>
+          <div className={`value ${toneClass(s.traders ? -s.traders.vsMedianBasis : null)}`}>{s.traders ? signedPct(s.traders.vsMedianBasis) : 'n/a'}</div>
           <div className="sub">
             {s.traders
               ? `vs the median entry of the ${s.traders.count} most profitable traders (${usd(s.traders.medianBasis)}). ${pct(s.traders.paidMorePct)} of them paid more than you; their median realized profit is ${usd(s.traders.medianRealizedUsd)}.`
@@ -203,7 +202,7 @@ function ManualEntry({ manualUsd, onManual, prompt }: { manualUsd: number | null
   if (manualUsd !== null) {
     return (
       <p className="manual">
-        Using your entry price of {usd(manualUsd)}.{' '}
+        Using your entry price of <span className="num">{usd(manualUsd)}</span>.{' '}
         <button type="button" className="inline" onClick={() => onManual(null)}>
           Use the wallet’s own
         </button>

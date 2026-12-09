@@ -1,5 +1,5 @@
 /**
- * The Waterline Board: trending Solana tokens ranked by how much of their priced supply is
+ * The Underwater Board: trending Solana tokens ranked by how much of their priced supply is
  * underwater. Rows fill in as each token is read; any row opens the token's full view.
  */
 import { useEffect, useMemo, useState } from 'react';
@@ -10,7 +10,10 @@ import { boardSummary } from '../board/summary.ts';
 import { DURATIONS } from '../board/trending.ts';
 import { readBoardQuery, replaceBoardQuery, tokenHref, type BoardQuery } from './boardUrl.ts';
 import { coverageLabel, headline, poolAge, windowLabel } from './boardView.ts';
-import { finePct, pct, shortDate, signedPct, usd } from './format.ts';
+import { finePct, pct, signedPct, usd } from './format.ts';
+import { toneClass, withArrow } from './tone.ts';
+import { Skeleton } from './Skeleton.tsx';
+import { UpdatedAgo } from './UpdatedAgo.tsx';
 import { boardProgress, useBoard } from './useBoard.ts';
 
 export function BoardView() {
@@ -26,7 +29,7 @@ export function BoardView() {
   useEffect(() => {
     // A shared link should read as the board in the tab and in history.
     const before = document.title;
-    document.title = `Waterline Board, trending over ${query.duration} · Fathom`;
+    document.title = `Underwater Board, trending over ${query.duration} · Fathom`;
     return () => {
       document.title = before;
     };
@@ -44,7 +47,7 @@ export function BoardView() {
   return (
     <section className="board">
       <header className="board-head">
-        <h1>The Waterline Board</h1>
+        <h1>The Underwater Board</h1>
         <p>
           The Solana tokens trending over {windowLabel(query.duration)}, ranked by how much of their supply is held above today&apos;s price. Each one is read
           from its holders, its top traders and its latest trades.
@@ -75,14 +78,7 @@ export function BoardView() {
         </label>
       </div>
 
-      {state.status === 'listing' && (
-        <div className="loading" role="status" aria-live="polite">
-          <div className="label">Loading the trending list…</div>
-          <div className="meter" aria-hidden="true">
-            <span style={{ width: '5%' }} />
-          </div>
-        </div>
-      )}
+      {state.status === 'listing' && <Skeleton label="Reading the trending list" progress={5} shapes={[['line'], ['rows', 8]]} />}
 
       {state.status === 'error' && (
         <div className="error" role="alert">
@@ -111,14 +107,7 @@ export function BoardView() {
         </div>
       )}
 
-      {state.status === 'done' && (
-        <p className="board-read">
-          Read {shortDate(state.readAt)}.{' '}
-          <button type="button" className="inline" onClick={() => setAttempt((n) => n + 1)}>
-            Refresh
-          </button>
-        </p>
-      )}
+      {state.status === 'done' && <UpdatedAgo at={state.readAt} onRefresh={() => setAttempt((n) => n + 1)} />}
 
       {entries.length > 0 && (
         <div className="table-card board-table-wrap">
@@ -129,8 +118,8 @@ export function BoardView() {
                 <th scope="col">Token</th>
                 <th scope="col">Underwater</th>
                 <th scope="col">Price</th>
-                <th scope="col">Waterline</th>
-                <th scope="col">vs line</th>
+                <th scope="col">Avg entry</th>
+                <th scope="col">vs avg entry</th>
                 <th scope="col">Next wall</th>
                 <th scope="col">Coverage</th>
                 <th scope="col">24h</th>
@@ -147,7 +136,11 @@ export function BoardView() {
                     <TokenCell entry={e} />
                   </td>
                   <td colSpan={7} className="muted">
-                    {e.status === 'pending' ? 'Reading…' : `Couldn't read this one${e.httpStatus ? ` (CoinGecko ${e.httpStatus})` : ''}.`}
+                    {e.status === 'pending' ? (
+                      <span className="sk sk-cell" aria-label="Reading" />
+                    ) : (
+                      `Couldn't read this one${e.httpStatus ? ` (CoinGecko ${e.httpStatus})` : ''}.`
+                    )}
                   </td>
                 </tr>
               ))}
@@ -165,8 +158,8 @@ export function BoardView() {
         <h3>How the board is read</h3>
         <ul>
           <li>
-            <strong>Underwater</strong> is the share of the priced supply whose holders paid more than today&apos;s price. The <strong>waterline</strong> is
-            what they paid on average, and <strong>vs line</strong> is how far the price is from it.
+            <strong>Underwater</strong> is the share of the priced supply whose holders paid more than today&apos;s price. The <strong>avg entry</strong> is
+            what holders paid on average, and <strong>vs avg entry</strong> is how far the price is from it.
           </li>
           <li>
             <strong>Next wall</strong> is the nearest price above today&apos;s where a cluster of underwater holders would get their money back, so sellers tend
@@ -222,7 +215,7 @@ function Row({ row: r, place }: { row: BoardRow; place: number }) {
       </td>
       <td>{usd(r.priceUsd)}</td>
       <td>{usd(r.waterlineUsd)}</td>
-      <td className={r.gap !== null && r.gap < 0 ? 'down' : undefined}>{signedPct(r.gap)}</td>
+      <td className={toneClass(r.gap)}>{withArrow(signedPct(r.gap), r.gap)}</td>
       <td>{r.wall ? `${usd(r.wall.priceUsd)} (${finePct(r.wall.distance)})` : <span className="muted">None</span>}</td>
       <td>
         <span
@@ -232,7 +225,7 @@ function Row({ row: r, place }: { row: BoardRow; place: number }) {
           {coverageLabel(r.confidence)} · {pct(r.knownPct)}
         </span>
       </td>
-      <td className={change !== null && change < 0 ? 'down' : undefined}>{change === null ? 'n/a' : signedPct(change / 100)}</td>
+      <td className={toneClass(change === null ? null : change / 100)}>{change === null ? 'n/a' : withArrow(signedPct(change / 100), change / 100)}</td>
     </tr>
   );
 }
