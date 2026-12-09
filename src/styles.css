@@ -1297,6 +1297,10 @@ button.refresh:hover:not(:disabled) {
   height: 14px;
   margin-top: 12px;
 }
+.sk-cell {
+  width: min(420px, 100%);
+  height: 14px;
+}
 @keyframes shimmer {
   from {
     background-position: 100% 0;

@@ -12,6 +12,7 @@ import { readBoardQuery, replaceBoardQuery, tokenHref, type BoardQuery } from '.
 import { coverageLabel, headline, poolAge, windowLabel } from './boardView.ts';
 import { finePct, pct, signedPct, usd } from './format.ts';
 import { toneClass, withArrow } from './tone.ts';
+import { Skeleton } from './Skeleton.tsx';
 import { UpdatedAgo } from './UpdatedAgo.tsx';
 import { boardProgress, useBoard } from './useBoard.ts';
 
@@ -77,14 +78,7 @@ export function BoardView() {
         </label>
       </div>
 
-      {state.status === 'listing' && (
-        <div className="loading" role="status" aria-live="polite">
-          <div className="label">Loading the trending list…</div>
-          <div className="meter" aria-hidden="true">
-            <span style={{ width: '5%' }} />
-          </div>
-        </div>
-      )}
+      {state.status === 'listing' && <Skeleton label="Reading the trending list" progress={5} shapes={[['line'], ['rows', 8]]} />}
 
       {state.status === 'error' && (
         <div className="error" role="alert">
@@ -142,7 +136,11 @@ export function BoardView() {
                     <TokenCell entry={e} />
                   </td>
                   <td colSpan={7} className="muted">
-                    {e.status === 'pending' ? 'Reading…' : `Couldn't read this one${e.httpStatus ? ` (CoinGecko ${e.httpStatus})` : ''}.`}
+                    {e.status === 'pending' ? (
+                      <span className="sk sk-cell" aria-label="Reading" />
+                    ) : (
+                      `Couldn't read this one${e.httpStatus ? ` (CoinGecko ${e.httpStatus})` : ''}.`
+                    )}
                   </td>
                 </tr>
               ))}
