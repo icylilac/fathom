@@ -8,6 +8,7 @@ import type { PoolKind } from '../exit/fees.ts';
 import { planExit } from '../exit/plan.ts';
 import type { PoolQuote, Side } from '../exit/quote.ts';
 import { finePct, usd, usdShort } from './format.ts';
+import { toneClass, withArrow } from './tone.ts';
 import { readExit, replaceExit } from './exitUrl.ts';
 import { afterCosts, DEFAULT_SIZE_USD, exitHeadline, exitNotes, FLAG_LABEL, parseSize, poolLabel, SIZE_PRESETS, sizeLabel, splitWorthIt } from './exitView.ts';
 import type { PoolsState } from './usePools.ts';
@@ -143,8 +144,9 @@ function ExitBody({ plan, symbol, basisUsd }: { plan: NonNullable<ReturnType<typ
         <p className="exit-mine">
           Against your average of <span className="num">{usd(basisUsd)}</span>, this sell would{' '}
           {mine.realizedUsd >= 0 ? 'realize a profit of' : 'lock in a loss of'}{' '}
-          <span className={`num ${mine.realizedUsd >= 0 ? 'up' : 'down'}`}>{usd(Math.abs(mine.realizedUsd))}</span>. Counting exit costs, the price has to be{' '}
-          <span className="num">{finePct(mine.breakevenUsd / basisUsd! - 1).replace(/^\+/, '')}</span> above your average to break even.
+          <span className={toneClass(mine.realizedUsd, 0.005)}>{withArrow(usd(Math.abs(mine.realizedUsd)), mine.realizedUsd, 0.005)}</span>. Counting exit
+          costs, the price has to be <span className="num">{finePct(mine.breakevenUsd / basisUsd! - 1).replace(/^\+/, '')}</span> above your average to break
+          even.
         </p>
       )}
 
@@ -221,7 +223,7 @@ function QuoteRow({ q, symbol, best }: { q: PoolQuote; symbol: string; best: boo
       </td>
       <td>{finePct(-q.impact)}</td>
       <td>{usd(q.outUsd)}</td>
-      <td className={q.cost > 0 ? 'down' : 'up'}>{finePct(-q.cost)}</td>
+      <td className={toneClass(-q.cost)}>{withArrow(finePct(-q.cost), -q.cost)}</td>
       <td>{usdShort(q.pool.reserveUsd)}</td>
       <td>{usdShort(q.depth2Usd)}</td>
     </tr>

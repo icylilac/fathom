@@ -10,6 +10,7 @@ import type { LastAt, Stand } from '../basis/stand.ts';
 import { compact, pct, shortDate, signedPct, usd } from './format.ts';
 import { basisConfidence, SOURCE_LABEL, standNotes, type BasisConfidence } from './standNotes.ts';
 import { parsePrice, type StandView } from './standView.ts';
+import { toneClass, withArrow } from './tone.ts';
 import type { PositionState } from './usePosition.ts';
 
 export interface StandPanelProps {
@@ -133,8 +134,8 @@ function StandCards({ analysis: a, view, stand: s }: { analysis: Analysis; view:
 
         <div className="card">
           <div className="label">Unrealized P/L</div>
-          <div className={`value ${pl && pl.unrealizedUsd < 0 ? 'down' : 'up'}`}>
-            {pl ? `${pl.unrealizedUsd < 0 ? '−' : '+'}${usd(Math.abs(pl.unrealizedUsd))}` : 'n/a'}
+          <div className={`value ${toneClass(pl?.unrealizedUsd, 0.005)}`}>
+            {pl ? withArrow(`${pl.unrealizedUsd < 0 ? '−' : '+'}${usd(Math.abs(pl.unrealizedUsd))}`, pl.unrealizedUsd, 0.005) : 'n/a'}
           </div>
           <div className="sub">
             {pl
@@ -178,7 +179,7 @@ function StandCards({ analysis: a, view, stand: s }: { analysis: Analysis; view:
 
         <div className="card">
           <div className="label">Against the best traders</div>
-          <div className="value">{s.traders ? `${signedPct(s.traders.vsMedianBasis)}` : 'n/a'}</div>
+          <div className={`value ${toneClass(s.traders ? -s.traders.vsMedianBasis : null)}`}>{s.traders ? signedPct(s.traders.vsMedianBasis) : 'n/a'}</div>
           <div className="sub">
             {s.traders
               ? `vs the median entry of the ${s.traders.count} most profitable traders (${usd(s.traders.medianBasis)}). ${pct(s.traders.paidMorePct)} of them paid more than you; their median realized profit is ${usd(s.traders.medianRealizedUsd)}.`
