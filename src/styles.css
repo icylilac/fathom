@@ -1071,3 +1071,16 @@ a.brand {
 .board-read button.inline {
   margin-left: 4px;
 }
+/* Numbers: monospaced with tabular figures, so prices, percentages and addresses line up. */
+.num,
+.card .value,
+.walls-table td,
+.token-head .price {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+.card .value {
+  font-weight: 500;
+  font-size: 24px;
+}
