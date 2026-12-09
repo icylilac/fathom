@@ -1130,13 +1130,27 @@ a.brand {
 .hero-board a:hover {
   text-decoration: underline;
 }
-.board-read {
+.updated {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   margin: 12px 0 0;
-  font-size: 13px;
+  font-size: 12px;
   color: var(--muted);
 }
-.board-read button.inline {
-  margin-left: 4px;
+button.refresh {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 7px;
+  border: var(--border);
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1;
+}
+button.refresh:hover:not(:disabled) {
+  background: var(--glass-strong);
+  color: var(--ink);
 }
 /* Numbers: monospaced with tabular figures, so prices, percentages and addresses line up. */
 .num,
@@ -1153,7 +1167,6 @@ a.brand {
 }
 .chart text,
 .memo,
-.board-read,
 .board-table td:first-child {
   font-family: var(--mono);
   font-variant-numeric: tabular-nums;
