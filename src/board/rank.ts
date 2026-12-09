@@ -11,7 +11,7 @@ export type SortKey = (typeof SORTS)[number];
 
 export const SORT_LABELS: Record<SortKey, string> = {
   underwater: 'Most underwater',
-  gap: 'Furthest below the line',
+  gap: 'Furthest below avg entry',
   wall: 'Nearest wall',
   trending: 'Trending rank',
 };
