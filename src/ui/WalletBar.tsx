@@ -1,24 +1,17 @@
 /**
- * Getting a wallet into the token view: connect one through the Wallet Standard, or paste any
- * address to look at it read-only. Either way Fathom only reads the public address.
+ * Getting a wallet in: connect one through the Wallet Standard, or paste any address to look at
+ * it read-only. Either way Fathom only reads the public address. Lives in the top bar's wallet
+ * menu; the pick goes to the shared wallet store.
  */
 import { useState, type FormEvent } from 'react';
-import { isAddress, shortAddress } from '../solana/address.ts';
-import { connectWallet, disconnectWallet, type StandardWallet } from '../wallet/standard.ts';
+import { isAddress } from '../solana/address.ts';
+import type { ChosenWallet } from '../wallet/chosen.ts';
+import { connectWallet, type StandardWallet } from '../wallet/standard.ts';
 import { useWallets } from '../wallet/useWallets.ts';
 
-export interface ChosenWallet {
-  address: string;
-  /** The wallet it was connected through, or null for a pasted or linked address. */
-  via: StandardWallet | null;
-}
+export type { ChosenWallet } from '../wallet/chosen.ts';
 
-export interface WalletBarProps {
-  chosen: ChosenWallet | null;
-  onChange: (next: ChosenWallet | null) => void;
-}
-
-export function WalletBar({ chosen, onChange }: WalletBarProps) {
+export function WalletBar({ onPick }: { onPick: (next: ChosenWallet) => void }) {
   const wallets = useWallets();
   const [draft, setDraft] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -30,7 +23,7 @@ export function WalletBar({ chosen, onChange }: WalletBarProps) {
     try {
       const address = await connectWallet(w);
       if (!address || !isAddress(address)) setError(`${w.name} did not share a Solana address.`);
-      else onChange({ address, via: w });
+      else onPick({ address, via: w });
     } catch {
       setError(`${w.name} did not connect. You can paste an address instead.`);
     } finally {
@@ -47,27 +40,7 @@ export function WalletBar({ chosen, onChange }: WalletBarProps) {
     }
     setError(null);
     setDraft('');
-    onChange({ address, via: null });
-  }
-
-  async function clear() {
-    if (chosen?.via) await disconnectWallet(chosen.via).catch(() => {});
-    onChange(null);
-  }
-
-  if (chosen) {
-    return (
-      <div className="wallet-bar">
-        <span className="wallet-chip" title={chosen.address}>
-          {chosen.via && <img src={chosen.via.icon} alt="" width={18} height={18} />}
-          <span className="num">{shortAddress(chosen.address)}</span>
-          <span className="muted">{chosen.via ? `connected with ${chosen.via.name}` : 'read-only'}</span>
-        </span>
-        <button type="button" className="small" onClick={() => void clear()}>
-          {chosen.via ? 'Disconnect' : 'Change wallet'}
-        </button>
-      </div>
-    );
+    onPick({ address, via: null });
   }
 
   return (
@@ -85,6 +58,7 @@ export function WalletBar({ chosen, onChange }: WalletBarProps) {
         </label>
         <input
           id="wallet-address"
+          className="num"
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           placeholder={wallets.length ? 'or paste any wallet address' : 'Paste any wallet address'}

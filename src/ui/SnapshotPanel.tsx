@@ -10,7 +10,7 @@ import { canSignAndSend } from '../wallet/standard.ts';
 import { explorerTx, stepLabel, verifyPath } from './snapshotView.ts';
 import type { PositionState } from './usePosition.ts';
 import { useSnapshotWrite } from './useSnapshotWrite.ts';
-import type { ChosenWallet } from './WalletBar.tsx';
+import type { ChosenWallet } from '../wallet/chosen.ts';
 
 export interface SnapshotPanelProps {
   analysis: Analysis;

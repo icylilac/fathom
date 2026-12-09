@@ -1,22 +1,6 @@
 /** The bar on every page: the brand, the main sections, and where Fathom reads from. Sticks to the top. */
-import { BOARD_PATH } from './boardUrl.ts';
-
-export type Page = 'home' | 'board' | 'token' | 'verify';
-
-interface NavItem {
-  label: string;
-  href: string | null;
-  pages: readonly Page[];
-}
-
-/** Watchlist and Portfolio are on the roadmap: shown, marked "soon", not yet linked. */
-export const NAV: readonly NavItem[] = [
-  { label: 'Check', href: '/', pages: ['home', 'token'] },
-  { label: 'Underwater Board', href: BOARD_PATH, pages: ['board'] },
-  { label: 'Watchlist', href: null, pages: [] },
-  { label: 'Portfolio', href: null, pages: [] },
-  { label: 'Verify', href: '/verify', pages: ['verify'] },
-];
+import { NAV, type Page } from './topNav.ts';
+import { WalletChip } from './WalletChip.tsx';
 
 export function TopBar({ page }: { page: Page }) {
   return (
@@ -48,6 +32,7 @@ export function TopBar({ page }: { page: Page }) {
           <span className="ro-badge" title="Fathom reads public data. It never asks to move your tokens; a snapshot only writes a memo you sign.">
             Read-only
           </span>
+          <WalletChip />
         </div>
       </div>
     </header>

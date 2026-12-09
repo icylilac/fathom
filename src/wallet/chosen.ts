@@ -48,7 +48,7 @@ export function createWalletStore(initial: ChosenWallet | null, session: Pick<St
 /** The wallet to start with: the link's `wallet=` first, then the one picked earlier in this tab. */
 export function initialWallet(linked: string | null, session: Pick<Storage, 'getItem'> | null): ChosenWallet | null {
   if (linked) return { address: linked, via: null };
-  let saved: string | null = null;
+  let saved: string | null;
   try {
     saved = session?.getItem(SESSION_KEY) ?? null;
   } catch {

@@ -2,7 +2,7 @@
  * The token view: where holders bought, how much of the supply is underwater, and the price
  * levels where they get back to even.
  */
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { Analysis, Progress } from '../analysis/load.ts';
 import type { Wall } from '../basis/walls.ts';
 import { compact, pct, signedPct, usd } from './format.ts';
@@ -17,8 +17,9 @@ import { standView } from './standView.ts';
 import { useAnalysis } from './useAnalysis.ts';
 import { usePools, type PoolsState } from './usePools.ts';
 import { usePosition } from './usePosition.ts';
-import { WalletBar, type ChosenWallet } from './WalletBar.tsx';
-import { readWallet, replaceWallet } from './walletUrl.ts';
+import { useChosenWallet } from '../wallet/chosen.ts';
+import { openWalletPicker } from './walletPicker.ts';
+import { replaceWallet } from './walletUrl.ts';
 
 export interface TokenViewProps {
   mint: string;
@@ -74,17 +75,16 @@ function Loading({ progress }: { progress: Progress | null }) {
 
 function Ready({ analysis: a, pools, onPoolsRetry }: { analysis: Analysis; pools: PoolsState; onPoolsRetry: () => void }) {
   // A linked `&wallet=` opens read-only; a connected wallet is written back so the view can be shared.
-  const [chosen, setChosenState] = useState<ChosenWallet | null>(() => {
-    const address = readWallet(window.location.search);
-    return address ? { address, via: null } : null;
-  });
+  const [chosen] = useChosenWallet();
   const [attempt, setAttempt] = useState(0);
-  const [manualUsd, setManualUsd] = useState<number | null>(null);
-  const setChosen = (next: ChosenWallet | null) => {
-    setChosenState(next);
-    setManualUsd(null);
-    replaceWallet(next?.address ?? null);
-  };
+  // A typed entry price belongs to the wallet it was typed for: picking another one drops it.
+  const [manual, setManual] = useState<{ address: string | null; usd: number } | null>(null);
+  const manualUsd = manual && manual.address === (chosen?.address ?? null) ? manual.usd : null;
+  const setManualUsd = (usd: number | null) => setManual(usd === null ? null : { address: chosen?.address ?? null, usd });
+  useEffect(() => {
+    // The chosen wallet goes into the link, so this view can be shared as it stands.
+    replaceWallet(chosen?.address ?? null);
+  }, [chosen?.address]);
   const position = usePosition(a, chosen?.address ?? null, attempt);
   const view = useMemo(() => (position.status === 'ready' ? standView(a, position.position, manualUsd) : null), [a, position, manualUsd]);
   const w = a.waterline;
@@ -145,12 +145,14 @@ function Ready({ analysis: a, pools, onPoolsRetry }: { analysis: Analysis; pools
       <section className="stand" aria-labelledby="stand-title">
         <div className="stand-head">
           <h3 id="stand-title">Where you stand</h3>
-          <WalletBar chosen={chosen} onChange={setChosen} />
         </div>
         {!chosen && (
           <p className="note">
             Connect a wallet, or paste any address, to see your position on this map: what you paid against other holders, how far you are from breaking even,
-            and how your entry compares with the best traders. Fathom only reads the public address.
+            and how your entry compares with the best traders. Fathom only reads the public address.{' '}
+            <button type="button" className="inline" onClick={() => openWalletPicker()}>
+              Choose a wallet
+            </button>
           </p>
         )}
         <StandPanel analysis={a} state={position} view={view} onRetry={() => setAttempt((n) => n + 1)} manualUsd={manualUsd} onManual={setManualUsd} />
