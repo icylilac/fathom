@@ -62,7 +62,7 @@ a {
 .hero h1 {
   margin: 0;
   font:
-    300 clamp(44px, 8vw, 96px) / 0.95 'Inter Tight',
+    600 clamp(40px, 6.5vw, 80px) / 1 'Inter Tight',
     sans-serif;
   letter-spacing: -0.04em;
 }
@@ -305,7 +305,7 @@ button.inline {
 .token-head h2 {
   margin: 0;
   font:
-    300 clamp(32px, 5vw, 56px) / 1 'Inter Tight',
+    600 clamp(32px, 5vw, 56px) / 1 'Inter Tight',
     sans-serif;
   letter-spacing: -0.03em;
 }
@@ -813,7 +813,7 @@ a.brand {
 .verify-empty h1 {
   margin: 6px 0 10px;
   font:
-    300 clamp(32px, 5vw, 52px) / 1.05 'Inter Tight',
+    600 clamp(32px, 5vw, 52px) / 1.05 'Inter Tight',
     sans-serif;
   letter-spacing: -0.03em;
 }
@@ -906,7 +906,7 @@ a.brand {
 .board-head h1 {
   margin: 0;
   font:
-    300 clamp(40px, 6vw, 72px) / 0.95 'Inter Tight',
+    600 clamp(40px, 6vw, 72px) / 0.95 'Inter Tight',
     sans-serif;
   letter-spacing: -0.04em;
 }
