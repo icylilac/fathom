@@ -90,6 +90,13 @@ function Ready({ analysis: a, pools, onPoolsRetry }: { analysis: Analysis; pools
   const w = a.waterline;
   const nearest = a.walls[0];
   const banner = coverageBanner(a);
+  useEffect(() => {
+    const before = document.title;
+    document.title = `${a.token.symbol}: holders' avg entry and breakeven walls · Fathom`;
+    return () => {
+      document.title = before;
+    };
+  }, [a.token.symbol]);
   return (
     <>
       <header className="token-head">
@@ -108,14 +115,14 @@ function Ready({ analysis: a, pools, onPoolsRetry }: { analysis: Analysis; pools
 
       <div className="grid">
         <div className="card">
-          <div className="label">Waterline (average buy price)</div>
+          <div className="label">Holders&apos; avg entry</div>
           <div className="value">{usd(w.priceUsd)}</div>
           <div className="sub">
             {w.gap === null ? (
               'No priced holders yet'
             ) : (
               <>
-                Price is <Change ratio={w.gap} /> vs the line
+                Price is <Change ratio={w.gap} /> vs the avg entry
               </>
             )}
           </div>

@@ -1,5 +1,5 @@
 /**
- * Loads the Waterline Board: the trending list, then a quick analysis of each token.
+ * Loads the Underwater Board: the trending list, then a quick analysis of each token.
  *
  * A quick analysis is the token view's engine on a lighter budget: no candles and at most
  * `maxPages` tape pages, so 3 + maxPages calls a token (8 by default) instead of 29. Twenty

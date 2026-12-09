@@ -1,5 +1,5 @@
 /**
- * One line of the Waterline Board: a trending token and the few numbers that decide where it
+ * One line of the Underwater Board: a trending token and the few numbers that decide where it
  * ranks. Pure, so the board's arithmetic is tested without the network.
  */
 import type { Analysis } from '../analysis/load.ts';

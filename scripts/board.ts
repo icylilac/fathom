@@ -1,5 +1,5 @@
 /**
- * Prints the Waterline Board for live trending Solana tokens, using the same loader, quick
+ * Prints the Underwater Board for live trending Solana tokens, using the same loader, quick
  * budget and ranking as the app.
  *
  *   pnpm board                       (top 20 trending over 6h)

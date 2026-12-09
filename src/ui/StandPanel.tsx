@@ -156,7 +156,7 @@ function StandCards({ analysis: a, view, stand: s }: { analysis: Analysis; view:
           <div className="value">{rank ? pct(rank.boughtLowerThan) : 'n/a'}</div>
           <div className="sub">
             {rank ? `of other holders' priced supply: they paid more than you. ` : 'No other holder has a known buy price. '}
-            {s.vsWaterline !== null && `Your average is ${signedPct(s.vsWaterline)} against the waterline.`}
+            {s.vsWaterline !== null && `Your average is ${signedPct(s.vsWaterline)} against the holders' avg entry.`}
           </div>
           <div className="sub">Price was last at your average: {when(s.basisLastAt)}</div>
         </div>
