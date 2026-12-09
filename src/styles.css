@@ -1091,3 +1091,10 @@ a.brand {
   font-family: var(--mono);
   font-variant-numeric: tabular-nums;
 }
+/* Gain and loss: mint up, rose down, everywhere a change is shown. */
+.up {
+  color: var(--mint);
+}
+.down {
+  color: var(--rose);
+}
