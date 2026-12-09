@@ -1199,3 +1199,26 @@ a.brand {
   letter-spacing: 0.05em;
   font-size: 11px;
 }
+@media (max-width: 860px) {
+  .top-inner {
+    gap: 8px 12px;
+    padding: 8px 0;
+  }
+  .top-nav {
+    order: 3;
+    flex-basis: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 0 -6px;
+  }
+  .ro-badge {
+    display: none;
+  }
+}
+@media (max-width: 520px) {
+  .net-pill {
+    font-size: 0;
+    padding: 0 8px;
+    gap: 0;
+  }
+}
