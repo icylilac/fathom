@@ -123,7 +123,7 @@ function StandCards({ analysis: a, view, stand: s }: { analysis: Analysis; view:
           <div className="label">Your position</div>
           <div className="value">{usd(pl?.valueUsd ?? null)}</div>
           <div className="sub">
-            {compact(p.balance)} {a.token.symbol} at an average of {usd(basis)}
+            <span className="num">{compact(p.balance)}</span> {a.token.symbol} at an average of <span className="num">{usd(basis)}</span>
           </div>
           <div className="sub">
             <span className={`chip chip-${conf}`}>{CONFIDENCE[conf]}</span>
@@ -143,7 +143,11 @@ function StandCards({ analysis: a, view, stand: s }: { analysis: Analysis; view:
                 : `${signedPct(pl.returnPct)} above your average`
               : ''}
           </div>
-          {p.realizedUsd !== null && Math.abs(p.realizedUsd) >= 0.01 && <div className="sub">Realized so far: {usd(p.realizedUsd)}</div>}
+          {p.realizedUsd !== null && Math.abs(p.realizedUsd) >= 0.01 && (
+            <div className="sub">
+              Realized so far: <span className="num">{usd(p.realizedUsd)}</span>
+            </div>
+          )}
         </div>
 
         <div className="card">
@@ -203,7 +207,7 @@ function ManualEntry({ manualUsd, onManual, prompt }: { manualUsd: number | null
   if (manualUsd !== null) {
     return (
       <p className="manual">
-        Using your entry price of {usd(manualUsd)}.{' '}
+        Using your entry price of <span className="num">{usd(manualUsd)}</span>.{' '}
         <button type="button" className="inline" onClick={() => onManual(null)}>
           Use the wallet’s own
         </button>

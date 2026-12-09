@@ -1084,3 +1084,10 @@ a.brand {
   font-weight: 500;
   font-size: 24px;
 }
+.chart text,
+.memo,
+.board-read,
+.board-table td:first-child {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}

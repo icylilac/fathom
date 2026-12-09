@@ -60,7 +60,7 @@ export function WalletBar({ chosen, onChange }: WalletBarProps) {
       <div className="wallet-bar">
         <span className="wallet-chip" title={chosen.address}>
           {chosen.via && <img src={chosen.via.icon} alt="" width={18} height={18} />}
-          {shortAddress(chosen.address)}
+          <span className="num">{shortAddress(chosen.address)}</span>
           <span className="muted">{chosen.via ? `connected with ${chosen.via.name}` : 'read-only'}</span>
         </span>
         <button type="button" className="small" onClick={() => void clear()}>

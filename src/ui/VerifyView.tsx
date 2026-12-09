@@ -109,8 +109,8 @@ function Snapshot({ signature, v }: { signature: string; v: Found }) {
           {name} <span className="symbol">{s.symbol}</span>
         </h1>
         <p className="note">
-          Fathom&apos;s waterline for this token as {shortAddress(v.signer)} saw it, written into a Solana memo. Below: what could be checked, and what happened
-          after.
+          Fathom&apos;s waterline for this token as <span className="num">{shortAddress(v.signer)}</span> saw it, written into a Solana memo. Below: what could
+          be checked, and what happened after.
         </p>
         <div className="actions">
           <a className="button primary" href={`/?mint=${s.mint}&view=waterline`}>
@@ -141,7 +141,9 @@ function Snapshot({ signature, v }: { signature: string; v: Found }) {
         <div className="card">
           <div className="label">Underwater</div>
           <div className="value">{pct(s.underwaterPct)}</div>
-          <div className="sub">of priced supply; at least {pct(s.underwaterSupplyPct)} of all supply</div>
+          <div className="sub">
+            of priced supply; at least <span className="num">{pct(s.underwaterSupplyPct)}</span> of all supply
+          </div>
         </div>
         <div className="card">
           <div className="label">Supply with a known buy price</div>
@@ -178,7 +180,8 @@ function Snapshot({ signature, v }: { signature: string; v: Found }) {
         <div className="table-card">
           <h3>The signer&apos;s position, as they published it</h3>
           <p className="note">
-            {s.you.balance.toLocaleString('en-US', { maximumFractionDigits: 2 })} {s.symbol} at an average of {usd(s.you.avgBuyUsd)}.{' '}
+            <span className="num">{s.you.balance.toLocaleString('en-US', { maximumFractionDigits: 2 })}</span> {s.symbol} at an average of{' '}
+            <span className="num">{usd(s.you.avgBuyUsd)}</span>.{' '}
             <a href={`/?mint=${s.mint}&view=waterline&wallet=${v.signer}`}>See where this wallet stands today</a>.
           </p>
         </div>
