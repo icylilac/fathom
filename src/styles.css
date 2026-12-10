@@ -1446,7 +1446,7 @@ button.refresh:hover:not(:disabled) {
 /* The token view's jump bar: sticks under the top bar, scrolls sideways on small screens. */
 .section-bar {
   position: sticky;
-  top: 64px;
+  top: 61px;
   z-index: 5;
   display: flex;
   gap: 4px;
