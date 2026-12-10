@@ -47,7 +47,7 @@ export function ExitPanel({ symbol, priceUsd, state, onRetry, positionUsd, basis
   const plan = useMemo(() => (state.status === 'ready' ? planExit(state.pools, side, sizeUsd, priceUsd) : null), [state, side, sizeUsd, priceUsd]);
 
   return (
-    <section className="exit" aria-labelledby="exit-title">
+    <section className="exit" id="exit" aria-labelledby="exit-title">
       <div className="exit-head">
         <h3 id="exit-title">The cheapest {side === 'sell' ? 'exit' : 'entry'}</h3>
         <div className="toggle" role="group" aria-label="Sell or buy">

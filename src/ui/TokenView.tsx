@@ -12,6 +12,7 @@ import { positionSizeUsd } from './exitView.ts';
 import { candlesInRange, CHART_RANGES, type ChartRange } from './chartModel.ts';
 import { coverageBanner, dataNotes } from './notes.ts';
 import { PriceChart } from './PriceChart.tsx';
+import { SectionBar } from './SectionBar.tsx';
 import { Skeleton } from './Skeleton.tsx';
 import { SnapshotPanel } from './SnapshotPanel.tsx';
 import { StandPanel } from './StandPanel.tsx';
@@ -145,6 +146,8 @@ function Ready({ analysis: a, readAt, onRefresh, pools, onPoolsRetry }: ReadyPro
         </div>
       </header>
 
+      <SectionBar />
+
       {banner && (
         <div className={`banner banner-${banner.level}`} role="note">
           <strong>{banner.title}</strong>
@@ -217,7 +220,7 @@ function Ready({ analysis: a, readAt, onRefresh, pools, onPoolsRetry }: ReadyPro
         </aside>
       </div>
 
-      <section className="stand" aria-labelledby="stand-title">
+      <section className="stand" id="stand" aria-labelledby="stand-title">
         <div className="stand-head">
           <h3 id="stand-title">Where you stand</h3>
         </div>
@@ -246,7 +249,7 @@ function Ready({ analysis: a, readAt, onRefresh, pools, onPoolsRetry }: ReadyPro
 
       <SnapshotPanel analysis={a} chosen={chosen} position={position} basisUsd={view && !view.empty ? view.position.avgBuyUsd : null} />
 
-      <div className="table-card notes">
+      <div className="table-card notes" id="notes">
         <h3>Where these numbers come from</h3>
         <ul>
           {dataNotes(a).map((n) => (
@@ -261,7 +264,7 @@ function Ready({ analysis: a, readAt, onRefresh, pools, onPoolsRetry }: ReadyPro
 function WallTable({ walls }: { walls: readonly Wall[] }) {
   if (!walls.length) return null;
   return (
-    <div className="table-card">
+    <div className="table-card" id="walls">
       <h3>Breakeven walls</h3>
       <table className="walls-table">
         <thead>

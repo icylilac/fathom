@@ -39,7 +39,7 @@ export function SnapshotPanel({ analysis, chosen, position, basisUsd }: Snapshot
   }
 
   return (
-    <section className="snapshot" aria-labelledby="snapshot-title">
+    <section className="snapshot" id="snapshot" aria-labelledby="snapshot-title">
       <h3 id="snapshot-title">Save this on Solana</h3>
       <p className="note">
         Write today&apos;s holders&apos; avg entry and walls into a Solana memo, signed by your wallet. It gets a public page where anyone can check what Fathom

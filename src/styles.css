@@ -1443,3 +1443,44 @@ button.refresh:hover:not(:disabled) {
     grid-template-columns: 1fr;
   }
 }
+/* The token view's jump bar: sticks under the top bar, scrolls sideways on small screens. */
+.section-bar {
+  position: sticky;
+  top: 64px;
+  z-index: 5;
+  display: flex;
+  gap: 4px;
+  margin: 16px 0 0;
+  padding: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-radius: var(--radius);
+  background: var(--glass-strong);
+  border: var(--border);
+  backdrop-filter: blur(12px);
+}
+.section-bar a {
+  flex: none;
+  padding: 4px 10px;
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 13px;
+  text-decoration: none;
+}
+.section-bar a[aria-current='location'] {
+  color: var(--ink);
+  background: rgba(169, 149, 196, 0.16);
+}
+[id='overview'],
+[id='stand'],
+[id='exit'],
+[id='walls'],
+[id='snapshot'],
+[id='notes'] {
+  scroll-margin-top: 128px;
+}
+@media (max-width: 860px) {
+  .section-bar {
+    top: 96px;
+  }
+}
