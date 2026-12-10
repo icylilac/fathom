@@ -1422,3 +1422,24 @@ button.refresh:hover:not(:disabled) {
   gap: 10px;
   margin-bottom: 8px;
 }
+/* The token view is built around the chart: chart and what-if on the left, the key numbers beside it. */
+.token-main {
+  display: grid;
+  gap: 14px;
+  margin-top: 20px;
+}
+.token-main .chart-card {
+  margin-top: 0;
+}
+.token-rail {
+  margin-top: 0;
+  align-content: start;
+}
+@media (min-width: 1100px) {
+  .token-main {
+    grid-template-columns: minmax(0, 1fr) 280px;
+  }
+  .token-rail {
+    grid-template-columns: 1fr;
+  }
+}

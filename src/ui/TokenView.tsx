@@ -152,40 +152,69 @@ function Ready({ analysis: a, readAt, onRefresh, pools, onPoolsRetry }: ReadyPro
         </div>
       )}
 
-      <div className="grid">
-        <div className="card">
-          <div className="label">Holders&apos; avg entry</div>
-          <div className="value">{usd(w.priceUsd)}</div>
-          <div className="sub">
-            {w.gap === null ? (
-              'No priced holders yet'
-            ) : (
-              <>
-                Price is <Change ratio={w.gap} /> vs the avg entry
-              </>
-            )}
+      <div className="token-main" id="overview">
+        <div className="token-chart-col">
+          <div className="chart-card">
+            <div className="chart-head">
+              <div className="toggle" role="group" aria-label="Chart range">
+                {CHART_RANGES.map((r) => (
+                  <button key={r} type="button" aria-pressed={range === r} onClick={() => setRange(r)}>
+                    {r.toUpperCase()}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <PriceChart
+              days={range === '7d' ? 7 : 30}
+              candles={candles}
+              priceUsd={a.token.priceUsd}
+              waterlineUsd={w.priceUsd}
+              walls={a.walls}
+              profile={a.profile}
+              youUsd={view && !view.empty ? view.position.avgBuyUsd : null}
+              whatIfUsd={whatIfUsd}
+              onWhatIf={setWhatIf}
+              snaps={snaps}
+            />
           </div>
+
+          <WhatIfPanel analysis={a} whatIfUsd={whatIfUsd} onWhatIf={setWhatIf} you={you} />
         </div>
-        <div className="card">
-          <div className="label">Underwater</div>
-          <div className="value">{pct(w.underwaterPct)}</div>
-          <div className="sub">of priced supply; at least {pct(w.underwaterSupplyPct)} of all supply</div>
-        </div>
-        <div className="card">
-          <div className="label">Nearest breakeven wall</div>
-          <div className="value">{nearest ? usd(nearest.priceUsd) : 'None'}</div>
-          <div className="sub">
-            {nearest ? `${signedPct(nearest.distance)} away, ${pct(nearest.share * 100)} of underwater supply` : 'No cluster of underwater holders'}
+        <aside className="grid token-rail" aria-label="Key numbers">
+          <div className="card">
+            <div className="label">Holders&apos; avg entry</div>
+            <div className="value">{usd(w.priceUsd)}</div>
+            <div className="sub">
+              {w.gap === null ? (
+                'No priced holders yet'
+              ) : (
+                <>
+                  Price is <Change ratio={w.gap} /> vs the avg entry
+                </>
+              )}
+            </div>
           </div>
-        </div>
-        <div className="card">
-          <div className="label">Supply with a known buy price</div>
-          <div className="value">{pct(a.coverage.knownPct)}</div>
-          <div className="meter" aria-hidden="true">
-            <span style={{ width: `${Math.min(100, a.coverage.knownPct ?? 0)}%` }} />
+          <div className="card">
+            <div className="label">Underwater</div>
+            <div className="value">{pct(w.underwaterPct)}</div>
+            <div className="sub">of priced supply; at least {pct(w.underwaterSupplyPct)} of all supply</div>
           </div>
-          <div className="sub">Confidence: {a.confidence}</div>
-        </div>
+          <div className="card">
+            <div className="label">Nearest breakeven wall</div>
+            <div className="value">{nearest ? usd(nearest.priceUsd) : 'None'}</div>
+            <div className="sub">
+              {nearest ? `${signedPct(nearest.distance)} away, ${pct(nearest.share * 100)} of underwater supply` : 'No cluster of underwater holders'}
+            </div>
+          </div>
+          <div className="card">
+            <div className="label">Supply with a known buy price</div>
+            <div className="value">{pct(a.coverage.knownPct)}</div>
+            <div className="meter" aria-hidden="true">
+              <span style={{ width: `${Math.min(100, a.coverage.knownPct ?? 0)}%` }} />
+            </div>
+            <div className="sub">Confidence: {a.confidence}</div>
+          </div>
+        </aside>
       </div>
 
       <section className="stand" aria-labelledby="stand-title">
@@ -203,32 +232,6 @@ function Ready({ analysis: a, readAt, onRefresh, pools, onPoolsRetry }: ReadyPro
         )}
         <StandPanel analysis={a} state={position} view={view} onRetry={() => setAttempt((n) => n + 1)} manualUsd={manualUsd} onManual={setManualUsd} />
       </section>
-
-      <div className="chart-card">
-        <div className="chart-head">
-          <div className="toggle" role="group" aria-label="Chart range">
-            {CHART_RANGES.map((r) => (
-              <button key={r} type="button" aria-pressed={range === r} onClick={() => setRange(r)}>
-                {r.toUpperCase()}
-              </button>
-            ))}
-          </div>
-        </div>
-        <PriceChart
-          days={range === '7d' ? 7 : 30}
-          candles={candles}
-          priceUsd={a.token.priceUsd}
-          waterlineUsd={w.priceUsd}
-          walls={a.walls}
-          profile={a.profile}
-          youUsd={view && !view.empty ? view.position.avgBuyUsd : null}
-          whatIfUsd={whatIfUsd}
-          onWhatIf={setWhatIf}
-          snaps={snaps}
-        />
-      </div>
-
-      <WhatIfPanel analysis={a} whatIfUsd={whatIfUsd} onWhatIf={setWhatIf} you={you} />
 
       <ExitPanel
         symbol={a.token.symbol}
