@@ -112,3 +112,14 @@ export function nudgePrice(priceUsd: number, dir: 1 | -1, big: boolean, domain: 
   const next = priceUsd * (dir > 0 ? 1 + step : 1 / (1 + step));
   return Math.min(domain[1], Math.max(domain[0], next));
 }
+
+export type ChartRange = '7d' | '30d';
+export const CHART_RANGES: readonly ChartRange[] = ['7d', '30d'];
+
+/** The candles inside the last 7 or 30 days, counted back from the newest one. */
+export function candlesInRange(candles: readonly Candle[], range: ChartRange): Candle[] {
+  const last = candles[candles.length - 1];
+  if (!last) return [];
+  const from = last.t - (range === '7d' ? 7 : 30) * 86400;
+  return candles.filter((c) => c.t >= from);
+}

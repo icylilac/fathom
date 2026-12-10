@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Wall } from '../basis/walls.ts';
 import type { Candle } from '../cg/types.ts';
-import { dragPrice, nearestIndex, nudgePrice, priceDomain, spreadLabels, wallsInView } from './chartModel.ts';
+import { candlesInRange, dragPrice, nearestIndex, nudgePrice, priceDomain, spreadLabels, wallsInView } from './chartModel.ts';
 
 const candle = (l: number, h: number): Candle => ({ t: 1, o: l, h, l, c: h, v: 0 });
 const wall = (priceUsd: number): Wall => ({ priceUsd, lo: priceUsd, hi: priceUsd, amount: 1, holders: 1, share: 1, supplyPct: null, strength: 1, distance: 0 });
@@ -95,5 +95,16 @@ describe('nudgePrice', () => {
     expect(nudgePrice(100, 1, false, [1, 1000])).toBeCloseTo(101);
     expect(nudgePrice(100, -1, true, [1, 1000])).toBeCloseTo(100 / 1.1);
     expect(nudgePrice(990, 1, true, [1, 1000])).toBe(1000);
+  });
+});
+
+describe('candlesInRange', () => {
+  const day = 86400;
+  const candles = Array.from({ length: 31 }, (_, i) => ({ t: i * day, o: 1, h: 1, l: 1, c: 1, v: 0 }));
+
+  it('keeps the last 7 or 30 days, counted from the newest candle', () => {
+    expect(candlesInRange(candles, '7d').map((c) => c.t / day)).toEqual([23, 24, 25, 26, 27, 28, 29, 30]);
+    expect(candlesInRange(candles, '30d')).toHaveLength(31);
+    expect(candlesInRange([], '7d')).toEqual([]);
   });
 });
