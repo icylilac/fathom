@@ -27,6 +27,16 @@ describe('checkRpcBody', () => {
     ]);
   });
 
+  it("lists a wallet's accounts under either token program, for the portfolio", () => {
+    for (const programId of ['TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA', 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PE9mEVN6sVqWhB']) {
+      expect(forwarded(req('getTokenAccountsByOwner', [OWNER, { programId }, { encoding: 'base64' }])).params).toEqual([
+        OWNER,
+        { programId },
+        { encoding: 'jsonParsed' },
+      ]);
+    }
+  });
+
   it('forwards the two calls a snapshot needs: a blockhash and signature statuses', () => {
     expect(forwarded(req('getLatestBlockhash', [{ commitment: 'confirmed' }])).params).toEqual([{ commitment: 'confirmed' }]);
     expect(forwarded(req('getLatestBlockhash', [])).params).toEqual([{}]);
@@ -85,7 +95,8 @@ describe('checkRpcBody', () => {
 
   it('checks every parameter', () => {
     for (const raw of [
-      req('getTokenAccountsByOwner', [OWNER, { programId: 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA' }]),
+      req('getTokenAccountsByOwner', [OWNER, { programId: MINT }]),
+      req('getTokenAccountsByOwner', [OWNER, {}]),
       req('getTokenAccountsByOwner', ['not an address', { mint: MINT }]),
       req('getSignaturesForAddress', [OWNER, { limit: 1000 }]),
       req('getSignaturesForAddress', [OWNER, { limit: 0 }]),
