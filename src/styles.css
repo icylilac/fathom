@@ -1331,3 +1331,16 @@ button.refresh:hover:not(:disabled) {
   font-family: Inter, system-ui, sans-serif;
   letter-spacing: 0;
 }
+/* The what-if line: a dashed lilac level with a price tag on the axis. */
+.chart .what-if line {
+  stroke: var(--lilac);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 4;
+}
+.chart .what-if rect {
+  fill: var(--lilac);
+}
+.chart .what-if text {
+  fill: var(--ground);
+  font: 600 12px var(--mono);
+}

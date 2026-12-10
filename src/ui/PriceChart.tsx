@@ -19,6 +19,8 @@ export interface PriceChartProps {
   profile?: readonly Bin[];
   /** The chosen wallet's average buy price: a "you are here" line across the chart and a marker on the profile. */
   youUsd?: number | null;
+  /** The what-if price the reader dragged to, drawn as a line with a handle; null for none. */
+  whatIfUsd?: number | null;
 }
 
 const W = 960;
@@ -27,7 +29,7 @@ const PLOT = { left: 12, right: 760, top: 20, bottom: 388 };
 const PROFILE = { left: 772, right: 846 };
 const AXIS_X = 912;
 
-export function PriceChart({ candles, priceUsd, waterlineUsd, walls, profile = [], youUsd = null }: PriceChartProps) {
+export function PriceChart({ candles, priceUsd, waterlineUsd, walls, profile = [], youUsd = null, whatIfUsd = null }: PriceChartProps) {
   const [hover, setHover] = useState<number | null>(null);
   const domain = priceDomain({ candles, priceUsd, waterlineUsd, walls, youUsd });
   if (!domain) return <div className="chart-empty">No price history for this token yet.</div>;
@@ -58,6 +60,7 @@ export function PriceChart({ candles, priceUsd, waterlineUsd, walls, profile = [
 
   // Labels sit at the right end of the plot, nudged apart so the avg entry and walls never collide.
   const you = youUsd !== null && youUsd >= domain[0] && youUsd <= domain[1] ? youUsd : null;
+  const whatIf = whatIfUsd !== null ? Math.min(domain[1], Math.max(domain[0], whatIfUsd)) : null;
   const marks = [
     ...(waterlineUsd !== null ? [{ key: 'waterline', y: y(waterlineUsd), text: `Avg entry ${usd(waterlineUsd)}`, cls: 'label-waterline' }] : []),
     ...(you !== null ? [{ key: 'you', y: y(you), text: `You ${usd(you)}`, cls: 'label-you' }] : []),
@@ -135,6 +138,16 @@ export function PriceChart({ candles, priceUsd, waterlineUsd, walls, profile = [
 
       {waterlineUsd !== null && <line className="waterline" x1={PLOT.left} x2={PLOT.right} y1={y(waterlineUsd)} y2={y(waterlineUsd)} />}
       {you !== null && <line className="you" x1={PLOT.left} x2={PLOT.right} y1={y(you)} y2={y(you)} />}
+
+      {whatIf !== null && (
+        <g className="what-if">
+          <line x1={PLOT.left} x2={PLOT.right} y1={y(whatIf)} y2={y(whatIf)} />
+          <rect x={PLOT.right + 2} y={y(whatIf) - 11} width={AXIS_X - PLOT.right + 44} height={22} rx={6} />
+          <text x={PLOT.right + 10} y={y(whatIf)} dy="0.32em">
+            {usd(whatIf)}
+          </text>
+        </g>
+      )}
 
       <g className="labels">
         {marks.map((m, i) => (
