@@ -1634,3 +1634,8 @@ button.refresh:hover:not(:disabled) {
 footer a {
   color: var(--muted);
 }
+.chart .rail-hint {
+  fill: var(--lilac);
+  font: 11px var(--mono);
+  pointer-events: none;
+}

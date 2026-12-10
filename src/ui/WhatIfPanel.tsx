@@ -5,6 +5,7 @@
 import { useMemo } from 'react';
 import type { Analysis } from '../analysis/load.ts';
 import { usd } from './format.ts';
+import { Term } from './Term.tsx';
 import { toneClass, withArrow } from './tone.ts';
 import { whatIf, whatIfJumps, whatIfLines } from './whatIf.ts';
 
@@ -30,7 +31,9 @@ export function WhatIfPanel({ analysis: a, whatIfUsd, onWhatIf, you }: WhatIfPan
   return (
     <section className="what-if-panel" aria-labelledby="what-if-title" aria-live="polite">
       <div className="what-if-head">
-        <h3 id="what-if-title">What if {a.token.symbol} went to…</h3>
+        <h3 id="what-if-title">
+          <Term slug="what-if">What if</Term> {a.token.symbol} went to…
+        </h3>
         <div className="jumps" role="group" aria-label="Jump to a level">
           {jumps.map((j) => (
             <button key={j.key} type="button" className="size" aria-pressed={whatIfUsd === j.priceUsd} onClick={() => onWhatIf(j.priceUsd)}>

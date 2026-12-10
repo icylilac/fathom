@@ -228,6 +228,11 @@ export function PriceChart({ candles, priceUsd, waterlineUsd, walls, profile = [
         onPointerLeave={() => setHover(null)}
       />
 
+      {onWhatIf && whatIf === null && (
+        <text className="rail-hint" x={(PLOT.right + W) / 2} y={PLOT.bottom - 8} textAnchor="middle">
+          ↕ drag: what if
+        </text>
+      )}
       {onWhatIf && (
         <rect
           className={`rail${dragging ? ' dragging' : ''}`}
