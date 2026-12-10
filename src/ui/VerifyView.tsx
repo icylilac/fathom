@@ -7,6 +7,8 @@ import type { Verification } from '../snapshot/verify.ts';
 import { shortAddress } from '../solana/address.ts';
 import { pct, shortDate, usd } from './format.ts';
 import { MySnapshots } from './MySnapshots.tsx';
+import { ShareCard } from './ShareCard.tsx';
+import { signedPct } from './format.ts';
 import { Skeleton } from './Skeleton.tsx';
 import { Change } from './Change.tsx';
 import { explorerAddress, explorerTx } from './snapshotView.ts';
@@ -124,6 +126,22 @@ function Snapshot({ signature, v }: { signature: string; v: Found }) {
           <a className="small-link" href={explorerTx(signature)} target="_blank" rel="noreferrer">
             Solana Explorer
           </a>
+          <ShareCard
+            text={`$${s.symbol} snapshot on Solana, ${shortDate(s.takenAt * 1000)}: ${pct(s.underwaterPct)} of priced supply underwater, avg entry ${usd(s.waterlineUsd)}. Check it yourself via Fathom`}
+            model={{
+              eyebrow: `Snapshot on Solana · ${shortDate(s.takenAt * 1000)}`,
+              title: name,
+              symbol: s.symbol,
+              price: usd(s.priceUsd),
+              stats: [
+                { label: 'Avg entry then', value: usd(s.waterlineUsd), tone: null },
+                { label: 'Underwater then', value: pct(s.underwaterPct), tone: (s.underwaterPct ?? 0) >= 50 ? 'down' : 'up' },
+                { label: 'Since', value: signedPct(v.since.change), tone: v.since.change === null ? null : v.since.change >= 0 ? 'up' : 'down' },
+              ],
+              line: `Signed by ${shortAddress(v.signer)} in slot ${v.slot.toLocaleString('en-US')}. The chain can't be backdated.`,
+              url: window.location.href,
+            }}
+          />
         </div>
       </header>
 
