@@ -1631,3 +1631,6 @@ button.refresh:hover:not(:disabled) {
   color: var(--ink);
   font-weight: 500;
 }
+footer a {
+  color: var(--muted);
+}

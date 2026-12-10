@@ -4,6 +4,7 @@ import { holderCoverage, MINT_RE, type HolderCoverage } from './cg/coverage.ts';
 import { parseInfo, parseTopHolders, parseToken } from './cg/parse.ts';
 import type { TokenInfo, TokenMarket } from './cg/types.ts';
 import { BoardView } from './ui/BoardView.tsx';
+import { Footer } from './ui/Footer.tsx';
 import { BOARD_PATH, cameFromBoard, isBoardPath } from './ui/boardUrl.ts';
 import { usd } from './ui/format.ts';
 import { isGlossaryPath } from './ui/glossary.ts';
@@ -53,7 +54,7 @@ export function App() {
       <div className="wrap">
         <TopBar page="verify" />
         <VerifyView signature={verify} />
-        <footer>Data by CoinGecko API · Recorded on Solana</footer>
+        <Footer>Data by CoinGecko API · Recorded on Solana</Footer>
       </div>
     );
   }
@@ -62,7 +63,7 @@ export function App() {
       <div className="wrap">
         <TopBar page="verify" />
         <VerifyHome />
-        <footer>Recorded on Solana</footer>
+        <Footer>Recorded on Solana</Footer>
       </div>
     );
   }
@@ -71,7 +72,7 @@ export function App() {
       <div className="wrap">
         <TopBar page="glossary" />
         <GlossaryView />
-        <footer>Data by CoinGecko API · Recorded on Solana</footer>
+        <Footer>Data by CoinGecko API · Recorded on Solana</Footer>
       </div>
     );
   }
@@ -81,7 +82,7 @@ export function App() {
       <div className="wrap">
         <TopBar page="board" />
         <BoardView />
-        <footer>Data by CoinGecko API</footer>
+        <Footer>Data by CoinGecko API</Footer>
       </div>
     );
   }
@@ -177,7 +178,7 @@ function Checker() {
       <div className="wrap">
         <TopBar page="token" />
         <TokenView key={viewMint} mint={viewMint} onBack={closeWaterline} backLabel={cameFromBoard(window.location.search) ? 'Back to the board' : undefined} />
-        <footer>Data by CoinGecko API</footer>
+        <Footer>Data by CoinGecko API</Footer>
       </div>
     );
   }
@@ -268,7 +269,7 @@ function Checker() {
         </>
       )}
 
-      <footer>Data by CoinGecko API</footer>
+      <Footer>Data by CoinGecko API</Footer>
     </div>
   );
 }
