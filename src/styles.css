@@ -1484,3 +1484,31 @@ button.refresh:hover:not(:disabled) {
     top: 96px;
   }
 }
+/* The exit size slider: a log track with ticks at the presets and your position. */
+.size-slider {
+  position: relative;
+  flex-basis: 100%;
+  margin-bottom: 6px;
+}
+.size-slider label {
+  display: block;
+  font-size: 14px;
+}
+.size-slider input[type='range'] {
+  width: 100%;
+  margin: 8px 0 0;
+  accent-color: var(--rose);
+}
+.size-ticks {
+  position: relative;
+  height: 6px;
+  margin: 0 8px;
+}
+.size-ticks span {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  height: 6px;
+  background: var(--muted);
+  opacity: 0.6;
+}

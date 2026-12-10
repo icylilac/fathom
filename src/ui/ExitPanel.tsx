@@ -11,6 +11,7 @@ import { finePct, usd, usdShort } from './format.ts';
 import { Skeleton } from './Skeleton.tsx';
 import { toneClass, withArrow } from './tone.ts';
 import { readExit, replaceExit } from './exitUrl.ts';
+import { shareOfPosition, sizeToSlider, sliderMax, SLIDER_STEPS, snapSize } from './sizeSlider.ts';
 import { afterCosts, DEFAULT_SIZE_USD, exitHeadline, exitNotes, FLAG_LABEL, parseSize, poolLabel, SIZE_PRESETS, sizeLabel, splitWorthIt } from './exitView.ts';
 import type { PoolsState } from './usePools.ts';
 
@@ -91,9 +92,33 @@ function SizePicker({ sizeUsd, positionUsd, onSize }: { sizeUsd: number; positio
     }
   }
 
+  const max = sliderMax(positionUsd);
+  const marks = [...SIZE_PRESETS, ...(positionUsd !== null ? [positionUsd] : [])];
+  const share = shareOfPosition(sizeUsd, positionUsd);
+
   return (
     <form className="sizes" onSubmit={submit}>
-      <span className="muted">Size</span>
+      <div className="size-slider">
+        <label htmlFor="exit-slider">
+          <span className="muted">Size</span> <strong className="num">{sizeLabel(sizeUsd)}</strong>
+          {share !== null && <span className="muted"> · {Math.round(share * 100)}% of your position</span>}
+        </label>
+        <input
+          id="exit-slider"
+          type="range"
+          min={0}
+          max={SLIDER_STEPS}
+          step={1}
+          value={sizeToSlider(sizeUsd, max)}
+          onChange={(e) => onSize(snapSize(Number(e.target.value), marks, max))}
+          aria-valuetext={sizeLabel(sizeUsd)}
+        />
+        <div className="size-ticks" aria-hidden="true">
+          {marks.map((m) => (
+            <span key={m} style={{ left: `${(sizeToSlider(m, max) / SLIDER_STEPS) * 100}%` }} />
+          ))}
+        </div>
+      </div>
       {SIZE_PRESETS.map((n) => (
         <button key={n} type="button" className="size" aria-pressed={sizeUsd === n} onClick={() => onSize(n)}>
           {sizeLabel(n)}
