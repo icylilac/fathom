@@ -98,6 +98,8 @@ export function PriceChart({ candles, priceUsd, waterlineUsd, walls, profile = [
   // Labels sit at the right end of the plot, nudged apart so the avg entry and walls never collide.
   const you = youUsd !== null && youUsd >= domain[0] && youUsd <= domain[1] ? youUsd : null;
   const whatIf = whatIfUsd !== null ? Math.min(domain[1], Math.max(domain[0], whatIfUsd)) : null;
+  // When the handle sits on a level, its tag says which one.
+  const onLevel = whatIfUsd !== null ? snaps.find((s) => Math.abs(s.priceUsd / whatIfUsd - 1) < 1e-3) : undefined;
   const marks = [
     ...(waterlineUsd !== null ? [{ key: 'waterline', y: y(waterlineUsd), text: `Avg entry ${usd(waterlineUsd)}`, cls: 'label-waterline' }] : []),
     ...(you !== null ? [{ key: 'you', y: y(you), text: `You ${usd(you)}`, cls: 'label-you' }] : []),
@@ -179,10 +181,15 @@ export function PriceChart({ candles, priceUsd, waterlineUsd, walls, profile = [
       {whatIf !== null && (
         <g className="what-if">
           <line x1={PLOT.left} x2={PLOT.right} y1={y(whatIf)} y2={y(whatIf)} />
-          <rect x={PLOT.right + 2} y={y(whatIf) - 11} width={AXIS_X - PLOT.right + 44} height={22} rx={6} />
-          <text x={PLOT.right + 10} y={y(whatIf)} dy="0.32em">
+          <rect x={PLOT.right + 2} y={y(whatIf) - (onLevel ? 20 : 11)} width={AXIS_X - PLOT.right + 44} height={onLevel ? 40 : 22} rx={6} />
+          <text x={PLOT.right + 10} y={y(whatIf) - (onLevel ? 9 : 0)} dy="0.32em">
             {usd(whatIf)}
           </text>
+          {onLevel && (
+            <text className="what-if-level" x={PLOT.right + 10} y={y(whatIf) + 9} dy="0.32em">
+              {onLevel.label}
+            </text>
+          )}
         </g>
       )}
 

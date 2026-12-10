@@ -1639,3 +1639,6 @@ footer a {
   font: 11px var(--mono);
   pointer-events: none;
 }
+.chart .what-if .what-if-level {
+  font: 500 11px Inter, system-ui, sans-serif;
+}
