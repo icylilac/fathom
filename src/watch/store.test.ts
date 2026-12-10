@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { encodeBase58 } from '../solana/address.ts';
 import { createWatchStore, MAX_WATCHED, parseWatchlist, WATCH_KEY } from './store.ts';
 
 const USELESS = 'Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk';
@@ -62,8 +63,7 @@ describe('watch store', () => {
 
   it('keeps at most the cap, dropping the oldest', () => {
     const w = createWatchStore(memory());
-    const B58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
-    const mints = Array.from({ length: MAX_WATCHED + 2 }, (_, i) => `${'1'.repeat(30)}${B58[Math.floor(i / B58.length) + 1]}${B58[i % B58.length]}`);
+    const mints = Array.from({ length: MAX_WATCHED + 2 }, (_, i) => encodeBase58(Uint8Array.from({ length: 32 }, (_, j) => (j === 31 ? i : 7))));
     mints.forEach((m, i) => w.add(token(m), i));
     expect(w.list()).toHaveLength(MAX_WATCHED);
     expect(w.has(mints[0]!)).toBe(false);
