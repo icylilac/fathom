@@ -1915,3 +1915,55 @@ body:has(.tape) [id] {
 .board-table .board-under .strength {
   height: 8px;
 }
+/* What changed since the last look */
+.change-feed {
+  margin-top: 16px;
+  padding: 14px 18px;
+  border-radius: var(--radius);
+  background: var(--panel);
+  border: var(--border);
+}
+.change-feed h3 {
+  margin: 0;
+  font:
+    600 16px 'Inter Tight',
+    sans-serif;
+}
+.change-feed h3 .muted {
+  font: 400 13px Inter, system-ui, sans-serif;
+}
+.change-feed ul {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+}
+.change-feed a {
+  color: var(--ink);
+  text-decoration: none;
+}
+.change-feed a:hover {
+  text-decoration: underline;
+}
+.change-mark {
+  display: inline-block;
+  width: 20px;
+  color: var(--lilac);
+  font-family: var(--mono);
+}
+.change-wall .change-mark,
+.change-up .change-mark {
+  color: var(--mint);
+}
+.change-down .change-mark,
+.change-gone .change-mark {
+  color: var(--rose);
+}
+.change-new .change-mark {
+  color: #ffd666;
+}
+.change-feed .note {
+  margin-top: 8px;
+}

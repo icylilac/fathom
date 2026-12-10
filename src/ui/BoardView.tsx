@@ -3,6 +3,7 @@
  * underwater. Rows fill in as each token is read; any row opens the token's full view.
  */
 import { useEffect, useMemo, useState } from 'react';
+import { boardChanges, loadRead, saveRows, storeRead, type BoardChange } from '../board/changes.ts';
 import { readyRows, type Entry } from '../board/load.ts';
 import { rankRows, SORT_LABELS, SORTS, type SortKey } from '../board/rank.ts';
 import type { BoardRow } from '../board/row.ts';
@@ -10,7 +11,7 @@ import { boardSummary } from '../board/summary.ts';
 import { DURATIONS } from '../board/trending.ts';
 import { readBoardQuery, replaceBoardQuery, tokenHref, type BoardQuery } from './boardUrl.ts';
 import { AGE_LABELS, AGES, CAP_LABELS, CAPS, coverageLabel, filtersActive, headline, NO_FILTERS, passesFilters, poolAge, windowLabel, type BoardFilters } from './boardView.ts';
-import { finePct, pct, signedPct, usd } from './format.ts';
+import { ago, finePct, pct, signedPct, usd } from './format.ts';
 import { toneClass, withArrow } from './tone.ts';
 import { Skeleton } from './Skeleton.tsx';
 import { Term } from './Term.tsx';
@@ -36,6 +37,17 @@ export function BoardView() {
       document.title = before;
     };
   }, [query.duration]);
+
+  // "What changed": when a read finishes, compare it with the last one saved for this window, then save it.
+  const [feed, setFeed] = useState<{ changes: BoardChange[]; since: number | null } | null>(null);
+  useEffect(() => {
+    if (state.status !== 'done') return;
+    const storage = typeof localStorage === 'undefined' ? null : localStorage;
+    const prev = loadRead(storage, query.duration);
+    const now = saveRows(rankRows(readyRows(state.entries), { sort: 'underwater' }), state.readAt);
+    setFeed({ changes: boardChanges(prev, now), since: prev?.at ?? null });
+    storeRead(storage, query.duration, now);
+  }, [state, query.duration]);
 
   const entries = useMemo<readonly Entry[]>(() => (state.status === 'reading' || state.status === 'done' ? state.entries : []), [state]);
   const ready = useMemo(() => readyRows(entries), [entries]);
@@ -149,6 +161,8 @@ export function BoardView() {
       )}
 
       {state.status === 'done' && <UpdatedAgo at={state.readAt} onRefresh={() => setAttempt((n) => n + 1)} />}
+
+      {feed && state.status === 'done' && <ChangeFeed feed={feed} />}
 
       {entries.length > 0 && (
         <div className="table-card board-table-wrap">
@@ -289,5 +303,33 @@ function Row({ row: r, place }: { row: BoardRow; place: number }) {
       </td>
       <td className={toneClass(change === null ? null : change / 100)}>{change === null ? 'n/a' : withArrow(signedPct(change / 100), change / 100)}</td>
     </tr>
+  );
+}
+
+const CHANGE_MARK: Record<BoardChange['kind'], string> = { wall: '◆', new: '+', up: '▲', down: '▼', underwater: '≈', gone: '−' };
+
+function ChangeFeed({ feed }: { feed: { changes: BoardChange[]; since: number | null } }) {
+  return (
+    <section className="change-feed" aria-labelledby="changes-title">
+      <h3 id="changes-title">
+        What changed{feed.since !== null && <span className="muted"> since your last look, {ago(feed.since)}</span>}
+      </h3>
+      {feed.since === null ? (
+        <p className="note">This is your first look at this window. Next time, this shows what moved since.</p>
+      ) : feed.changes.length === 0 ? (
+        <p className="note">Nothing big: the same tokens, in about the same places.</p>
+      ) : (
+        <ul>
+          {feed.changes.map((c) => (
+            <li key={`${c.kind}-${c.mint}`} className={`change-${c.kind}`}>
+              <span className="change-mark" aria-hidden="true">
+                {CHANGE_MARK[c.kind]}
+              </span>
+              {c.kind === 'gone' ? c.text : <a href={tokenHref(c.mint)}>{c.text}</a>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
