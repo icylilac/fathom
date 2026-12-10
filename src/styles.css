@@ -1661,3 +1661,26 @@ footer a {
     font-size: 16px;
   }
 }
+/* ★ Watch */
+button.watch {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: var(--border);
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  cursor: pointer;
+}
+button.watch.on {
+  border-color: rgba(255, 214, 102, 0.55);
+  color: #ffd666;
+  background: rgba(255, 214, 102, 0.08);
+}
+button.watch.compact {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  font-size: 16px;
+}
