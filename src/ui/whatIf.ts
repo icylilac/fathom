@@ -38,3 +38,25 @@ export function wallsPassed<W extends WallLike>(walls: readonly W[], fromUsd: nu
   const left = walls.filter((w) => w.priceUsd > Math.max(fromUsd, toUsd));
   return { crossed, left, crossedShare: crossed.reduce((s, w) => s + w.share, 0) };
 }
+
+export interface YouAt {
+  valueUsd: number;
+  /** Value at the target minus what the position cost. */
+  unrealizedUsd: number;
+  /** Target over your average, minus 1. */
+  returnPct: number;
+  /** Change in the position's value from today's price to the target. */
+  changeUsd: number;
+}
+
+/** Your position valued at the target price, against your average and against today. */
+export function youAt(balance: number, basisUsd: number, nowUsd: number, targetUsd: number): YouAt | null {
+  if (!(balance > 0) || !(basisUsd > 0) || !(targetUsd > 0) || !(nowUsd > 0)) return null;
+  const valueUsd = balance * targetUsd;
+  return {
+    valueUsd,
+    unrealizedUsd: valueUsd - balance * basisUsd,
+    returnPct: targetUsd / basisUsd - 1,
+    changeUsd: valueUsd - balance * nowUsd,
+  };
+}
