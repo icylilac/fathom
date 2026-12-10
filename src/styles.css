@@ -1344,3 +1344,18 @@ button.refresh:hover:not(:disabled) {
   fill: var(--ground);
   font: 600 12px var(--mono);
 }
+/* The rail right of the plot: drag anywhere on it to set the what-if price. */
+.chart .rail {
+  fill: transparent;
+  cursor: ns-resize;
+  touch-action: none;
+}
+.chart .rail:hover,
+.chart .rail.dragging {
+  fill: rgba(169, 149, 196, 0.06);
+}
+.chart .rail:focus-visible {
+  outline: none;
+  stroke: var(--lilac);
+  stroke-width: 1;
+}
