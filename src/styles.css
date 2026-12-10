@@ -1580,3 +1580,11 @@ button.refresh:hover:not(:disabled) {
   visibility: visible;
   opacity: 1;
 }
+/* Table headers wrap their term cards to the right edge when they'd run off the table. */
+.walls-table th:nth-last-child(-n + 3) .term-card {
+  left: auto;
+  right: 0;
+}
+.walls-table th .term-card {
+  font-weight: 400;
+}
