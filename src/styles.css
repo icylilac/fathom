@@ -1642,3 +1642,18 @@ footer a {
 .chart .what-if .what-if-level {
   font: 500 11px Inter, system-ui, sans-serif;
 }
+@media (max-width: 640px) {
+  .what-if-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .jumps button.size {
+    font-size: 12px;
+  }
+  .chart .rail-hint {
+    font-size: 16px;
+  }
+  .cost-curve text {
+    font-size: 16px;
+  }
+}
