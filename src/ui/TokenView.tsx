@@ -20,7 +20,7 @@ import { standView } from './standView.ts';
 import { Term } from './Term.tsx';
 import { UpdatedAgo } from './UpdatedAgo.tsx';
 import { WatchButton } from './WatchButton.tsx';
-import { watchStore } from '../watch/useWatchlist.ts';
+import { useWatched, watchStore } from '../watch/useWatchlist.ts';
 import { whatIfJumps } from './whatIf.ts';
 import { WhatIfPanel } from './WhatIfPanel.tsx';
 import { readAt as readWhatIf, replaceAt } from './whatIfUrl.ts';
@@ -130,7 +130,9 @@ function Ready({ analysis: a, readAt, onRefresh, pools, onPoolsRetry }: ReadyPro
   const candles = useMemo(() => candlesInRange(a.candles, range), [a.candles, range]);
   const snaps = whatIfJumps(a.token.priceUsd, w.priceUsd, a.walls, youBasis).map((j) => ({ priceUsd: j.priceUsd, label: j.label }));
   const banner = coverageBanner(a);
+  const watched = useWatched(a.token.address);
   useEffect(() => {
+    if (!watched) return;
     // A watched token remembers this read, for the watchlist's "vs avg entry" and its alerts.
     const next = a.walls.find((x) => x.distance > 0);
     watchStore().noteRead(a.token.address, {
@@ -139,7 +141,7 @@ function Ready({ analysis: a, readAt, onRefresh, pools, onPoolsRetry }: ReadyPro
       nextWallUsd: next?.priceUsd ?? null,
       underwaterPct: a.waterline.underwaterPct,
     });
-  }, [a, readAt]);
+  }, [a, readAt, watched]);
   useEffect(() => {
     const before = document.title;
     document.title = `${a.token.symbol}: holders' avg entry and breakeven walls · Fathom`;
