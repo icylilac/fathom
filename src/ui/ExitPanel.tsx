@@ -10,6 +10,7 @@ import type { PoolQuote, Side } from '../exit/quote.ts';
 import { CostCurve } from './CostCurve.tsx';
 import { finePct, usd, usdShort } from './format.ts';
 import { Skeleton } from './Skeleton.tsx';
+import { Term } from './Term.tsx';
 import { toneClass, withArrow } from './tone.ts';
 import { readExit, replaceExit } from './exitUrl.ts';
 import { shareOfPosition, sizeToSlider, sliderMax, SLIDER_STEPS, snapSize } from './sizeSlider.ts';
@@ -51,7 +52,9 @@ export function ExitPanel({ symbol, priceUsd, state, onRetry, positionUsd, basis
   return (
     <section className="exit" id="exit" aria-labelledby="exit-title">
       <div className="exit-head">
-        <h3 id="exit-title">The cheapest {side === 'sell' ? 'exit' : 'entry'}</h3>
+        <h3 id="exit-title">
+          <Term slug="cheapest-exit">The cheapest {side === 'sell' ? 'exit' : 'entry'}</Term>
+        </h3>
         <div className="toggle" role="group" aria-label="Sell or buy">
           {(['sell', 'buy'] as const).map((s) => (
             <button key={s} type="button" aria-pressed={side === s} onClick={() => update({ side: s })}>
@@ -184,9 +187,13 @@ function ExitBody({ plan, symbol, basisUsd }: { plan: NonNullable<ReturnType<typ
                 <th scope="col">Pool</th>
                 <th scope="col">Pool price</th>
                 <th scope="col">Fee</th>
-                <th scope="col">Price impact</th>
+                <th scope="col">
+                  <Term slug="price-impact" />
+                </th>
                 <th scope="col">You get</th>
-                <th scope="col">All in</th>
+                <th scope="col">
+                  <Term slug="all-in-cost" />
+                </th>
                 <th scope="col">Reserves</th>
                 <th scope="col">Takes before 2% impact</th>
               </tr>
