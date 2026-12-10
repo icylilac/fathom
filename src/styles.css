@@ -1535,3 +1535,48 @@ button.refresh:hover:not(:disabled) {
   fill: var(--muted);
   font: 11px var(--mono);
 }
+/* Glossary terms: a dotted underline and a card on hover, focus or tap. */
+.term {
+  position: relative;
+  display: inline;
+}
+.term-word {
+  text-decoration: underline dotted rgba(203, 191, 211, 0.6);
+  text-underline-offset: 3px;
+  cursor: help;
+}
+.term-word:focus-visible {
+  outline: 1px solid var(--lilac);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+.term-card {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 6px);
+  z-index: 30;
+  width: max-content;
+  max-width: 280px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: var(--border);
+  background: var(--glass-strong);
+  backdrop-filter: blur(12px);
+  color: var(--ink);
+  font:
+    400 13px/1.45 Inter,
+    system-ui,
+    sans-serif;
+  letter-spacing: 0;
+  text-align: left;
+  text-transform: none;
+  white-space: normal;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.term:hover .term-card,
+.term:focus-within .term-card {
+  visibility: visible;
+  opacity: 1;
+}
