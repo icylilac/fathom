@@ -35,9 +35,7 @@ export function MySnapshots({ mint, signer, current }: { mint: string; signer: s
       {state.status === 'loading' && <span className="sk sk-line" aria-label="Reading recent transactions" />}
       {state.status === 'error' && <p className="note">Couldn&apos;t read this wallet&apos;s recent transactions from Solana just now.</p>}
       {state.status === 'ready' && list.length === 0 && (
-        <p className="note">
-          None in {yours ? 'your' : 'its'} last 100 transactions. Save one from the token view to start a record.
-        </p>
+        <p className="note">None in {yours ? 'your' : 'its'} last 100 transactions. Save one from the token view to start a record.</p>
       )}
       {list.length > 0 && (
         <table className="walls-table">

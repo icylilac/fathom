@@ -76,7 +76,9 @@ export function WatchlistView({ children }: { children?: ReactNode }) {
                       </td>
                       <td>{r.priceUsd === null ? <span className="sk sk-cell" aria-label="Reading" /> : usd(r.priceUsd)}</td>
                       <td className={toneClass(r.sinceAdded)}>{withArrow(signedPct(r.sinceAdded), r.sinceAdded)}</td>
-                      <td className={toneClass(r.vsAvgEntry)}>{w.last ? withArrow(signedPct(r.vsAvgEntry), r.vsAvgEntry) : <span className="muted">Open it once</span>}</td>
+                      <td className={toneClass(r.vsAvgEntry)}>
+                        {w.last ? withArrow(signedPct(r.vsAvgEntry), r.vsAvgEntry) : <span className="muted">Open it once</span>}
+                      </td>
                       <td>{r.toNextWall === null ? <span className="muted">{w.last ? 'None ahead' : 'n/a'}</span> : finePct(r.toNextWall)}</td>
                       <td className="muted">{w.last ? ago(w.last.at) : 'Never'}</td>
                       <td>

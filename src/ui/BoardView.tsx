@@ -10,7 +10,20 @@ import type { BoardRow } from '../board/row.ts';
 import { boardSummary } from '../board/summary.ts';
 import { DURATIONS } from '../board/trending.ts';
 import { readBoardQuery, replaceBoardQuery, tokenHref, type BoardQuery } from './boardUrl.ts';
-import { AGE_LABELS, AGES, CAP_LABELS, CAPS, coverageLabel, filtersActive, headline, NO_FILTERS, passesFilters, poolAge, windowLabel, type BoardFilters } from './boardView.ts';
+import {
+  AGE_LABELS,
+  AGES,
+  CAP_LABELS,
+  CAPS,
+  coverageLabel,
+  filtersActive,
+  headline,
+  NO_FILTERS,
+  passesFilters,
+  poolAge,
+  windowLabel,
+  type BoardFilters,
+} from './boardView.ts';
 import { ago, finePct, pct, signedPct, usd } from './format.ts';
 import { toneClass, withArrow } from './tone.ts';
 import { Skeleton } from './Skeleton.tsx';
@@ -311,9 +324,7 @@ const CHANGE_MARK: Record<BoardChange['kind'], string> = { wall: '◆', new: '+'
 function ChangeFeed({ feed }: { feed: { changes: BoardChange[]; since: number | null } }) {
   return (
     <section className="change-feed" aria-labelledby="changes-title">
-      <h3 id="changes-title">
-        What changed{feed.since !== null && <span className="muted"> since your last look, {ago(feed.since)}</span>}
-      </h3>
+      <h3 id="changes-title">What changed{feed.since !== null && <span className="muted"> since your last look, {ago(feed.since)}</span>}</h3>
       {feed.since === null ? (
         <p className="note">This is your first look at this window. Next time, this shows what moved since.</p>
       ) : feed.changes.length === 0 ? (

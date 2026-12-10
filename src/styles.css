@@ -1930,7 +1930,10 @@ body:has(.tape) [id] {
     sans-serif;
 }
 .change-feed h3 .muted {
-  font: 400 13px Inter, system-ui, sans-serif;
+  font:
+    400 13px Inter,
+    system-ui,
+    sans-serif;
 }
 .change-feed ul {
   margin: 10px 0 0;

@@ -16,7 +16,13 @@ import { toneClass, withArrow } from './tone.ts';
 import { UpdatedAgo } from './UpdatedAgo.tsx';
 import { openWalletPicker } from './walletPicker.ts';
 
-const SOURCE: Record<string, string> = { holder: 'CoinGecko holders', trader: 'CoinGecko traders', tape: 'trade tape', rpc: 'your transactions', manual: 'typed in' };
+const SOURCE: Record<string, string> = {
+  holder: 'CoinGecko holders',
+  trader: 'CoinGecko traders',
+  tape: 'trade tape',
+  rpc: 'your transactions',
+  manual: 'typed in',
+};
 
 export function PortfolioView() {
   const [chosen] = useChosenWallet();
@@ -62,7 +68,16 @@ export function PortfolioView() {
         </div>
       )}
 
-      {state.status === 'listing' && <Skeleton label="Reading the wallet's tokens and their prices" progress={10} shapes={[['cards', 3], ['rows', 5]]} />}
+      {state.status === 'listing' && (
+        <Skeleton
+          label="Reading the wallet's tokens and their prices"
+          progress={10}
+          shapes={[
+            ['cards', 3],
+            ['rows', 5],
+          ]}
+        />
+      )}
       {state.status === 'error' && (
         <div className="error" role="alert">
           {state.message}{' '}
@@ -85,7 +100,9 @@ export function PortfolioView() {
             <div className="card">
               <div className="label">P/L on the top {state.split.top.length}</div>
               <div className={`value ${toneClass(totals.unrealizedUsd, 0.005)}`}>
-                {totals.known ? withArrow(`${totals.unrealizedUsd >= 0 ? '+' : '−'}${usdShort(Math.abs(totals.unrealizedUsd))}`, totals.unrealizedUsd, 0.005) : 'n/a'}
+                {totals.known
+                  ? withArrow(`${totals.unrealizedUsd >= 0 ? '+' : '−'}${usdShort(Math.abs(totals.unrealizedUsd))}`, totals.unrealizedUsd, 0.005)
+                  : 'n/a'}
               </div>
               <div className="sub">
                 Against what you paid, where it&apos;s known ({totals.known} of {ready.length})
@@ -126,7 +143,13 @@ export function PortfolioView() {
               </thead>
               <tbody>
                 {state.split.top.map((h) => (
-                  <PortfolioLine key={h.mint} symbol={h.token?.symbol ?? h.mint.slice(0, 4)} mint={h.mint} valueUsd={h.valueUsd} state={state.rows.get(h.mint)} />
+                  <PortfolioLine
+                    key={h.mint}
+                    symbol={h.token?.symbol ?? h.mint.slice(0, 4)}
+                    mint={h.mint}
+                    valueUsd={h.valueUsd}
+                    state={state.rows.get(h.mint)}
+                  />
                 ))}
               </tbody>
             </table>
@@ -140,8 +163,8 @@ export function PortfolioView() {
               <ul>
                 {state.split.rest.map((h) => (
                   <li key={h.mint}>
-                    <a href={`/?mint=${h.mint}&view=waterline`}>{h.token?.symbol ?? shortAddress(h.mint)}</a>: <span className="num">{compact(h.amount)}</span>, about{' '}
-                    <span className="num">{usd(h.valueUsd)}</span>
+                    <a href={`/?mint=${h.mint}&view=waterline`}>{h.token?.symbol ?? shortAddress(h.mint)}</a>: <span className="num">{compact(h.amount)}</span>,
+                    about <span className="num">{usd(h.valueUsd)}</span>
                   </li>
                 ))}
               </ul>
@@ -183,7 +206,9 @@ function PortfolioLine({ symbol, mint, valueUsd, state }: { symbol: string; mint
         </a>
       </td>
       <td>{usd(r.valueUsd)}</td>
-      <td title={r.source ? `From ${SOURCE[r.source] ?? r.source}` : 'No buy price found'}>{r.avgBuyUsd === null ? <span className="muted">Unknown</span> : usd(r.avgBuyUsd)}</td>
+      <td title={r.source ? `From ${SOURCE[r.source] ?? r.source}` : 'No buy price found'}>
+        {r.avgBuyUsd === null ? <span className="muted">Unknown</span> : usd(r.avgBuyUsd)}
+      </td>
       <td className={toneClass(r.returnPct)}>{r.returnPct === null ? 'n/a' : withArrow(signedPct(r.returnPct), r.returnPct)}</td>
       <td>{pct(r.boughtLowerThanPct)}</td>
       <td className={toneClass(r.gap)}>{withArrow(signedPct(r.gap), r.gap)}</td>

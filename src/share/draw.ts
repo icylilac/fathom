@@ -1,7 +1,16 @@
 /** Draws the share card on a canvas: the night-desk ground, the token, its price and three stats. */
 import { CARD_H, CARD_W, fitTitle, type CardModel } from './card.ts';
 
-const C = { ground: '#120a16', panel: 'rgba(42, 26, 48, 0.9)', line: 'rgba(203, 191, 211, 0.18)', ink: '#ffffff', muted: '#cbbfd3', mint: '#5eead4', rose: '#ff8fa3', lilac: '#a995c4' };
+const C = {
+  ground: '#120a16',
+  panel: 'rgba(42, 26, 48, 0.9)',
+  line: 'rgba(203, 191, 211, 0.18)',
+  ink: '#ffffff',
+  muted: '#cbbfd3',
+  mint: '#5eead4',
+  rose: '#ff8fa3',
+  lilac: '#a995c4',
+};
 const SANS = '"Inter Tight", Inter, system-ui, sans-serif';
 const MONO = '"JetBrains Mono", ui-monospace, Consolas, monospace';
 

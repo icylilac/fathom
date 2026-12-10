@@ -27,4 +27,3 @@ export function watchRows(list: readonly Watched[], tokens: ReadonlyMap<string, 
     };
   });
 }
-
