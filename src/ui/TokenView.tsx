@@ -9,6 +9,7 @@ import { compact, pct, signedPct, usd } from './format.ts';
 import { Change } from './Change.tsx';
 import { ExitPanel } from './ExitPanel.tsx';
 import { positionSizeUsd } from './exitView.ts';
+import { candlesInRange, CHART_RANGES, type ChartRange } from './chartModel.ts';
 import { coverageBanner, dataNotes } from './notes.ts';
 import { PriceChart } from './PriceChart.tsx';
 import { Skeleton } from './Skeleton.tsx';
@@ -121,6 +122,8 @@ function Ready({ analysis: a, readAt, onRefresh, pools, onPoolsRetry }: ReadyPro
   };
   const youBasis = view && !view.empty && view.position.avgBuyUsd !== null && view.position.avgBuyUsd > 0 ? view.position.avgBuyUsd : null;
   const you = useMemo(() => (view && youBasis !== null ? { balance: view.position.balance, basisUsd: youBasis } : null), [view, youBasis]);
+  const [range, setRange] = useState<ChartRange>('30d');
+  const candles = useMemo(() => candlesInRange(a.candles, range), [a.candles, range]);
   const snaps = whatIfJumps(a.token.priceUsd, w.priceUsd, a.walls, youBasis).map((j) => ({ priceUsd: j.priceUsd, label: j.label }));
   const banner = coverageBanner(a);
   useEffect(() => {
@@ -202,8 +205,18 @@ function Ready({ analysis: a, readAt, onRefresh, pools, onPoolsRetry }: ReadyPro
       </section>
 
       <div className="chart-card">
+        <div className="chart-head">
+          <div className="toggle" role="group" aria-label="Chart range">
+            {CHART_RANGES.map((r) => (
+              <button key={r} type="button" aria-pressed={range === r} onClick={() => setRange(r)}>
+                {r.toUpperCase()}
+              </button>
+            ))}
+          </div>
+        </div>
         <PriceChart
-          candles={a.candles}
+          days={range === '7d' ? 7 : 30}
+          candles={candles}
           priceUsd={a.token.priceUsd}
           waterlineUsd={w.priceUsd}
           walls={a.walls}

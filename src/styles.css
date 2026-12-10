@@ -1414,3 +1414,11 @@ button.refresh:hover:not(:disabled) {
 .what-if-panel .note {
   margin-top: 10px;
 }
+.chart-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}

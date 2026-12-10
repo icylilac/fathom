@@ -25,6 +25,8 @@ export interface PriceChartProps {
   onWhatIf?: (priceUsd: number | null) => void;
   /** Levels the handle snaps to when dragged close. */
   snaps?: readonly SnapTarget[];
+  /** How many days the candles cover, for the chart's label. Default 30. */
+  days?: number;
 }
 
 const W = 960;
@@ -33,7 +35,7 @@ const PLOT = { left: 12, right: 760, top: 20, bottom: 388 };
 const PROFILE = { left: 772, right: 846 };
 const AXIS_X = 912;
 
-export function PriceChart({ candles, priceUsd, waterlineUsd, walls, profile = [], youUsd = null, whatIfUsd = null, onWhatIf, snaps = [] }: PriceChartProps) {
+export function PriceChart({ candles, priceUsd, waterlineUsd, walls, profile = [], youUsd = null, whatIfUsd = null, onWhatIf, snaps = [], days = 30 }: PriceChartProps) {
   const [hover, setHover] = useState<number | null>(null);
   const [dragging, setDragging] = useState(false);
   const domain = priceDomain({ candles, priceUsd, waterlineUsd, walls, youUsd });
@@ -114,7 +116,7 @@ export function PriceChart({ candles, priceUsd, waterlineUsd, walls, profile = [
   );
 
   return (
-    <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Price over the last 30 days">
+    <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Price over the last ${days} days`}>
       <g className="grid">
         {y.ticks(5).map((v) => (
           <g key={v}>
