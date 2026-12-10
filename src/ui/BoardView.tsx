@@ -15,6 +15,7 @@ import { toneClass, withArrow } from './tone.ts';
 import { Skeleton } from './Skeleton.tsx';
 import { Term } from './Term.tsx';
 import { UpdatedAgo } from './UpdatedAgo.tsx';
+import { WatchButton } from './WatchButton.tsx';
 import { boardProgress, useBoard } from './useBoard.ts';
 
 export function BoardView() {
@@ -212,7 +213,10 @@ function Row({ row: r, place }: { row: BoardRow; place: number }) {
     <tr className={thin ? 'board-thin' : undefined}>
       <td className="muted">{place}</td>
       <td>
-        <TokenCell entry={r} />
+        <span className="board-token-cell">
+          <TokenCell entry={r} />
+          <WatchButton compact token={{ mint: r.token.mint, symbol: r.token.symbol, name: r.token.name, image: r.token.image, priceUsd: r.priceUsd }} />
+        </span>
       </td>
       <td>
         <span className="board-under">
