@@ -14,6 +14,9 @@ import { candlesInRange, CHART_RANGES, type ChartRange } from './chartModel.ts';
 import { coverageBanner, dataNotes } from './notes.ts';
 import { PriceChart } from './PriceChart.tsx';
 import { SectionBar } from './SectionBar.tsx';
+import { ShareCard } from './ShareCard.tsx';
+import { postText } from '../share/card.ts';
+import { tone } from './tone.ts';
 import { Skeleton } from './Skeleton.tsx';
 import { SnapshotPanel } from './SnapshotPanel.tsx';
 import { StandPanel } from './StandPanel.tsx';
@@ -158,6 +161,24 @@ function Ready({ analysis: a, readAt, onRefresh, pools, onPoolsRetry }: ReadyPro
             {a.token.name} <span className="symbol">{a.token.symbol}</span>
           </h2>
           <WatchButton token={{ mint: a.token.address, symbol: a.token.symbol, name: a.token.name, image: a.token.image, priceUsd: a.token.priceUsd }} />
+          <div className="token-share">
+            <ShareCard
+              text={postText(a.token.symbol, pct(w.underwaterPct), usd(w.priceUsd))}
+              model={{
+                eyebrow: "Holders' avg entry · Solana",
+                title: a.token.name,
+                symbol: a.token.symbol,
+                price: usd(a.token.priceUsd),
+                stats: [
+                  { label: 'Avg entry', value: usd(w.priceUsd), tone: null },
+                  { label: 'Underwater', value: pct(w.underwaterPct), tone: (w.underwaterPct ?? 0) >= 50 ? 'down' : 'up' },
+                  { label: 'Vs avg entry', value: signedPct(w.gap), tone: tone(w.gap) === 'up' ? 'up' : tone(w.gap) === 'down' ? 'down' : null },
+                ],
+                line: nearest ? `Next breakeven wall ${usd(nearest.priceUsd)}, ${signedPct(nearest.distance)} away.` : 'No breakeven wall above the price.',
+                url: `${window.location.origin}/?mint=${a.token.address}&view=waterline`,
+              }}
+            />
+          </div>
         </div>
         <div className="token-price">
           <div className="price">{usd(a.token.priceUsd)}</div>
