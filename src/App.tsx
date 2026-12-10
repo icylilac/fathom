@@ -14,6 +14,7 @@ import { TokenView } from './ui/TokenView.tsx';
 import { TopBar } from './ui/TopBar.tsx';
 import { VerifyHome } from './ui/VerifyHome.tsx';
 import { VerifyView } from './ui/VerifyView.tsx';
+import { isWatchlistPath, WatchlistView } from './ui/WatchlistView.tsx';
 
 const PRESETS = [
   { label: 'USELESS', mint: 'Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk' },
@@ -64,6 +65,15 @@ export function App() {
         <TopBar page="verify" />
         <VerifyHome />
         <Footer>Recorded on Solana</Footer>
+      </div>
+    );
+  }
+  if (isWatchlistPath(window.location.pathname)) {
+    return (
+      <div className="wrap">
+        <TopBar page="watchlist" />
+        <WatchlistView />
+        <Footer>Data by CoinGecko API</Footer>
       </div>
     );
   }

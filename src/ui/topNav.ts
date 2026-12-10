@@ -1,7 +1,7 @@
 /** The main sections in the top bar, and which page lights up each one. */
 import { BOARD_PATH } from './boardUrl.ts';
 
-export type Page = 'home' | 'board' | 'token' | 'verify' | 'glossary';
+export type Page = 'home' | 'board' | 'token' | 'verify' | 'glossary' | 'watchlist';
 
 interface NavItem {
   label: string;
@@ -9,11 +9,11 @@ interface NavItem {
   pages: readonly Page[];
 }
 
-/** Watchlist and Portfolio are on the roadmap: shown, marked "soon", not yet linked. */
+/** Portfolio is on the roadmap: shown, marked "soon", not yet linked. */
 export const NAV: readonly NavItem[] = [
   { label: 'Check', href: '/', pages: ['home', 'token'] },
   { label: 'Underwater Board', href: BOARD_PATH, pages: ['board'] },
-  { label: 'Watchlist', href: null, pages: [] },
+  { label: 'Watchlist', href: '/watchlist', pages: ['watchlist'] },
   { label: 'Portfolio', href: null, pages: [] },
   { label: 'Verify', href: '/verify', pages: ['verify'] },
 ];
