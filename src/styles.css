@@ -1684,3 +1684,9 @@ button.watch.compact {
   border: none;
   font-size: 16px;
 }
+.token-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}

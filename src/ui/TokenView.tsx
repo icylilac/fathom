@@ -19,6 +19,8 @@ import { StandPanel } from './StandPanel.tsx';
 import { standView } from './standView.ts';
 import { Term } from './Term.tsx';
 import { UpdatedAgo } from './UpdatedAgo.tsx';
+import { WatchButton } from './WatchButton.tsx';
+import { watchStore } from '../watch/useWatchlist.ts';
 import { whatIfJumps } from './whatIf.ts';
 import { WhatIfPanel } from './WhatIfPanel.tsx';
 import { readAt as readWhatIf, replaceAt } from './whatIfUrl.ts';
@@ -129,6 +131,16 @@ function Ready({ analysis: a, readAt, onRefresh, pools, onPoolsRetry }: ReadyPro
   const snaps = whatIfJumps(a.token.priceUsd, w.priceUsd, a.walls, youBasis).map((j) => ({ priceUsd: j.priceUsd, label: j.label }));
   const banner = coverageBanner(a);
   useEffect(() => {
+    // A watched token remembers this read, for the watchlist's "vs avg entry" and its alerts.
+    const next = a.walls.find((x) => x.distance > 0);
+    watchStore().noteRead(a.token.address, {
+      at: readAt,
+      avgEntryUsd: a.waterline.priceUsd,
+      nextWallUsd: next?.priceUsd ?? null,
+      underwaterPct: a.waterline.underwaterPct,
+    });
+  }, [a, readAt]);
+  useEffect(() => {
     const before = document.title;
     document.title = `${a.token.symbol}: holders' avg entry and breakeven walls · Fathom`;
     return () => {
@@ -138,9 +150,12 @@ function Ready({ analysis: a, readAt, onRefresh, pools, onPoolsRetry }: ReadyPro
   return (
     <>
       <header className="token-head">
-        <h2>
-          {a.token.name} <span className="symbol">{a.token.symbol}</span>
-        </h2>
+        <div className="token-title">
+          <h2>
+            {a.token.name} <span className="symbol">{a.token.symbol}</span>
+          </h2>
+          <WatchButton token={{ mint: a.token.address, symbol: a.token.symbol, name: a.token.name, image: a.token.image, priceUsd: a.token.priceUsd }} />
+        </div>
         <div className="token-price">
           <div className="price">{usd(a.token.priceUsd)}</div>
           <UpdatedAgo at={readAt} onRefresh={onRefresh} />
