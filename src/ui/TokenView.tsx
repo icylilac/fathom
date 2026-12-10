@@ -17,6 +17,7 @@ import { Skeleton } from './Skeleton.tsx';
 import { SnapshotPanel } from './SnapshotPanel.tsx';
 import { StandPanel } from './StandPanel.tsx';
 import { standView } from './standView.ts';
+import { Term } from './Term.tsx';
 import { UpdatedAgo } from './UpdatedAgo.tsx';
 import { whatIfJumps } from './whatIf.ts';
 import { WhatIfPanel } from './WhatIfPanel.tsx';
@@ -185,7 +186,9 @@ function Ready({ analysis: a, readAt, onRefresh, pools, onPoolsRetry }: ReadyPro
         </div>
         <aside className="grid token-rail" aria-label="Key numbers">
           <div className="card">
-            <div className="label">Holders&apos; avg entry</div>
+            <div className="label">
+              <Term slug="avg-entry">Holders&apos; avg entry</Term>
+            </div>
             <div className="value">{usd(w.priceUsd)}</div>
             <div className="sub">
               {w.gap === null ? (
@@ -198,19 +201,25 @@ function Ready({ analysis: a, readAt, onRefresh, pools, onPoolsRetry }: ReadyPro
             </div>
           </div>
           <div className="card">
-            <div className="label">Underwater</div>
+            <div className="label">
+              <Term slug="underwater" />
+            </div>
             <div className="value">{pct(w.underwaterPct)}</div>
             <div className="sub">of priced supply; at least {pct(w.underwaterSupplyPct)} of all supply</div>
           </div>
           <div className="card">
-            <div className="label">Nearest breakeven wall</div>
+            <div className="label">
+              <Term slug="breakeven-wall">Nearest breakeven wall</Term>
+            </div>
             <div className="value">{nearest ? usd(nearest.priceUsd) : 'None'}</div>
             <div className="sub">
               {nearest ? `${signedPct(nearest.distance)} away, ${pct(nearest.share * 100)} of underwater supply` : 'No cluster of underwater holders'}
             </div>
           </div>
           <div className="card">
-            <div className="label">Supply with a known buy price</div>
+            <div className="label">
+              <Term slug="coverage">Supply with a known buy price</Term>
+            </div>
             <div className="value">{pct(a.coverage.knownPct)}</div>
             <div className="meter" aria-hidden="true">
               <span style={{ width: `${Math.min(100, a.coverage.knownPct ?? 0)}%` }} />
@@ -222,7 +231,9 @@ function Ready({ analysis: a, readAt, onRefresh, pools, onPoolsRetry }: ReadyPro
 
       <section className="stand" id="stand" aria-labelledby="stand-title">
         <div className="stand-head">
-          <h3 id="stand-title">Where you stand</h3>
+          <h3 id="stand-title">
+            <Term slug="where-you-stand" />
+          </h3>
         </div>
         {!chosen && (
           <p className="note">
