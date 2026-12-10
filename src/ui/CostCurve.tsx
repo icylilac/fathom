@@ -10,8 +10,8 @@ import { finePct } from './format.ts';
 import { linearScale, logScale } from './scale.ts';
 import { MIN_SIZE_USD } from './sizeSlider.ts';
 
-const W = 600;
-const H = 84;
+const W = 1100;
+const H = 90;
 const PAD = { left: 8, right: 8, top: 14, bottom: 16 };
 
 export interface CostCurveProps {

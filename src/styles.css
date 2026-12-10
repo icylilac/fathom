@@ -1516,7 +1516,8 @@ button.refresh:hover:not(:disabled) {
   display: block;
   width: 100%;
   height: auto;
-  margin-top: 6px;
+  max-height: 96px;
+  margin-top: 10px;
 }
 .cost-curve path {
   fill: none;
