@@ -1879,3 +1879,39 @@ body:has(.tape) [id] {
 .board-filters {
   margin-top: 8px;
 }
+/* Leaderboard: numbered places, the top three lit, rows that light up on hover. */
+.board-table .place {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  color: var(--muted);
+  font-size: 13px;
+}
+.board-table tr.podium .place {
+  color: var(--ground);
+  font-weight: 700;
+}
+.board-table tr.podium-1 .place {
+  background: #ffd666;
+  box-shadow: 0 0 12px rgba(255, 214, 102, 0.5);
+}
+.board-table tr.podium-2 .place {
+  background: #d9d2e0;
+}
+.board-table tr.podium-3 .place {
+  background: #e0a985;
+}
+.board-table tr.podium td {
+  background: rgba(255, 143, 163, 0.04);
+}
+.board-table tr.podium-1 .board-symbol {
+  font-size: 1.08em;
+}
+.board-table tbody tr:hover td {
+  background: rgba(169, 149, 196, 0.07);
+}
+.board-table .board-under .strength {
+  height: 8px;
+}

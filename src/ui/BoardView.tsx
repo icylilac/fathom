@@ -257,8 +257,10 @@ function Row({ row: r, place }: { row: BoardRow; place: number }) {
   const thin = r.confidence === 'low';
   const change = r.token.change.h24;
   return (
-    <tr className={thin ? 'board-thin' : undefined}>
-      <td className="muted">{place}</td>
+    <tr className={[thin ? 'board-thin' : '', !thin && place <= 3 ? `podium podium-${place}` : ''].filter(Boolean).join(' ') || undefined}>
+      <td>
+        <span className="place num">{place}</span>
+      </td>
       <td>
         <span className="board-token-cell">
           <TokenCell entry={r} />
