@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Position } from '../basis/types.ts';
-import { underwaterAt } from './whatIf.ts';
+import { underwaterAt, wallsPassed } from './whatIf.ts';
 
 const pos = (amount: number, avgBuyUsd: number | null): Position => ({
   wallet: `w${amount}-${avgBuyUsd}`,
@@ -28,5 +28,27 @@ describe('underwaterAt', () => {
   it('is null when nothing is priced', () => {
     expect(underwaterAt([pos(5, null)], 1)).toBeNull();
     expect(underwaterAt([], 1)).toBeNull();
+  });
+});
+
+describe('wallsPassed', () => {
+  const walls = [
+    { priceUsd: 2, share: 0.3 },
+    { priceUsd: 3, share: 0.2 },
+    { priceUsd: 6, share: 0.1 },
+  ];
+
+  it('lists the walls a rally goes through, and the ones still ahead', () => {
+    const r = wallsPassed(walls, 1, 3);
+    expect(r.crossed.map((w) => w.priceUsd)).toEqual([2, 3]);
+    expect(r.left.map((w) => w.priceUsd)).toEqual([6]);
+    expect(r.crossedShare).toBeCloseTo(0.5);
+  });
+
+  it('crosses nothing on the way down, and keeps every wall ahead', () => {
+    const r = wallsPassed(walls, 1, 0.5);
+    expect(r.crossed).toEqual([]);
+    expect(r.left).toHaveLength(3);
+    expect(r.crossedShare).toBe(0);
   });
 });
