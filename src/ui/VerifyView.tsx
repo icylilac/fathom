@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import type { Verification } from '../snapshot/verify.ts';
 import { shortAddress } from '../solana/address.ts';
 import { pct, shortDate, usd } from './format.ts';
+import { MySnapshots } from './MySnapshots.tsx';
 import { Skeleton } from './Skeleton.tsx';
 import { Change } from './Change.tsx';
 import { explorerAddress, explorerTx } from './snapshotView.ts';
@@ -251,6 +252,8 @@ function Snapshot({ signature, v }: { signature: string; v: Found }) {
           </li>
         ))}
       </ul>
+
+      <MySnapshots mint={s.mint} signer={v.signer} current={signature} />
 
       <div className="table-card">
         <h3>The memo</h3>
