@@ -1359,3 +1359,58 @@ button.refresh:hover:not(:disabled) {
   stroke: var(--lilac);
   stroke-width: 1;
 }
+/* What if: the readout under the chart. */
+.what-if-panel {
+  margin-top: 14px;
+  padding: 16px 18px;
+  border-radius: var(--radius);
+  background: var(--panel);
+  border: var(--border);
+  backdrop-filter: blur(10px);
+}
+.what-if-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.what-if-head h3 {
+  margin: 0;
+  font:
+    600 18px 'Inter Tight',
+    sans-serif;
+}
+.jumps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.jumps button.size {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: var(--border);
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  cursor: pointer;
+}
+.jumps button.size[aria-pressed='true'] {
+  border-color: var(--lilac);
+  color: var(--ink);
+  background: rgba(169, 149, 196, 0.14);
+}
+.what-if-lines {
+  margin: 12px 0 0;
+  padding-left: 18px;
+}
+.what-if-lines li + li {
+  margin-top: 4px;
+}
+.what-if-you {
+  margin: 10px 0 0;
+}
+.what-if-panel .note {
+  margin-top: 10px;
+}
