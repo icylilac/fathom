@@ -1588,3 +1588,46 @@ button.refresh:hover:not(:disabled) {
 .walls-table th .term-card {
   font-weight: 400;
 }
+/* Glossary page */
+.glossary-index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+.glossary-index a {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: var(--border);
+  color: var(--muted);
+  font-size: 13px;
+  text-decoration: none;
+}
+.glossary-list {
+  display: grid;
+  gap: 12px;
+  margin: 24px 0 0;
+}
+.glossary-entry {
+  padding: 16px 18px;
+  border-radius: var(--radius);
+  background: var(--panel);
+  border: var(--border);
+  scroll-margin-top: 80px;
+}
+.glossary-entry:target {
+  border-color: var(--lilac);
+}
+.glossary-entry dt {
+  font:
+    600 18px 'Inter Tight',
+    sans-serif;
+}
+.glossary-entry dd {
+  margin: 6px 0 0;
+  color: var(--muted);
+}
+.glossary-entry dd strong {
+  color: var(--ink);
+  font-weight: 500;
+}

@@ -6,6 +6,8 @@ import type { TokenInfo, TokenMarket } from './cg/types.ts';
 import { BoardView } from './ui/BoardView.tsx';
 import { BOARD_PATH, cameFromBoard, isBoardPath } from './ui/boardUrl.ts';
 import { usd } from './ui/format.ts';
+import { isGlossaryPath } from './ui/glossary.ts';
+import { GlossaryView } from './ui/GlossaryView.tsx';
 import { isVerifyHome, readVerifyPath } from './ui/snapshotView.ts';
 import { TokenView } from './ui/TokenView.tsx';
 import { TopBar } from './ui/TopBar.tsx';
@@ -61,6 +63,15 @@ export function App() {
         <TopBar page="verify" />
         <VerifyHome />
         <footer>Recorded on Solana</footer>
+      </div>
+    );
+  }
+  if (isGlossaryPath(window.location.pathname)) {
+    return (
+      <div className="wrap">
+        <TopBar page="glossary" />
+        <GlossaryView />
+        <footer>Data by CoinGecko API · Recorded on Solana</footer>
       </div>
     );
   }
