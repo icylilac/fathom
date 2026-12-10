@@ -85,6 +85,8 @@ Every page shares **one bar along the top**: Check, the Underwater Board and Ver
 
 Paste any snapshot's signature or explorer link at [`/verify`](https://fathomsolana.xyz/verify) to open its public page.
 
+The token view is **built around the chart**, with the key numbers beside it and a sticky bar that jumps to each section. Switch the chart between 7 and 30 days. Then ask **what if**: drag the rail beside the chart to any price, or jump to the next wall, the avg entry or your breakeven, and Fathom recounts who would be underwater there, which walls the move crosses and what your position would be worth. The price goes into the link, so a "what if it got here" view can be shared. The exit's size is now **a slider** from $10 to $1m, with a curve under it showing how the all-in cost grows with size, so you can see where the pools run out of depth. Any underlined term opens a one-line definition, and every term has a fuller entry on [`/glossary`](https://fathomsolana.xyz/glossary). See [the token view](docs/token-view.md).
+
 How it works, briefly:
 
 - **Buy prices come from three places.** CoinGecko's top holders and top traders where it knows them, and Fathom's own replay of the token's recent trades for everyone else. Each number keeps its source.
@@ -108,7 +110,7 @@ One early finding shaped the plan: for most tokens, the largest holders' buy pri
 - [x] One-click snapshots on Solana, with a public verify page
 - [x] The Underwater Board: trending tokens ranked by how many holders are underwater
 - [x] One look across every page: the top bar, wallet chip, avg-entry wording and loading skeletons
-- [ ] A token view rebuilt around the chart, with a draggable "what if" price and an exit slider
+- [x] A token view rebuilt around the chart, with a draggable "what if" price, an exit slider and a glossary
 - [ ] Browser extension that shows the holders' avg entry on the sites you already use
 
 ## Built with
