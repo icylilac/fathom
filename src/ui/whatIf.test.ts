@@ -118,3 +118,13 @@ describe('whatIfJumps', () => {
     expect(whatIfJumps(1, null, [], null)).toEqual([]);
   });
 });
+
+describe('whatIfLines on the way down', () => {
+  it('says more holders would be underwater, and names no walls', () => {
+    const input = { positions: book, walls: [{ priceUsd: 2, share: 0.3 }], nowUsd: 1.5, avgEntryUsd: 3.1 };
+    const lines = whatIfLines(whatIf(input, 0.75), 'ABC');
+    expect(lines[0]).toBe('At $0.750, ABC would be −50% from here.');
+    expect(lines[1]).toBe('100% of the priced supply would be underwater, up from 90% today.');
+    expect(lines.some((l) => l.includes('wall'))).toBe(false);
+  });
+});
