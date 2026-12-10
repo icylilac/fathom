@@ -16,6 +16,9 @@ import { SnapshotPanel } from './SnapshotPanel.tsx';
 import { StandPanel } from './StandPanel.tsx';
 import { standView } from './standView.ts';
 import { UpdatedAgo } from './UpdatedAgo.tsx';
+import { whatIfJumps } from './whatIf.ts';
+import { WhatIfPanel } from './WhatIfPanel.tsx';
+import { readAt as readWhatIf, replaceAt } from './whatIfUrl.ts';
 import { useAnalysis } from './useAnalysis.ts';
 import { usePools, type PoolsState } from './usePools.ts';
 import { usePosition } from './usePosition.ts';
@@ -110,6 +113,15 @@ function Ready({ analysis: a, readAt, onRefresh, pools, onPoolsRetry }: ReadyPro
   const view = useMemo(() => (position.status === 'ready' ? standView(a, position.position, manualUsd) : null), [a, position, manualUsd]);
   const w = a.waterline;
   const nearest = a.walls[0];
+  // The what-if price lives in the link as at=, so a "what if it got here" view can be shared.
+  const [whatIfUsd, setWhatIfState] = useState<number | null>(() => readWhatIf(window.location.search));
+  const setWhatIf = (p: number | null) => {
+    setWhatIfState(p);
+    replaceAt(p);
+  };
+  const youBasis = view && !view.empty && view.position.avgBuyUsd !== null && view.position.avgBuyUsd > 0 ? view.position.avgBuyUsd : null;
+  const you = useMemo(() => (view && youBasis !== null ? { balance: view.position.balance, basisUsd: youBasis } : null), [view, youBasis]);
+  const snaps = whatIfJumps(a.token.priceUsd, w.priceUsd, a.walls, youBasis).map((j) => ({ priceUsd: j.priceUsd, label: j.label }));
   const banner = coverageBanner(a);
   useEffect(() => {
     const before = document.title;
@@ -197,8 +209,13 @@ function Ready({ analysis: a, readAt, onRefresh, pools, onPoolsRetry }: ReadyPro
           walls={a.walls}
           profile={a.profile}
           youUsd={view && !view.empty ? view.position.avgBuyUsd : null}
+          whatIfUsd={whatIfUsd}
+          onWhatIf={setWhatIf}
+          snaps={snaps}
         />
       </div>
+
+      <WhatIfPanel analysis={a} whatIfUsd={whatIfUsd} onWhatIf={setWhatIf} you={you} />
 
       <ExitPanel
         symbol={a.token.symbol}
