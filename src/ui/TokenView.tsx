@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { Analysis, Progress } from '../analysis/load.ts';
 import type { Wall } from '../basis/walls.ts';
 import { compact, pct, signedPct, usd } from './format.ts';
+import { AlertsPanel } from './AlertsPanel.tsx';
 import { Change } from './Change.tsx';
 import { ExitPanel } from './ExitPanel.tsx';
 import { positionSizeUsd } from './exitView.ts';
@@ -200,6 +201,14 @@ function Ready({ analysis: a, readAt, onRefresh, pools, onPoolsRetry }: ReadyPro
           </div>
 
           <WhatIfPanel analysis={a} whatIfUsd={whatIfUsd} onWhatIf={setWhatIf} you={you} />
+          <AlertsPanel
+            mint={a.token.address}
+            symbol={a.token.symbol}
+            priceUsd={a.token.priceUsd}
+            avgEntryUsd={w.priceUsd}
+            nextWallUsd={a.walls.find((x) => x.distance > 0)?.priceUsd ?? null}
+            youBasisUsd={youBasis}
+          />
         </div>
         <aside className="grid token-rail" aria-label="Key numbers">
           <div className="card">

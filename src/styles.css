@@ -1812,3 +1812,67 @@ body:has(.tape) [id] {
   font-size: 18px;
   cursor: pointer;
 }
+/* Alerts on the token view */
+.alerts-panel {
+  margin-top: 14px;
+  padding: 16px 18px;
+  border-radius: var(--radius);
+  background: var(--panel);
+  border: var(--border);
+  backdrop-filter: blur(10px);
+}
+.alerts-panel h3 {
+  margin: 0;
+  font:
+    600 18px 'Inter Tight',
+    sans-serif;
+}
+.alerts-panel .jumps {
+  margin-top: 12px;
+}
+.alert-custom {
+  display: flex;
+  gap: 6px;
+}
+.alert-custom input {
+  width: 130px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: var(--border);
+  background: transparent;
+  color: var(--ink);
+  font: 13px var(--mono);
+}
+.alert-list {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+.alert-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+.alert-list li > span:nth-child(2) {
+  flex: 1;
+}
+.alert-light {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--lilac);
+  box-shadow: 0 0 6px var(--lilac);
+}
+.alert-list li.fired .alert-light {
+  background: #ffd666;
+  box-shadow: 0 0 8px #ffd666;
+}
+.jumps button.size:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
