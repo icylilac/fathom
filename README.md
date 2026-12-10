@@ -98,6 +98,11 @@ The token view is **built around the chart**, with the key numbers beside it and
 
 Then **keep watching**. Star any token, or any row on the board, and it joins your [watchlist](https://fathomsolana.xyz/watchlist) and a ticker tape along the top of every page, with its price since you starred it and its gap to the avg entry. Set **alerts** on a token: when it crosses its next wall, reclaims the avg entry, hits your breakeven, or reaches any price you pick. Fathom checks every minute while a tab is open and tells you with a browser notification. The board gains filters (pool age, market cap, near a wall, good coverage only), leaderboard styling, and a **What changed** feed that compares this read with your last one. [`/portfolio`](https://fathomsolana.xyz/portfolio) lists every token a wallet holds and places it on its five or ten biggest. The verify page now reads like a receipt, with a stamp, status lights and the memo set like code, and lists your other snapshots of the same token. Any token or snapshot can become a **share card**: a 1200×630 image drawn in your browser, with a post-to-X link. See [watchlist and alerts](docs/watchlist-alerts.md) and [portfolio](docs/portfolio.md).
 
+<p align="center">
+  <img src="docs/images/board-day9.png" alt="The Underwater Board with its filter row, a What changed feed noting that TWO reached the wall it was below last time, and the top three places lit as a leaderboard, each row with a star to watch it" width="85%" />
+  <br /><sub>The board on a second live read: filters, What changed, and the leaderboard.</sub>
+</p>
+
 How it works, briefly:
 
 - **Buy prices come from three places.** CoinGecko's top holders and top traders where it knows them, and Fathom's own replay of the token's recent trades for everyone else. Each number keeps its source.
