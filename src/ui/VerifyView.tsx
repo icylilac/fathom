@@ -10,7 +10,7 @@ import { Skeleton } from './Skeleton.tsx';
 import { Change } from './Change.tsx';
 import { explorerAddress, explorerTx } from './snapshotView.ts';
 import { MISSING_TRIES, useVerify } from './useVerify.ts';
-import { sinceLines, verifyChecks, type Found, type Tone } from './verifyView.ts';
+import { checkLight, memoParts, sinceLines, verifyChecks, type Found, type Tone } from './verifyView.ts';
 
 const MARK: Record<Tone, string> = { good: '✓', warn: '!', bad: '✕', info: 'i' };
 
@@ -126,6 +126,41 @@ function Snapshot({ signature, v }: { signature: string; v: Found }) {
         </div>
       </header>
 
+      <div className="receipt" aria-label="Chain record">
+        <div className={`stamp${v.timing.kind === 'ahead' || v.price.kind === 'off' ? ' stamp-warn' : ''}`} aria-hidden="true">
+          Recorded
+          <br />
+          on Solana
+        </div>
+        <dl className="receipt-rows">
+          <div>
+            <dt>Slot</dt>
+            <dd className="num">{v.slot.toLocaleString('en-US')}</dd>
+          </div>
+          <div>
+            <dt>Block time</dt>
+            <dd className="num">{v.blockTime ? shortDate(v.blockTime * 1000) : 'Not reported'}</dd>
+          </div>
+          <div>
+            <dt>Signer</dt>
+            <dd className="num">
+              <a href={explorerAddress(v.signer)} target="_blank" rel="noreferrer">
+                {shortAddress(v.signer)}
+              </a>
+            </dd>
+          </div>
+          <div>
+            <dt>Signature</dt>
+            <dd className="num">
+              <a href={explorerTx(signature)} target="_blank" rel="noreferrer">
+                {shortAddress(signature)}
+              </a>
+            </dd>
+          </div>
+        </dl>
+        <MemoCode memo={v.memo} />
+      </div>
+
       <h3 className="section-title">Then</h3>
       <div className="grid">
         <div className="card">
@@ -205,6 +240,7 @@ function Snapshot({ signature, v }: { signature: string; v: Found }) {
       <ul className="checks">
         {verifyChecks(v).map((c) => (
           <li key={c.title} className={`check-${c.tone}`}>
+            <span className={`light light-${checkLight(c.tone)}`} aria-hidden="true" />
             <span className="mark" aria-hidden="true">
               {MARK[c.tone]}
             </span>
@@ -218,7 +254,7 @@ function Snapshot({ signature, v }: { signature: string; v: Found }) {
 
       <div className="table-card">
         <h3>The memo</h3>
-        <pre className="memo">{v.memo}</pre>
+        <MemoCode memo={v.memo} />
         <p className="note">
           Signed by{' '}
           <a href={explorerAddress(v.signer)} target="_blank" rel="noreferrer">
@@ -228,5 +264,20 @@ function Snapshot({ signature, v }: { signature: string; v: Found }) {
         </p>
       </div>
     </>
+  );
+}
+
+/** The memo set like code: the version tag, each key and each value in its own colour. */
+function MemoCode({ memo }: { memo: string }) {
+  return (
+    <pre className="memo memo-code">
+      <code>
+        {memoParts(memo).map((p, i) => (
+          <span key={i} className={`memo-${p.kind}`}>
+            {p.text}
+          </span>
+        ))}
+      </code>
+    </pre>
   );
 }
