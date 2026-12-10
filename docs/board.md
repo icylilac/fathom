@@ -63,3 +63,9 @@ pnpm board --duration 1h --limit 10
 pnpm board --full                 # the full 25-page tape for every token
 pnpm board --compare --write      # quick against full, saved to docs/board-check.md
 ```
+
+## Filters, leaderboard and what changed (Day 9)
+
+- **Filters**, kept in the link: pool age (`age=24h|7d|older`), market cap by CoinGecko's market cap or FDV (`cap=micro|small|mid|large`: under $1M, $1M–$10M, $10M–$100M, over $100M), near a wall (`wall=near`: the next wall within +20%) and good coverage only (`cov=good`). They hide rows; they don't change the ranking or the places.
+- **Leaderboard**: places are numbered, the top three among trusted rows are lit, and each row has a ☆ to watch it.
+- **What changed**: when a read finishes, the board compares it with the last read this browser saved for the same window (`localStorage`, `fathom.board.<window>`, ranked by most underwater), then saves the new one. It lists walls reached since, new tokens, moves of 3 places or more, swings of 5 points or more in the underwater share, and tokens that dropped off, up to 8 lines.
