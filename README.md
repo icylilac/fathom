@@ -77,7 +77,7 @@ Don't know which token to look at? **The Underwater Board** at [`/board`](https:
   <br /><sub>The board on live trending tokens. Rows fill in as each token is read.</sub>
 </p>
 
-Every page shares **one bar along the top**: Check, the Underwater Board and Verify, with Watchlist and Portfolio still to come. It also holds the network, a read-only badge and your wallet, shown as a chip with an identicon drawn from its address. Pick a wallet once and every page knows it. Prices, percentages and addresses are set in a monospaced face so they line up. Gains are mint with ▲ and losses rose with ▼. Each read says how long ago it was taken, with a ↻ to read it again. While something loads you see its shape, not a spinner, and that shimmer stops when your system asks for reduced motion.
+Every page shares **one bar along the top**: Check, the Underwater Board, Watchlist, Portfolio and Verify. It also holds the network, a read-only badge and your wallet, shown as a chip with an identicon drawn from its address. Pick a wallet once and every page knows it. Prices, percentages and addresses are set in a monospaced face so they line up. Gains are mint with ▲ and losses rose with ▼. Each read says how long ago it was taken, with a ↻ to read it again. While something loads you see its shape, not a spinner, and that shimmer stops when your system asks for reduced motion.
 
 <p align="center">
   <img src="docs/images/token-day7.png" alt="Fathom's token view in the day 7 look: the top bar with the network, read-only badge and wallet, the holders' avg entry with its gap in rose, and when the numbers were read" width="85%" />
@@ -95,6 +95,8 @@ The token view is **built around the chart**, with the key numbers beside it and
   <img src="docs/images/exit-day8.png" alt="The cheapest exit with the size slider at $25k and the all-in cost curve under it, rising past $100k" width="85%" />
   <br /><sub>What if USELESS went to $0.12, and a $25k sell on the slider, on live data.</sub>
 </p>
+
+Then **keep watching**. Star any token, or any row on the board, and it joins your [watchlist](https://fathomsolana.xyz/watchlist) and a ticker tape along the top of every page, with its price since you starred it and its gap to the avg entry. Set **alerts** on a token: when it crosses its next wall, reclaims the avg entry, hits your breakeven, or reaches any price you pick. Fathom checks every minute while a tab is open and tells you with a browser notification. The board gains filters (pool age, market cap, near a wall, good coverage only), leaderboard styling, and a **What changed** feed that compares this read with your last one. [`/portfolio`](https://fathomsolana.xyz/portfolio) lists every token a wallet holds and places it on its five or ten biggest. The verify page now reads like a receipt, with a stamp, status lights and the memo set like code, and lists your other snapshots of the same token. Any token or snapshot can become a **share card**: a 1200×630 image drawn in your browser, with a post-to-X link. See [watchlist and alerts](docs/watchlist-alerts.md) and [portfolio](docs/portfolio.md).
 
 How it works, briefly:
 
@@ -120,6 +122,7 @@ One early finding shaped the plan: for most tokens, the largest holders' buy pri
 - [x] The Underwater Board: trending tokens ranked by how many holders are underwater
 - [x] One look across every page: the top bar, wallet chip, avg-entry wording and loading skeletons
 - [x] A token view rebuilt around the chart, with a draggable "what if" price, an exit slider and a glossary
+- [x] Watchlist, alerts, portfolio, board filters, a verify receipt and share cards
 - [ ] Browser extension that shows the holders' avg entry on the sites you already use
 
 ## Built with
