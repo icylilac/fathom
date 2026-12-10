@@ -116,7 +116,7 @@ function Ready({ analysis: a, readAt, onRefresh, pools, onPoolsRetry }: ReadyPro
   const w = a.waterline;
   const nearest = a.walls[0];
   // The what-if price lives in the link as at=, so a "what if it got here" view can be shared.
-  const [whatIfUsd, setWhatIfState] = useState<number | null>(() => readWhatIf(window.location.search));
+  const [whatIfUsd, setWhatIfState] = useState(() => readWhatIf(window.location.search));
   const setWhatIf = (p: number | null) => {
     setWhatIfState(p);
     replaceAt(p);
