@@ -75,3 +75,9 @@ pnpm snapshot <mint> --devnet                 # write one to devnet with a throw
 ```
 
 `--devnet` keeps its key in `.scratch/devnet-key.json` (ignored by git). The devnet RPC faucet now answers `410`, so fund that address once at [faucet.solana.com](https://faucet.solana.com).
+
+## The receipt and your other snapshots (Day 9)
+
+The verify page opens with a receipt: a "Recorded on Solana" stamp (amber when the timing or the price check failed), the slot, block time, signer and signature, and the memo set like code. Each check has a status light. Below it, **your snapshots of this token** come from one `getSignaturesForAddress` call on the chosen wallet (or the signer, when none is chosen). Nodes return each transaction's memo with its signature, so Fathom filters those to successful `fathom/1` memos for the same mint without reading any transactions.
+
+Every token view and verify page can also draw a **share card**: a 1200×630 PNG drawn on a canvas in the browser, offered as a download, with a post-to-X link carrying the text and the page's link.

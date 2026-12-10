@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { BoardSummary } from '../board/summary.ts';
-import { coverageLabel, headline, poolAge } from './boardView.ts';
+import { coverageLabel, filtersActive, headline, NO_FILTERS, passesFilters, poolAge } from './boardView.ts';
 
 const summary = (s: Partial<BoardSummary>): BoardSummary => ({ read: 20, trusted: 17, mostlyUnderwater: 7, medianGap: -0.11, deepest: null, ...s });
 
@@ -41,5 +41,49 @@ describe('labels', () => {
     expect(poolAge(now - 760 * 86_400_000, now)).toBe('2y');
     expect(poolAge(null, now)).toBeNull();
     expect(poolAge(now + 1, now)).toBeNull();
+  });
+});
+
+describe('passesFilters', () => {
+  const NOW = 100 * 86_400_000;
+  const row = (o: { ageDays?: number | null; cap?: number | null; fdv?: number | null; wall?: number | null; confidence?: 'good' | 'partial' | 'low' }) => ({
+    token: {
+      pool: { createdAt: o.ageDays === null ? null : NOW - (o.ageDays ?? 50) * 86_400_000 },
+      marketCapUsd: o.cap ?? null,
+      fdvUsd: o.fdv ?? null,
+    },
+    wall: o.wall === undefined || o.wall === null ? null : { distance: o.wall },
+    confidence: o.confidence ?? 'good',
+  });
+
+  it('lets everything through with no filters', () => {
+    expect(passesFilters(row({ ageDays: null }), NO_FILTERS, NOW)).toBe(true);
+  });
+
+  it('filters by pool age', () => {
+    expect(passesFilters(row({ ageDays: 0.5 }), { ...NO_FILTERS, age: '24h' }, NOW)).toBe(true);
+    expect(passesFilters(row({ ageDays: 3 }), { ...NO_FILTERS, age: '24h' }, NOW)).toBe(false);
+    expect(passesFilters(row({ ageDays: 3 }), { ...NO_FILTERS, age: '7d' }, NOW)).toBe(true);
+    expect(passesFilters(row({ ageDays: 40 }), { ...NO_FILTERS, age: 'older' }, NOW)).toBe(true);
+    expect(passesFilters(row({ ageDays: null }), { ...NO_FILTERS, age: 'older' }, NOW)).toBe(false);
+  });
+
+  it('filters by market cap, falling back to the FDV', () => {
+    expect(passesFilters(row({ cap: 5e5 }), { ...NO_FILTERS, cap: 'micro' }, NOW)).toBe(true);
+    expect(passesFilters(row({ fdv: 5e6 }), { ...NO_FILTERS, cap: 'small' }, NOW)).toBe(true);
+    expect(passesFilters(row({ cap: 5e6 }), { ...NO_FILTERS, cap: 'large' }, NOW)).toBe(false);
+    expect(passesFilters(row({}), { ...NO_FILTERS, cap: 'mid' }, NOW)).toBe(false);
+  });
+
+  it('keeps tokens near a wall, and good coverage only', () => {
+    expect(passesFilters(row({ wall: 0.1 }), { ...NO_FILTERS, nearWall: true }, NOW)).toBe(true);
+    expect(passesFilters(row({ wall: 0.5 }), { ...NO_FILTERS, nearWall: true }, NOW)).toBe(false);
+    expect(passesFilters(row({}), { ...NO_FILTERS, nearWall: true }, NOW)).toBe(false);
+    expect(passesFilters(row({ confidence: 'partial' }), { ...NO_FILTERS, goodOnly: true }, NOW)).toBe(false);
+  });
+
+  it('counts the filters in use', () => {
+    expect(filtersActive(NO_FILTERS)).toBe(0);
+    expect(filtersActive({ age: '24h', cap: 'micro', nearWall: true, goodOnly: false })).toBe(3);
   });
 });

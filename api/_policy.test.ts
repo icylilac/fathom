@@ -20,6 +20,15 @@ describe('isAllowed', () => {
     }
   });
 
+  it('forwards up to 30 tokens at once for watchlist and portfolio prices', () => {
+    const USELESS = 'Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk';
+    expect(isAllowed(`onchain/networks/solana/tokens/multi/${BONK},${USELESS}`)).toBe(true);
+    expect(isAllowed(`onchain/networks/solana/tokens/multi/${Array(30).fill(BONK).join(',')}`)).toBe(true);
+    expect(isAllowed(`onchain/networks/solana/tokens/multi/${Array(31).fill(BONK).join(',')}`)).toBe(false);
+    expect(isAllowed(`onchain/networks/solana/tokens/multi/${BONK},`)).toBe(false);
+    expect(isAllowed('onchain/networks/solana/tokens/multi/')).toBe(false);
+  });
+
   it('tolerates leading and trailing slashes', () => {
     expect(isAllowed(`/onchain/networks/solana/tokens/${BONK}/info/`)).toBe(true);
   });

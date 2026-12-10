@@ -3,6 +3,7 @@ import { cg } from './cg/client.ts';
 import { holderCoverage, MINT_RE, type HolderCoverage } from './cg/coverage.ts';
 import { parseInfo, parseTopHolders, parseToken } from './cg/parse.ts';
 import type { TokenInfo, TokenMarket } from './cg/types.ts';
+import { AllAlerts } from './ui/AllAlerts.tsx';
 import { BoardView } from './ui/BoardView.tsx';
 import { Footer } from './ui/Footer.tsx';
 import { BOARD_PATH, cameFromBoard, isBoardPath } from './ui/boardUrl.ts';
@@ -14,6 +15,10 @@ import { TokenView } from './ui/TokenView.tsx';
 import { TopBar } from './ui/TopBar.tsx';
 import { VerifyHome } from './ui/VerifyHome.tsx';
 import { VerifyView } from './ui/VerifyView.tsx';
+import { isWatchlistPath } from './ui/watchUrl.ts';
+import { isPortfolioPath } from './ui/portfolioUrl.ts';
+import { PortfolioView } from './ui/PortfolioView.tsx';
+import { WatchlistView } from './ui/WatchlistView.tsx';
 
 const PRESETS = [
   { label: 'USELESS', mint: 'Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk' },
@@ -64,6 +69,26 @@ export function App() {
         <TopBar page="verify" />
         <VerifyHome />
         <Footer>Recorded on Solana</Footer>
+      </div>
+    );
+  }
+  if (isWatchlistPath(window.location.pathname)) {
+    return (
+      <div className="wrap">
+        <TopBar page="watchlist" />
+        <WatchlistView>
+          <AllAlerts />
+        </WatchlistView>
+        <Footer>Data by CoinGecko API</Footer>
+      </div>
+    );
+  }
+  if (isPortfolioPath(window.location.pathname)) {
+    return (
+      <div className="wrap">
+        <TopBar page="portfolio" />
+        <PortfolioView />
+        <Footer>Data by CoinGecko API · Balances from Solana</Footer>
       </div>
     );
   }
