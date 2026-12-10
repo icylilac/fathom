@@ -1512,3 +1512,26 @@ button.refresh:hover:not(:disabled) {
   background: var(--muted);
   opacity: 0.6;
 }
+.cost-curve {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 6px;
+}
+.cost-curve path {
+  fill: none;
+  stroke: var(--rose);
+  stroke-width: 2;
+}
+.cost-curve .base {
+  stroke: var(--line);
+}
+.cost-curve circle {
+  fill: var(--ink);
+  stroke: var(--rose);
+  stroke-width: 2;
+}
+.cost-curve text {
+  fill: var(--muted);
+  font: 11px var(--mono);
+}

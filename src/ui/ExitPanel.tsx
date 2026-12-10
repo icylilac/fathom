@@ -7,6 +7,7 @@ import { useMemo, useState, type FormEvent } from 'react';
 import type { PoolKind } from '../exit/fees.ts';
 import { planExit } from '../exit/plan.ts';
 import type { PoolQuote, Side } from '../exit/quote.ts';
+import { CostCurve } from './CostCurve.tsx';
 import { finePct, usd, usdShort } from './format.ts';
 import { Skeleton } from './Skeleton.tsx';
 import { toneClass, withArrow } from './tone.ts';
@@ -61,6 +62,9 @@ export function ExitPanel({ symbol, priceUsd, state, onRetry, positionUsd, basis
       </div>
 
       <SizePicker sizeUsd={sizeUsd} positionUsd={side === 'sell' ? positionUsd : null} onSize={(n) => update({ sizeUsd: n === DEFAULT_SIZE_USD ? null : n })} />
+      {state.status === 'ready' && (
+        <CostCurve pools={state.pools} side={side} priceUsd={priceUsd} maxUsd={sliderMax(side === 'sell' ? positionUsd : null)} sizeUsd={sizeUsd} />
+      )}
 
       {state.status === 'loading' && <Skeleton label={`Reading every pool that trades ${symbol}`} shapes={[['line'], ['rows', 4]]} />}
       {state.status === 'error' && (
