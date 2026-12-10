@@ -1,7 +1,7 @@
 /** The main sections in the top bar, and which page lights up each one. */
 import { BOARD_PATH } from './boardUrl.ts';
 
-export type Page = 'home' | 'board' | 'token' | 'verify';
+export type Page = 'home' | 'board' | 'token' | 'verify' | 'glossary';
 
 interface NavItem {
   label: string;

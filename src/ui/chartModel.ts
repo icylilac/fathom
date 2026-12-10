@@ -73,3 +73,53 @@ export function nearestIndex(xs: readonly number[], px: number): number | null {
   }
   return Math.abs(xs[lo]! - px) <= Math.abs(xs[hi]! - px) ? lo : hi;
 }
+
+/** A level the what-if handle snaps to when dragged close: the avg entry, a wall, your average. */
+export interface SnapTarget {
+  priceUsd: number;
+  label: string;
+}
+
+/**
+ * The price under a pointer at pixel `py`, kept inside the chart's domain, and pulled onto a snap
+ * target when the pointer is within `within` pixels of it. `toPx` and `fromPx` are the y scale.
+ */
+export function dragPrice(
+  py: number,
+  toPx: (v: number) => number,
+  fromPx: (px: number) => number,
+  domain: [number, number],
+  targets: readonly SnapTarget[] = [],
+  within = 8,
+): { priceUsd: number; snapped: SnapTarget | null } {
+  const raw = Math.min(domain[1], Math.max(domain[0], fromPx(py)));
+  let best: SnapTarget | null = null;
+  let bestDist = within;
+  for (const t of targets) {
+    if (t.priceUsd < domain[0] || t.priceUsd > domain[1]) continue;
+    const d = Math.abs(toPx(t.priceUsd) - py);
+    if (d <= bestDist) {
+      best = t;
+      bestDist = d;
+    }
+  }
+  return best ? { priceUsd: best.priceUsd, snapped: best } : { priceUsd: raw, snapped: null };
+}
+
+/** One keyboard step for the what-if handle: 1% a press, 10% with Shift, kept inside the domain. */
+export function nudgePrice(priceUsd: number, dir: 1 | -1, big: boolean, domain: [number, number]): number {
+  const step = big ? 0.1 : 0.01;
+  const next = priceUsd * (dir > 0 ? 1 + step : 1 / (1 + step));
+  return Math.min(domain[1], Math.max(domain[0], next));
+}
+
+export type ChartRange = '7d' | '30d';
+export const CHART_RANGES: readonly ChartRange[] = ['7d', '30d'];
+
+/** The candles inside the last 7 or 30 days, counted back from the newest one. */
+export function candlesInRange(candles: readonly Candle[], range: ChartRange): Candle[] {
+  const last = candles[candles.length - 1];
+  if (!last) return [];
+  const from = last.t - (range === '7d' ? 7 : 30) * 86400;
+  return candles.filter((c) => c.t >= from);
+}

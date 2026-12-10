@@ -1331,3 +1331,333 @@ button.refresh:hover:not(:disabled) {
   font-family: Inter, system-ui, sans-serif;
   letter-spacing: 0;
 }
+/* The what-if line: a dashed lilac level with a price tag on the axis. */
+.chart .what-if line {
+  stroke: var(--lilac);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 4;
+}
+.chart .what-if rect {
+  fill: var(--lilac);
+}
+.chart .what-if text {
+  fill: var(--ground);
+  font: 600 12px var(--mono);
+}
+/* The rail right of the plot: drag anywhere on it to set the what-if price. */
+.chart .rail {
+  fill: transparent;
+  cursor: ns-resize;
+  touch-action: none;
+}
+.chart .rail:hover,
+.chart .rail.dragging {
+  fill: rgba(169, 149, 196, 0.06);
+}
+.chart .rail:focus-visible {
+  outline: none;
+  stroke: var(--lilac);
+  stroke-width: 1;
+}
+/* What if: the readout under the chart. */
+.what-if-panel {
+  margin-top: 14px;
+  padding: 16px 18px;
+  border-radius: var(--radius);
+  background: var(--panel);
+  border: var(--border);
+  backdrop-filter: blur(10px);
+}
+.what-if-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.what-if-head h3 {
+  margin: 0;
+  font:
+    600 18px 'Inter Tight',
+    sans-serif;
+}
+.jumps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.jumps button.size {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: var(--border);
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  cursor: pointer;
+}
+.jumps button.size[aria-pressed='true'] {
+  border-color: var(--lilac);
+  color: var(--ink);
+  background: rgba(169, 149, 196, 0.14);
+}
+.what-if-lines {
+  margin: 12px 0 0;
+  padding-left: 18px;
+}
+.what-if-lines li + li {
+  margin-top: 4px;
+}
+.what-if-you {
+  margin: 10px 0 0;
+}
+.what-if-panel .note {
+  margin-top: 10px;
+}
+.chart-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+/* The token view is built around the chart: chart and what-if on the left, the key numbers beside it. */
+.token-main {
+  display: grid;
+  gap: 14px;
+  margin-top: 20px;
+}
+.token-main .chart-card {
+  margin-top: 0;
+}
+.token-rail {
+  margin-top: 0;
+  align-content: start;
+}
+@media (min-width: 1100px) {
+  .token-main {
+    grid-template-columns: minmax(0, 1fr) 280px;
+  }
+  .token-rail {
+    grid-template-columns: 1fr;
+  }
+}
+/* The token view's jump bar: sticks under the top bar, scrolls sideways on small screens. */
+.section-bar {
+  position: sticky;
+  top: 61px;
+  z-index: 5;
+  display: flex;
+  gap: 4px;
+  margin: 16px 0 0;
+  padding: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-radius: var(--radius);
+  background: var(--glass-strong);
+  border: var(--border);
+  backdrop-filter: blur(12px);
+}
+.section-bar a {
+  flex: none;
+  padding: 4px 10px;
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 13px;
+  text-decoration: none;
+}
+.section-bar a[aria-current='location'] {
+  color: var(--ink);
+  background: rgba(169, 149, 196, 0.16);
+}
+[id='overview'],
+[id='stand'],
+[id='exit'],
+[id='walls'],
+[id='snapshot'],
+[id='notes'] {
+  scroll-margin-top: 128px;
+}
+@media (max-width: 860px) {
+  .section-bar {
+    top: 96px;
+  }
+}
+/* The exit size slider: a log track with ticks at the presets and your position. */
+.size-slider {
+  position: relative;
+  flex-basis: 100%;
+  margin-bottom: 6px;
+}
+.size-slider label {
+  display: block;
+  font-size: 14px;
+}
+.size-slider input[type='range'] {
+  width: 100%;
+  margin: 8px 0 0;
+  accent-color: var(--rose);
+}
+.size-ticks {
+  position: relative;
+  height: 6px;
+  margin: 0 8px;
+}
+.size-ticks span {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  height: 6px;
+  background: var(--muted);
+  opacity: 0.6;
+}
+.cost-curve {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 96px;
+  margin-top: 10px;
+}
+.cost-curve path {
+  fill: none;
+  stroke: var(--rose);
+  stroke-width: 2;
+}
+.cost-curve .base {
+  stroke: var(--line);
+}
+.cost-curve circle {
+  fill: var(--ink);
+  stroke: var(--rose);
+  stroke-width: 2;
+}
+.cost-curve text {
+  fill: var(--muted);
+  font: 11px var(--mono);
+}
+/* Glossary terms: a dotted underline and a card on hover, focus or tap. */
+.term {
+  position: relative;
+  display: inline;
+}
+.term-word {
+  text-decoration: underline dotted rgba(203, 191, 211, 0.6);
+  text-underline-offset: 3px;
+  cursor: help;
+}
+.term-word:focus-visible {
+  outline: 1px solid var(--lilac);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+.term-card {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 6px);
+  z-index: 30;
+  width: max-content;
+  max-width: 280px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: var(--border);
+  background: var(--glass-strong);
+  backdrop-filter: blur(12px);
+  color: var(--ink);
+  font:
+    400 13px/1.45 Inter,
+    system-ui,
+    sans-serif;
+  letter-spacing: 0;
+  text-align: left;
+  text-transform: none;
+  white-space: normal;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.term:hover .term-card,
+.term:focus-within .term-card {
+  visibility: visible;
+  opacity: 1;
+}
+/* Table headers wrap their term cards to the right edge when they'd run off the table. */
+.walls-table th:nth-last-child(-n + 3) .term-card {
+  left: auto;
+  right: 0;
+}
+.walls-table th .term-card {
+  font-weight: 400;
+}
+/* Glossary page */
+.glossary-index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+.glossary-index a {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: var(--border);
+  color: var(--muted);
+  font-size: 13px;
+  text-decoration: none;
+}
+.glossary-list {
+  display: grid;
+  gap: 12px;
+  margin: 24px 0 0;
+}
+.glossary-entry {
+  padding: 16px 18px;
+  border-radius: var(--radius);
+  background: var(--panel);
+  border: var(--border);
+  scroll-margin-top: 80px;
+}
+.glossary-entry:target {
+  border-color: var(--lilac);
+}
+.glossary-entry dt {
+  font:
+    600 18px 'Inter Tight',
+    sans-serif;
+}
+.glossary-entry dd {
+  margin: 6px 0 0;
+  color: var(--muted);
+}
+.glossary-entry dd strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+footer a {
+  color: var(--muted);
+}
+.chart .rail-hint {
+  fill: var(--lilac);
+  font: 11px var(--mono);
+  pointer-events: none;
+}
+.chart .what-if .what-if-level {
+  font:
+    500 11px Inter,
+    system-ui,
+    sans-serif;
+}
+@media (max-width: 640px) {
+  .what-if-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .jumps button.size {
+    font-size: 12px;
+  }
+  .chart .rail-hint {
+    font-size: 16px;
+  }
+  .cost-curve text {
+    font-size: 16px;
+  }
+}

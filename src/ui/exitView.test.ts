@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import pools from '../cg/__fixtures__/pools.json';
 import { parsePools } from '../cg/parse.ts';
 import { planExit } from '../exit/plan.ts';
-import { afterCosts, excludedSummary, exitHeadline, exitNotes, parseSize, positionSizeUsd, sizeLabel, splitWorthIt } from './exitView.ts';
+import { afterCosts, costCurve, excludedSummary, exitHeadline, exitNotes, parseSize, positionSizeUsd, sizeLabel, splitWorthIt } from './exitView.ts';
 
 const BONK = 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263';
 const list = parsePools(pools, BONK);
@@ -108,5 +108,19 @@ describe('afterCosts', () => {
   it('has nothing to say about buys, or without a basis', () => {
     expect(afterCosts(planExit(list, 'buy', 1_000, PRICE)!, PRICE)).toBeNull();
     expect(afterCosts(plan, null)).toBeNull();
+  });
+});
+
+describe('costCurve', () => {
+  it('rises with size, from cheap small trades to costly big ones', () => {
+    const curve = costCurve(list, 'sell', PRICE, 10, 1_000_000, 12);
+    expect(curve.length).toBeGreaterThan(6);
+    expect(curve[0]!.sizeUsd).toBeCloseTo(10);
+    expect(curve.at(-1)!.cost).toBeGreaterThan(curve[0]!.cost);
+    for (let i = 1; i < curve.length; i++) expect(curve[i]!.sizeUsd).toBeGreaterThan(curve[i - 1]!.sizeUsd);
+  });
+
+  it('is empty without pools', () => {
+    expect(costCurve([], 'sell', PRICE, 10, 1000)).toEqual([]);
   });
 });

@@ -2,11 +2,11 @@
  * The token chart: 30 days of price with the holders' avg entry and the breakeven walls drawn over it.
  * Plain SVG in a fixed viewBox that scales to the container.
  */
-import { useState, type PointerEvent } from 'react';
+import { useState, type KeyboardEvent, type PointerEvent } from 'react';
 import type { Bin } from '../basis/bins.ts';
 import type { Wall } from '../basis/walls.ts';
 import type { Candle } from '../cg/types.ts';
-import { nearestIndex, priceDomain, spreadLabels, wallsInView } from './chartModel.ts';
+import { dragPrice, nearestIndex, nudgePrice, priceDomain, spreadLabels, wallsInView, type SnapTarget } from './chartModel.ts';
 import { pct, shortDate, signedPct, usd } from './format.ts';
 import { linearScale, priceScale } from './scale.ts';
 
@@ -19,6 +19,14 @@ export interface PriceChartProps {
   profile?: readonly Bin[];
   /** The chosen wallet's average buy price: a "you are here" line across the chart and a marker on the profile. */
   youUsd?: number | null;
+  /** The what-if price the reader dragged to, drawn as a line with a handle; null for none. */
+  whatIfUsd?: number | null;
+  /** Called as the reader drags the what-if handle or moves it with the keyboard; null clears it. Without it, there is no handle. */
+  onWhatIf?: (priceUsd: number | null) => void;
+  /** Levels the handle snaps to when dragged close. */
+  snaps?: readonly SnapTarget[];
+  /** How many days the candles cover, for the chart's label. Default 30. */
+  days?: number;
 }
 
 const W = 960;
@@ -27,8 +35,20 @@ const PLOT = { left: 12, right: 760, top: 20, bottom: 388 };
 const PROFILE = { left: 772, right: 846 };
 const AXIS_X = 912;
 
-export function PriceChart({ candles, priceUsd, waterlineUsd, walls, profile = [], youUsd = null }: PriceChartProps) {
+export function PriceChart({
+  candles,
+  priceUsd,
+  waterlineUsd,
+  walls,
+  profile = [],
+  youUsd = null,
+  whatIfUsd = null,
+  onWhatIf,
+  snaps = [],
+  days = 30,
+}: PriceChartProps) {
   const [hover, setHover] = useState<number | null>(null);
+  const [dragging, setDragging] = useState(false);
   const domain = priceDomain({ candles, priceUsd, waterlineUsd, walls, youUsd });
   if (!domain) return <div className="chart-empty">No price history for this token yet.</div>;
 
@@ -53,11 +73,44 @@ export function PriceChart({ candles, priceUsd, waterlineUsd, walls, profile = [
       ),
     );
   }
+  function priceAt(e: PointerEvent<SVGElement>): number | null {
+    const box = (e.currentTarget as SVGElement).ownerSVGElement?.getBoundingClientRect();
+    if (!box || !domain) return null;
+    const py = ((e.clientY - box.top) / box.height) * H;
+    return dragPrice(py, y, y.invert, domain, snaps).priceUsd;
+  }
+  function onRailDown(e: PointerEvent<SVGRectElement>) {
+    if (!onWhatIf) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setDragging(true);
+    const p = priceAt(e);
+    if (p !== null) onWhatIf(p);
+  }
+  function onRailMove(e: PointerEvent<SVGRectElement>) {
+    if (!dragging || !onWhatIf) return;
+    const p = priceAt(e);
+    if (p !== null) onWhatIf(p);
+  }
+  function onRailKey(e: KeyboardEvent<SVGRectElement>) {
+    if (!onWhatIf || !domain) return;
+    const start = whatIfUsd ?? priceUsd;
+    if (e.key === 'Escape' || e.key === 'Delete' || e.key === 'Backspace') {
+      e.preventDefault();
+      onWhatIf(null);
+    } else if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && start !== null) {
+      e.preventDefault();
+      onWhatIf(nudgePrice(start, e.key === 'ArrowUp' ? 1 : -1, e.shiftKey, domain));
+    }
+  }
+
   const hc = hover !== null ? candles[hover] : undefined;
   const tipX = hc ? Math.min(x(hc.t) + 10, PLOT.right - 178) : 0;
 
   // Labels sit at the right end of the plot, nudged apart so the avg entry and walls never collide.
   const you = youUsd !== null && youUsd >= domain[0] && youUsd <= domain[1] ? youUsd : null;
+  const whatIf = whatIfUsd !== null ? Math.min(domain[1], Math.max(domain[0], whatIfUsd)) : null;
+  // When the handle sits on a level, its tag says which one.
+  const onLevel = whatIfUsd !== null ? snaps.find((s) => Math.abs(s.priceUsd / whatIfUsd - 1) < 1e-3) : undefined;
   const marks = [
     ...(waterlineUsd !== null ? [{ key: 'waterline', y: y(waterlineUsd), text: `Avg entry ${usd(waterlineUsd)}`, cls: 'label-waterline' }] : []),
     ...(you !== null ? [{ key: 'you', y: y(you), text: `You ${usd(you)}`, cls: 'label-you' }] : []),
@@ -76,7 +129,7 @@ export function PriceChart({ candles, priceUsd, waterlineUsd, walls, profile = [
   );
 
   return (
-    <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Price over the last 30 days">
+    <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Price over the last ${days} days`}>
       <g className="grid">
         {y.ticks(5).map((v) => (
           <g key={v}>
@@ -136,6 +189,21 @@ export function PriceChart({ candles, priceUsd, waterlineUsd, walls, profile = [
       {waterlineUsd !== null && <line className="waterline" x1={PLOT.left} x2={PLOT.right} y1={y(waterlineUsd)} y2={y(waterlineUsd)} />}
       {you !== null && <line className="you" x1={PLOT.left} x2={PLOT.right} y1={y(you)} y2={y(you)} />}
 
+      {whatIf !== null && (
+        <g className="what-if">
+          <line x1={PLOT.left} x2={PLOT.right} y1={y(whatIf)} y2={y(whatIf)} />
+          <rect x={PLOT.right + 2} y={y(whatIf) - (onLevel ? 20 : 11)} width={AXIS_X - PLOT.right + 44} height={onLevel ? 40 : 22} rx={6} />
+          <text x={PLOT.right + 10} y={y(whatIf) - (onLevel ? 9 : 0)} dy="0.32em">
+            {usd(whatIf)}
+          </text>
+          {onLevel && (
+            <text className="what-if-level" x={PLOT.right + 10} y={y(whatIf) + 9} dy="0.32em">
+              {onLevel.label}
+            </text>
+          )}
+        </g>
+      )}
+
       <g className="labels">
         {marks.map((m, i) => (
           <text key={m.key} className={m.cls} x={PLOT.right - 6} y={labelY[i]} textAnchor="end">
@@ -177,6 +245,33 @@ export function PriceChart({ candles, priceUsd, waterlineUsd, walls, profile = [
         onPointerMove={onMove}
         onPointerLeave={() => setHover(null)}
       />
+
+      {onWhatIf && whatIf === null && (
+        <text className="rail-hint" x={(PLOT.right + W) / 2} y={PLOT.bottom - 8} textAnchor="middle">
+          ↕ drag: what if
+        </text>
+      )}
+      {onWhatIf && (
+        <rect
+          className={`rail${dragging ? ' dragging' : ''}`}
+          x={PLOT.right}
+          y={PLOT.top}
+          width={W - PLOT.right}
+          height={PLOT.bottom - PLOT.top}
+          tabIndex={0}
+          role="slider"
+          aria-label="What-if price: drag up or down, or use the arrow keys (Shift for bigger steps, Escape to clear)"
+          aria-valuemin={domain[0]}
+          aria-valuemax={domain[1]}
+          aria-valuenow={whatIfUsd ?? priceUsd ?? undefined}
+          aria-valuetext={whatIfUsd !== null ? `What if ${usd(whatIfUsd)}` : 'No what-if price'}
+          onPointerDown={onRailDown}
+          onPointerMove={onRailMove}
+          onPointerUp={() => setDragging(false)}
+          onPointerCancel={() => setDragging(false)}
+          onKeyDown={onRailKey}
+        />
+      )}
 
       <text className="axis-note" x={PLOT.left} y={H - 8}>
         {candles.length ? `${new Date(t0 * 1000).toISOString().slice(0, 10)} → now · 4h candles${y.log ? ' · log scale' : ''}` : 'Current price only'}

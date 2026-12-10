@@ -13,6 +13,7 @@ import { coverageLabel, headline, poolAge, windowLabel } from './boardView.ts';
 import { finePct, pct, signedPct, usd } from './format.ts';
 import { toneClass, withArrow } from './tone.ts';
 import { Skeleton } from './Skeleton.tsx';
+import { Term } from './Term.tsx';
 import { UpdatedAgo } from './UpdatedAgo.tsx';
 import { boardProgress, useBoard } from './useBoard.ts';
 
@@ -116,12 +117,20 @@ export function BoardView() {
               <tr>
                 <th scope="col">#</th>
                 <th scope="col">Token</th>
-                <th scope="col">Underwater</th>
+                <th scope="col">
+                  <Term slug="underwater" />
+                </th>
                 <th scope="col">Price</th>
-                <th scope="col">Avg entry</th>
+                <th scope="col">
+                  <Term slug="avg-entry" />
+                </th>
                 <th scope="col">vs avg entry</th>
-                <th scope="col">Next wall</th>
-                <th scope="col">Coverage</th>
+                <th scope="col">
+                  <Term slug="breakeven-wall">Next wall</Term>
+                </th>
+                <th scope="col">
+                  <Term slug="coverage" />
+                </th>
                 <th scope="col">24h</th>
               </tr>
             </thead>

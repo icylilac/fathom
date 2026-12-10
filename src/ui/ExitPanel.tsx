@@ -7,10 +7,13 @@ import { useMemo, useState, type FormEvent } from 'react';
 import type { PoolKind } from '../exit/fees.ts';
 import { planExit } from '../exit/plan.ts';
 import type { PoolQuote, Side } from '../exit/quote.ts';
+import { CostCurve } from './CostCurve.tsx';
 import { finePct, usd, usdShort } from './format.ts';
 import { Skeleton } from './Skeleton.tsx';
+import { Term } from './Term.tsx';
 import { toneClass, withArrow } from './tone.ts';
 import { readExit, replaceExit } from './exitUrl.ts';
+import { shareOfPosition, sizeToSlider, sliderMax, SLIDER_STEPS, snapSize } from './sizeSlider.ts';
 import { afterCosts, DEFAULT_SIZE_USD, exitHeadline, exitNotes, FLAG_LABEL, parseSize, poolLabel, SIZE_PRESETS, sizeLabel, splitWorthIt } from './exitView.ts';
 import type { PoolsState } from './usePools.ts';
 
@@ -47,9 +50,11 @@ export function ExitPanel({ symbol, priceUsd, state, onRetry, positionUsd, basis
   const plan = useMemo(() => (state.status === 'ready' ? planExit(state.pools, side, sizeUsd, priceUsd) : null), [state, side, sizeUsd, priceUsd]);
 
   return (
-    <section className="exit" aria-labelledby="exit-title">
+    <section className="exit" id="exit" aria-labelledby="exit-title">
       <div className="exit-head">
-        <h3 id="exit-title">The cheapest {side === 'sell' ? 'exit' : 'entry'}</h3>
+        <h3 id="exit-title">
+          <Term slug="cheapest-exit">The cheapest {side === 'sell' ? 'exit' : 'entry'}</Term>
+        </h3>
         <div className="toggle" role="group" aria-label="Sell or buy">
           {(['sell', 'buy'] as const).map((s) => (
             <button key={s} type="button" aria-pressed={side === s} onClick={() => update({ side: s })}>
@@ -60,6 +65,9 @@ export function ExitPanel({ symbol, priceUsd, state, onRetry, positionUsd, basis
       </div>
 
       <SizePicker sizeUsd={sizeUsd} positionUsd={side === 'sell' ? positionUsd : null} onSize={(n) => update({ sizeUsd: n === DEFAULT_SIZE_USD ? null : n })} />
+      {state.status === 'ready' && (
+        <CostCurve pools={state.pools} side={side} priceUsd={priceUsd} maxUsd={sliderMax(side === 'sell' ? positionUsd : null)} sizeUsd={sizeUsd} />
+      )}
 
       {state.status === 'loading' && <Skeleton label={`Reading every pool that trades ${symbol}`} shapes={[['line'], ['rows', 4]]} />}
       {state.status === 'error' && (
@@ -91,9 +99,33 @@ function SizePicker({ sizeUsd, positionUsd, onSize }: { sizeUsd: number; positio
     }
   }
 
+  const max = sliderMax(positionUsd);
+  const marks = [...SIZE_PRESETS, ...(positionUsd !== null ? [positionUsd] : [])];
+  const share = shareOfPosition(sizeUsd, positionUsd);
+
   return (
     <form className="sizes" onSubmit={submit}>
-      <span className="muted">Size</span>
+      <div className="size-slider">
+        <label htmlFor="exit-slider">
+          <span className="muted">Size</span> <strong className="num">{sizeLabel(sizeUsd)}</strong>
+          {share !== null && <span className="muted"> · {Math.round(share * 100)}% of your position</span>}
+        </label>
+        <input
+          id="exit-slider"
+          type="range"
+          min={0}
+          max={SLIDER_STEPS}
+          step={1}
+          value={sizeToSlider(sizeUsd, max)}
+          onChange={(e) => onSize(snapSize(Number(e.target.value), marks, max))}
+          aria-valuetext={sizeLabel(sizeUsd)}
+        />
+        <div className="size-ticks" aria-hidden="true">
+          {marks.map((m) => (
+            <span key={m} style={{ left: `${(sizeToSlider(m, max) / SLIDER_STEPS) * 100}%` }} />
+          ))}
+        </div>
+      </div>
       {SIZE_PRESETS.map((n) => (
         <button key={n} type="button" className="size" aria-pressed={sizeUsd === n} onClick={() => onSize(n)}>
           {sizeLabel(n)}
@@ -155,9 +187,13 @@ function ExitBody({ plan, symbol, basisUsd }: { plan: NonNullable<ReturnType<typ
                 <th scope="col">Pool</th>
                 <th scope="col">Pool price</th>
                 <th scope="col">Fee</th>
-                <th scope="col">Price impact</th>
+                <th scope="col">
+                  <Term slug="price-impact" />
+                </th>
                 <th scope="col">You get</th>
-                <th scope="col">All in</th>
+                <th scope="col">
+                  <Term slug="all-in-cost" />
+                </th>
                 <th scope="col">Reserves</th>
                 <th scope="col">Takes before 2% impact</th>
               </tr>
