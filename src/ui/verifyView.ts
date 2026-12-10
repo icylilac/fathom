@@ -99,3 +99,28 @@ export function sinceLines(v: Found): string[] {
   if (!lines.length) lines.push('CoinGecko could not be reached for prices since the snapshot.');
   return lines;
 }
+
+export type MemoPart = { kind: 'tag' | 'key' | 'value' | 'space'; text: string };
+
+/** Splits a memo into its version tag and key=value pairs, so the receipt can set them like code. */
+export function memoParts(memo: string): MemoPart[] {
+  const out: MemoPart[] = [];
+  memo.split(/(\s+)/).forEach((word, i) => {
+    if (!word) return;
+    if (/^\s+$/.test(word)) out.push({ kind: 'space', text: word });
+    else if (i === 0 && !word.includes('=')) out.push({ kind: 'tag', text: word });
+    else {
+      const eq = word.indexOf('=');
+      if (eq > 0) {
+        out.push({ kind: 'key', text: word.slice(0, eq + 1) });
+        out.push({ kind: 'value', text: word.slice(eq + 1) });
+      } else out.push({ kind: 'value', text: word });
+    }
+  });
+  return out;
+}
+
+/** The light beside each check: green for passed, amber for a caution, red for failed, grey for not checked. */
+export function checkLight(tone: Tone): 'green' | 'amber' | 'red' | 'grey' {
+  return tone === 'good' ? 'green' : tone === 'warn' ? 'amber' : tone === 'bad' ? 'red' : 'grey';
+}
