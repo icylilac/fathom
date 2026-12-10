@@ -16,6 +16,8 @@ import { TopBar } from './ui/TopBar.tsx';
 import { VerifyHome } from './ui/VerifyHome.tsx';
 import { VerifyView } from './ui/VerifyView.tsx';
 import { isWatchlistPath } from './ui/watchUrl.ts';
+import { isPortfolioPath } from './ui/portfolioUrl.ts';
+import { PortfolioView } from './ui/PortfolioView.tsx';
 import { WatchlistView } from './ui/WatchlistView.tsx';
 
 const PRESETS = [
@@ -78,6 +80,15 @@ export function App() {
           <AllAlerts />
         </WatchlistView>
         <Footer>Data by CoinGecko API</Footer>
+      </div>
+    );
+  }
+  if (isPortfolioPath(window.location.pathname)) {
+    return (
+      <div className="wrap">
+        <TopBar page="portfolio" />
+        <PortfolioView />
+        <Footer>Data by CoinGecko API · Balances from Solana</Footer>
       </div>
     );
   }
