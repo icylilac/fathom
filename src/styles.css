@@ -1876,3 +1876,6 @@ body:has(.tape) [id] {
   opacity: 0.45;
   cursor: default;
 }
+.board-filters {
+  margin-top: 8px;
+}

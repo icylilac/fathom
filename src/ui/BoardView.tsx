@@ -9,7 +9,7 @@ import type { BoardRow } from '../board/row.ts';
 import { boardSummary } from '../board/summary.ts';
 import { DURATIONS } from '../board/trending.ts';
 import { readBoardQuery, replaceBoardQuery, tokenHref, type BoardQuery } from './boardUrl.ts';
-import { coverageLabel, headline, poolAge, windowLabel } from './boardView.ts';
+import { AGE_LABELS, AGES, CAP_LABELS, CAPS, coverageLabel, filtersActive, headline, NO_FILTERS, passesFilters, poolAge, windowLabel, type BoardFilters } from './boardView.ts';
 import { finePct, pct, signedPct, usd } from './format.ts';
 import { toneClass, withArrow } from './tone.ts';
 import { Skeleton } from './Skeleton.tsx';
@@ -39,11 +39,14 @@ export function BoardView() {
 
   const entries = useMemo<readonly Entry[]>(() => (state.status === 'reading' || state.status === 'done' ? state.entries : []), [state]);
   const ready = useMemo(() => readyRows(entries), [entries]);
-  const rows = useMemo(() => rankRows(ready, { sort: query.sort, hideLow: query.hideLow }), [ready, query.sort, query.hideLow]);
+  const ranked = useMemo(() => rankRows(ready, { sort: query.sort, hideLow: query.hideLow }), [ready, query.sort, query.hideLow]);
+  const rows = useMemo(() => ranked.filter((r) => passesFilters(r, query.filters)), [ranked, query.filters]);
+  const filtered = ranked.length - rows.length;
+  const setFilters = (f: Partial<BoardFilters>) => setQuery({ filters: { ...query.filters, ...f } });
   const summary = useMemo(() => boardSummary(ready), [ready]);
   const head = headline(summary);
   const waiting = entries.filter((e) => e.status !== 'ready');
-  const hidden = ready.length - rows.length;
+  const hidden = ready.length - ranked.length;
   const progress = boardProgress(entries);
 
   return (
@@ -78,6 +81,42 @@ export function BoardView() {
           <input type="checkbox" checked={query.hideLow} onChange={(e) => setQuery({ hideLow: e.target.checked })} />
           Hide thin coverage
         </label>
+      </div>
+
+      <div className="board-controls board-filters" role="group" aria-label="Filters">
+        <label className="board-sort">
+          <span>Pool age</span>
+          <select value={query.filters.age} onChange={(e) => setFilters({ age: e.target.value as BoardFilters['age'] })}>
+            {AGES.map((a) => (
+              <option key={a} value={a}>
+                {AGE_LABELS[a]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="board-sort">
+          <span>Market cap</span>
+          <select value={query.filters.cap} onChange={(e) => setFilters({ cap: e.target.value as BoardFilters['cap'] })}>
+            {CAPS.map((c) => (
+              <option key={c} value={c}>
+                {CAP_LABELS[c]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="board-check">
+          <input type="checkbox" checked={query.filters.nearWall} onChange={(e) => setFilters({ nearWall: e.target.checked })} />
+          Near a wall (within 20%)
+        </label>
+        <label className="board-check">
+          <input type="checkbox" checked={query.filters.goodOnly} onChange={(e) => setFilters({ goodOnly: e.target.checked })} />
+          Good coverage only
+        </label>
+        {filtersActive(query.filters) > 0 && (
+          <button type="button" className="inline" onClick={() => setQuery({ filters: NO_FILTERS })}>
+            Clear filters
+          </button>
+        )}
       </div>
 
       {state.status === 'listing' && <Skeleton label="Reading the trending list" progress={5} shapes={[['line'], ['rows', 8]]} />}
@@ -156,6 +195,14 @@ export function BoardView() {
               ))}
             </tbody>
           </table>
+          {filtered > 0 && (
+            <p className="note">
+              {filtered} {filtered === 1 ? 'token doesn’t' : 'tokens don’t'} match the filters.{' '}
+              <button type="button" className="inline" onClick={() => setQuery({ filters: NO_FILTERS })}>
+                Show all
+              </button>
+            </p>
+          )}
           {hidden > 0 && (
             <p className="note">
               {hidden} {hidden === 1 ? 'token is' : 'tokens are'} hidden because too little of {hidden === 1 ? 'its' : 'their'} supply has a known buy price.
