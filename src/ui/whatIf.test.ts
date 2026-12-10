@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Position } from '../basis/types.ts';
-import { underwaterAt, wallsPassed, whatIf, whatIfLines, youAt } from './whatIf.ts';
+import { underwaterAt, wallsPassed, whatIf, whatIfJumps, whatIfLines, youAt } from './whatIf.ts';
 
 const pos = (amount: number, avgBuyUsd: number | null): Position => ({
   wallet: `w${amount}-${avgBuyUsd}`,
@@ -101,5 +101,20 @@ describe('whatIf', () => {
 
   it('says when the target is the avg entry', () => {
     expect(whatIfLines(whatIf(input, 3.1), 'ABC')).toContain("That's right at the holders' avg entry: the average holder breaks even.");
+  });
+});
+
+describe('whatIfJumps', () => {
+  it('offers the next wall, the avg entry and your breakeven, nearest first', () => {
+    const jumps = whatIfJumps(1, 3, [{ priceUsd: 0.5, share: 0.1 }, { priceUsd: 4, share: 0.2 }, { priceUsd: 1.5, share: 0.3 }], 1.2);
+    expect(jumps.map((j) => [j.key, j.priceUsd])).toEqual([
+      ['you', 1.2],
+      ['wall', 1.5],
+      ['avg', 3],
+    ]);
+  });
+
+  it('leaves out what it does not know', () => {
+    expect(whatIfJumps(1, null, [], null)).toEqual([]);
   });
 });

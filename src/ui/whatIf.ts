@@ -122,3 +122,23 @@ export function whatIfLines<W extends WallLike>(w: WhatIf<W>, symbol: string): s
   else if (w.move > 0 && w.walls.left.length) lines.push(`No breakeven wall before it; the next one is at ${usd(w.walls.left[0]!.priceUsd)}.`);
   return lines;
 }
+
+export interface Jump {
+  key: string;
+  label: string;
+  priceUsd: number;
+}
+
+/**
+ * The levels worth jumping to, nearest first: the next wall up, the holders' avg entry and your
+ * breakeven. The handle snaps to the same levels when dragged close.
+ */
+export function whatIfJumps(nowUsd: number | null, avgEntryUsd: number | null, walls: readonly WallLike[], youUsd: number | null): Jump[] {
+  const out: Jump[] = [];
+  const next = nowUsd !== null ? walls.filter((w) => w.priceUsd > nowUsd).sort((a, b) => a.priceUsd - b.priceUsd)[0] : undefined;
+  if (next) out.push({ key: 'wall', label: 'Next wall', priceUsd: next.priceUsd });
+  if (avgEntryUsd !== null && avgEntryUsd > 0) out.push({ key: 'avg', label: 'Avg entry', priceUsd: avgEntryUsd });
+  if (youUsd !== null && youUsd > 0) out.push({ key: 'you', label: 'Your breakeven', priceUsd: youUsd });
+  if (nowUsd === null) return out;
+  return out.sort((a, b) => Math.abs(Math.log(a.priceUsd / nowUsd)) - Math.abs(Math.log(b.priceUsd / nowUsd)));
+}
