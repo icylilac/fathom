@@ -3,8 +3,8 @@
  * headline, whether a split is worth mentioning, and the notes on how far to trust the numbers.
  */
 import type { Pool } from '../cg/types.ts';
-import type { ExitPlan } from '../exit/plan.ts';
-import type { Flag, PoolQuote } from '../exit/quote.ts';
+import { planExit, type ExitPlan } from '../exit/plan.ts';
+import type { Flag, PoolQuote, Side } from '../exit/quote.ts';
 import { finePct, usd } from './format.ts';
 
 export const SIZE_PRESETS = [100, 1_000, 10_000] as const;
@@ -113,4 +113,26 @@ export function afterCosts(plan: ExitPlan, basisUsd: number | null): AfterCosts 
   const keep = outUsd / plan.sizeUsd;
   const costBasisUsd = tokens * basisUsd;
   return { tokens, costBasisUsd, outUsd, realizedUsd: outUsd - costBasisUsd, breakevenUsd: keep > 0 ? basisUsd / keep : Infinity };
+}
+
+export interface CostPoint {
+  sizeUsd: number;
+  /** All-in cost against the market price at this size, best route (split when it pays): 0.012 = 1.2%. */
+  cost: number;
+}
+
+/**
+ * How the all-in cost grows with size: the plan at `points` sizes spaced evenly on a log scale
+ * from `minUsd` to `maxUsd`. Sizes with no route are left out.
+ */
+export function costCurve(pools: readonly Pool[], side: Side, priceUsd: number | null, minUsd: number, maxUsd: number, points = 24): CostPoint[] {
+  const out: CostPoint[] = [];
+  for (let i = 0; i < points; i++) {
+    const sizeUsd = minUsd * (maxUsd / minUsd) ** (i / Math.max(1, points - 1));
+    const plan = planExit(pools, side, sizeUsd, priceUsd);
+    if (!plan?.best) continue;
+    const cost = splitWorthIt(plan) && plan.split ? plan.split.cost : plan.best.cost;
+    if (Number.isFinite(cost)) out.push({ sizeUsd, cost });
+  }
+  return out;
 }
