@@ -3,6 +3,7 @@ import { cg } from './cg/client.ts';
 import { holderCoverage, MINT_RE, type HolderCoverage } from './cg/coverage.ts';
 import { parseInfo, parseTopHolders, parseToken } from './cg/parse.ts';
 import type { TokenInfo, TokenMarket } from './cg/types.ts';
+import { AllAlerts } from './ui/AllAlerts.tsx';
 import { BoardView } from './ui/BoardView.tsx';
 import { Footer } from './ui/Footer.tsx';
 import { BOARD_PATH, cameFromBoard, isBoardPath } from './ui/boardUrl.ts';
@@ -73,7 +74,9 @@ export function App() {
     return (
       <div className="wrap">
         <TopBar page="watchlist" />
-        <WatchlistView />
+        <WatchlistView>
+          <AllAlerts />
+        </WatchlistView>
         <Footer>Data by CoinGecko API</Footer>
       </div>
     );
