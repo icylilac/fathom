@@ -59,3 +59,21 @@ export function describeRule(r: Pick<AlertRule, 'symbol' | 'kind' | 'levelUsd' |
       return `${r.symbol} ${r.direction === 'up' ? 'rises to' : 'falls to'} ${at}`;
   }
 }
+
+export interface AlertOption {
+  kind: Exclude<AlertKind, 'price'>;
+  levelUsd: number;
+}
+
+/**
+ * The ready-made rules a token offers right now: its next wall above the price, its avg entry
+ * (to reclaim from below, or to lose from above), and your breakeven when you hold it below water.
+ */
+export function alertOptions(nowUsd: number | null, avgEntryUsd: number | null, nextWallUsd: number | null, youBasisUsd: number | null): AlertOption[] {
+  if (nowUsd === null || !(nowUsd > 0)) return [];
+  const out: AlertOption[] = [];
+  if (nextWallUsd !== null && nextWallUsd > nowUsd) out.push({ kind: 'wall', levelUsd: nextWallUsd });
+  if (avgEntryUsd !== null && avgEntryUsd > 0) out.push({ kind: 'avg-entry', levelUsd: avgEntryUsd });
+  if (youBasisUsd !== null && youBasisUsd > 0) out.push({ kind: 'breakeven', levelUsd: youBasisUsd });
+  return out;
+}
