@@ -106,7 +106,16 @@ describe('whatIf', () => {
 
 describe('whatIfJumps', () => {
   it('offers the next wall, the avg entry and your breakeven, nearest first', () => {
-    const jumps = whatIfJumps(1, 3, [{ priceUsd: 0.5, share: 0.1 }, { priceUsd: 4, share: 0.2 }, { priceUsd: 1.5, share: 0.3 }], 1.2);
+    const jumps = whatIfJumps(
+      1,
+      3,
+      [
+        { priceUsd: 0.5, share: 0.1 },
+        { priceUsd: 4, share: 0.2 },
+        { priceUsd: 1.5, share: 0.3 },
+      ],
+      1.2,
+    );
     expect(jumps.map((j) => [j.key, j.priceUsd])).toEqual([
       ['you', 1.2],
       ['wall', 1.5],

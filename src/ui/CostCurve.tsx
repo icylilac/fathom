@@ -38,7 +38,12 @@ export function CostCurve({ pools, side, priceUsd, maxUsd, sizeUsd }: CostCurveP
   const here = a.cost + (b.cost - a.cost) * Math.min(1, Math.max(0, t));
 
   return (
-    <svg className="cost-curve" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`All-in cost by size: about ${finePct(here)} at this size, up to ${finePct(top)} at the largest`}>
+    <svg
+      className="cost-curve"
+      viewBox={`0 0 ${W} ${H}`}
+      role="img"
+      aria-label={`All-in cost by size: about ${finePct(here)} at this size, up to ${finePct(top)} at the largest`}
+    >
       <line className="base" x1={PAD.left} x2={W - PAD.right} y1={y(0)} y2={y(0)} />
       <path d={d} />
       <circle cx={x(Math.min(maxUsd, Math.max(MIN_SIZE_USD, sizeUsd)))} cy={y(Math.max(0, here))} r={4} />

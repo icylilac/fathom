@@ -59,7 +59,9 @@ export function WhatIfPanel({ analysis: a, whatIfUsd, onWhatIf, you }: WhatIfPan
         </div>
       </div>
 
-      {!result && <p className="note">Drag the rail on the right of the chart to any price, or jump to a level above, to see who would be back to even there.</p>}
+      {!result && (
+        <p className="note">Drag the rail on the right of the chart to any price, or jump to a level above, to see who would be back to even there.</p>
+      )}
 
       {result && (
         <>

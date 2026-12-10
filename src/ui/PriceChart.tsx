@@ -35,7 +35,18 @@ const PLOT = { left: 12, right: 760, top: 20, bottom: 388 };
 const PROFILE = { left: 772, right: 846 };
 const AXIS_X = 912;
 
-export function PriceChart({ candles, priceUsd, waterlineUsd, walls, profile = [], youUsd = null, whatIfUsd = null, onWhatIf, snaps = [], days = 30 }: PriceChartProps) {
+export function PriceChart({
+  candles,
+  priceUsd,
+  waterlineUsd,
+  walls,
+  profile = [],
+  youUsd = null,
+  whatIfUsd = null,
+  onWhatIf,
+  snaps = [],
+  days = 30,
+}: PriceChartProps) {
   const [hover, setHover] = useState<number | null>(null);
   const [dragging, setDragging] = useState(false);
   const domain = priceDomain({ candles, priceUsd, waterlineUsd, walls, youUsd });

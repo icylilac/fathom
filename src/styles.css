@@ -1640,7 +1640,10 @@ footer a {
   pointer-events: none;
 }
 .chart .what-if .what-if-level {
-  font: 500 11px Inter, system-ui, sans-serif;
+  font:
+    500 11px Inter,
+    system-ui,
+    sans-serif;
 }
 @media (max-width: 640px) {
   .what-if-head {
