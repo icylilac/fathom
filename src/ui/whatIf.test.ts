@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Position } from '../basis/types.ts';
-import { underwaterAt, wallsPassed, youAt } from './whatIf.ts';
+import { underwaterAt, wallsPassed, whatIf, whatIfLines, youAt } from './whatIf.ts';
 
 const pos = (amount: number, avgBuyUsd: number | null): Position => ({
   wallet: `w${amount}-${avgBuyUsd}`,
@@ -66,5 +66,40 @@ describe('youAt', () => {
     expect(youAt(0, 2, 1, 3)).toBeNull();
     expect(youAt(10, 0, 1, 3)).toBeNull();
     expect(youAt(10, 2, 0, 3)).toBeNull();
+  });
+});
+
+describe('whatIf', () => {
+  const walls = [
+    { priceUsd: 2, share: 0.3 },
+    { priceUsd: 3, share: 0.2 },
+  ];
+  const input = { positions: book, walls, nowUsd: 1.5, avgEntryUsd: 3.1 };
+
+  it('puts the numbers together for a target', () => {
+    const w = whatIf({ ...input, you: { balance: 10, basisUsd: 2 } }, 3);
+    expect(w.move).toBeCloseTo(1);
+    expect(w.underwaterNowPct).toBe(90);
+    expect(w.underwaterPct).toBe(60);
+    expect(w.vsAvgEntry).toBeCloseTo(3 / 3.1 - 1);
+    expect(w.walls.crossed).toHaveLength(2);
+    expect(w.you?.unrealizedUsd).toBe(10);
+  });
+
+  it('reads as plain lines', () => {
+    const lines = whatIfLines(whatIf(input, 3), 'ABC');
+    expect(lines[0]).toBe('At $3, ABC would be +100% from here.');
+    expect(lines[1]).toBe('60% of the priced supply would be underwater, down from 90% today.');
+    expect(lines[2]).toBe("That's −3% against the holders' avg entry.");
+    expect(lines[3]).toBe("On the way it crosses 2 breakeven walls, where 50% of today's underwater supply gets its money back.");
+  });
+
+  it('points at the next wall when a small move crosses none', () => {
+    const lines = whatIfLines(whatIf(input, 1.8), 'ABC');
+    expect(lines.at(-1)).toBe('No breakeven wall before it; the next one is at $2.');
+  });
+
+  it('says when the target is the avg entry', () => {
+    expect(whatIfLines(whatIf(input, 3.1), 'ABC')).toContain("That's right at the holders' avg entry: the average holder breaks even.");
   });
 });

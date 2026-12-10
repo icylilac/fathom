@@ -3,6 +3,7 @@
  * drags to on the chart. Pure, so the arithmetic behind the readout is tested without a DOM.
  */
 import type { Position } from '../basis/types.ts';
+import { pct, signedPct, usd } from './format.ts';
 
 /** Percent (0–100) of the priced supply whose holders paid more than `priceUsd`, or null when nothing is priced. */
 export function underwaterAt(positions: readonly Position[], priceUsd: number): number | null {
@@ -59,4 +60,65 @@ export function youAt(balance: number, basisUsd: number, nowUsd: number, targetU
     returnPct: targetUsd / basisUsd - 1,
     changeUsd: valueUsd - balance * nowUsd,
   };
+}
+
+export interface WhatIfInput<W extends WallLike> {
+  positions: readonly Position[];
+  walls: readonly W[];
+  nowUsd: number;
+  avgEntryUsd: number | null;
+  /** Your balance and average, when a wallet with a position is chosen. */
+  you?: { balance: number; basisUsd: number } | null;
+}
+
+export interface WhatIf<W extends WallLike> {
+  targetUsd: number;
+  /** Target over today's price, minus 1. */
+  move: number;
+  underwaterNowPct: number | null;
+  underwaterPct: number | null;
+  /** Target over the holders' avg entry, minus 1. */
+  vsAvgEntry: number | null;
+  walls: WallsPassed<W>;
+  you: YouAt | null;
+}
+
+export function whatIf<W extends WallLike>(input: WhatIfInput<W>, targetUsd: number): WhatIf<W> {
+  const { positions, walls, nowUsd, avgEntryUsd, you } = input;
+  return {
+    targetUsd,
+    move: targetUsd / nowUsd - 1,
+    underwaterNowPct: underwaterAt(positions, nowUsd),
+    underwaterPct: underwaterAt(positions, targetUsd),
+    vsAvgEntry: avgEntryUsd !== null && avgEntryUsd > 0 ? targetUsd / avgEntryUsd - 1 : null,
+    walls: wallsPassed(walls, nowUsd, targetUsd),
+    you: you ? youAt(you.balance, you.basisUsd, nowUsd, targetUsd) : null,
+  };
+}
+
+/** The readout's lines, in the order they're shown. */
+export function whatIfLines<W extends WallLike>(w: WhatIf<W>, symbol: string): string[] {
+  const lines: string[] = [];
+  lines.push(`At ${usd(w.targetUsd)}, ${symbol} would be ${signedPct(w.move)} from here.`);
+  if (w.underwaterPct !== null && w.underwaterNowPct !== null) {
+    const fewer = w.underwaterPct < w.underwaterNowPct;
+    lines.push(
+      Math.abs(w.underwaterPct - w.underwaterNowPct) < 0.05
+        ? `About ${pct(w.underwaterPct)} of the priced supply would still be underwater.`
+        : `${pct(w.underwaterPct)} of the priced supply would be underwater, ${fewer ? 'down' : 'up'} from ${pct(w.underwaterNowPct)} today.`,
+    );
+  }
+  if (w.vsAvgEntry !== null)
+    lines.push(
+      Math.abs(w.vsAvgEntry) < 0.005
+        ? "That's right at the holders' avg entry: the average holder breaks even."
+        : `That's ${signedPct(w.vsAvgEntry)} against the holders' avg entry${w.vsAvgEntry > 0 ? ': the average holder is in profit' : ''}.`,
+    );
+  const n = w.walls.crossed.length;
+  if (n)
+    lines.push(
+      `On the way it crosses ${n} breakeven ${n === 1 ? 'wall' : 'walls'}, where ${pct(w.walls.crossedShare * 100)} of today's underwater supply gets its money back.`,
+    );
+  else if (w.move > 0 && w.walls.left.length) lines.push(`No breakeven wall before it; the next one is at ${usd(w.walls.left[0]!.priceUsd)}.`);
+  return lines;
 }
