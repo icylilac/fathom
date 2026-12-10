@@ -12,12 +12,6 @@ import { useTokenPrices } from '../watch/useTokenPrices.ts';
 import { useWatchlist } from '../watch/useWatchlist.ts';
 import { watchRows } from '../watch/view.ts';
 
-export const WATCHLIST_PATH = '/watchlist';
-
-export function isWatchlistPath(pathname: string): boolean {
-  return /^\/watchlist\/?$/.test(pathname);
-}
-
 export function WatchlistView({ children }: { children?: ReactNode }) {
   const list = useWatchlist();
   const mints = useMemo(() => list.map((w) => w.mint), [list]);

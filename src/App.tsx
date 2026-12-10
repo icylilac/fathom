@@ -14,7 +14,8 @@ import { TokenView } from './ui/TokenView.tsx';
 import { TopBar } from './ui/TopBar.tsx';
 import { VerifyHome } from './ui/VerifyHome.tsx';
 import { VerifyView } from './ui/VerifyView.tsx';
-import { isWatchlistPath, WatchlistView } from './ui/WatchlistView.tsx';
+import { isWatchlistPath } from './ui/watchUrl.ts';
+import { WatchlistView } from './ui/WatchlistView.tsx';
 
 const PRESETS = [
   { label: 'USELESS', mint: 'Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk' },
