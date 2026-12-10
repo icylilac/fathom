@@ -2,7 +2,7 @@
  * The what-if readout under the chart: pick a price (drag the rail, step it with the keys, or jump
  * to a level) and see what the holders, the walls and your position would look like there.
  */
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import type { Analysis } from '../analysis/load.ts';
 import { usd } from './format.ts';
 import { Term } from './Term.tsx';
@@ -19,6 +19,12 @@ export interface WhatIfPanelProps {
 
 export function WhatIfPanel({ analysis: a, whatIfUsd, onWhatIf, you }: WhatIfPanelProps) {
   const now = a.token.priceUsd;
+  const [copied, setCopied] = useState(false);
+  const copy = () =>
+    void navigator.clipboard?.writeText(window.location.href).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    });
   const jumps = whatIfJumps(now, a.waterline.priceUsd, a.walls, you?.basisUsd ?? null);
   const result = useMemo(
     () =>
@@ -41,9 +47,14 @@ export function WhatIfPanel({ analysis: a, whatIfUsd, onWhatIf, you }: WhatIfPan
             </button>
           ))}
           {whatIfUsd !== null && (
-            <button type="button" className="inline" onClick={() => onWhatIf(null)}>
-              Clear
-            </button>
+            <>
+              <button type="button" className="inline" onClick={copy} title="The link keeps this price">
+                {copied ? 'Copied' : 'Copy link'}
+              </button>
+              <button type="button" className="inline" onClick={() => onWhatIf(null)}>
+                Clear
+              </button>
+            </>
           )}
         </div>
       </div>
