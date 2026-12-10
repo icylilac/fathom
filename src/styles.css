@@ -1765,3 +1765,10 @@ button.watch.compact {
     overflow-x: auto;
   }
 }
+/* With the ticker tape showing, the jump bar sits under it. */
+body:has(.tape) .section-bar {
+  top: 93px;
+}
+body:has(.tape) [id] {
+  scroll-margin-top: 160px;
+}
