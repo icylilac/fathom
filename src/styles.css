@@ -205,6 +205,19 @@ footer {
     12px Inter,
     sans-serif;
 }
+/* Phones: the chart keeps a readable size and scrolls sideways instead of shrinking its labels to specks. */
+@media (max-width: 640px) {
+  .chart-scroll {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    margin: 0 -4px;
+  }
+  .chart-scroll .chart {
+    width: 680px;
+    max-width: none;
+    font-size: 15px;
+  }
+}
 .chart .grid line {
   stroke: var(--line);
   stroke-width: 1;
@@ -1095,11 +1108,16 @@ a.brand {
 }
 .top-nav a,
 .top-nav .soon {
+  /* Never squeeze a section below its label: on narrow screens the row scrolls instead. */
+  flex: none;
   padding: 6px 10px;
   border-radius: 8px;
   color: var(--muted);
   text-decoration: none;
   white-space: nowrap;
+}
+.top-nav .nav-short {
+  display: none;
 }
 .top-nav a:hover {
   color: var(--ink);
@@ -1229,6 +1247,18 @@ button.refresh:hover:not(:disabled) {
   }
 }
 @media (max-width: 520px) {
+  .top-nav .nav-long {
+    /* Still read out by screen readers: only the short label is hidden from them. */
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .top-nav .nav-short {
+    display: inline;
+  }
   .net-pill {
     font-size: 0;
     padding: 0 8px;
@@ -2087,4 +2117,94 @@ body:has(.tape) [id] {
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
+}
+
+/* The keyboard shortcut sheet ("?"). */
+.shortcuts {
+  width: min(420px, calc(100vw - 32px));
+  padding: 18px 20px;
+  background: var(--ground);
+  color: var(--ink);
+  border: var(--border);
+  border-radius: var(--radius);
+}
+.shortcuts::backdrop {
+  background: rgba(18, 10, 22, 0.7);
+}
+.shortcuts h2 {
+  margin: 0 0 12px;
+  font-size: 18px;
+}
+.shortcuts dl {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+.shortcuts dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.shortcuts dd {
+  margin: 0;
+  color: var(--muted);
+}
+.shortcuts kbd {
+  display: inline-block;
+  min-width: 22px;
+  margin-right: 4px;
+  padding: 1px 6px;
+  border: var(--border);
+  border-radius: 6px;
+  font: 12px var(--mono);
+  text-align: center;
+}
+
+/* /extension */
+.extension-page {
+  display: grid;
+  gap: 18px;
+  max-width: 760px;
+  padding: 28px 0 40px;
+}
+.extension-page h1 {
+  margin: 0;
+}
+.extension-page .lede {
+  margin: 0;
+  color: var(--muted);
+  font-size: 17px;
+}
+.extension-page .download {
+  display: inline-block;
+  padding: 7px 14px;
+  border-radius: 8px;
+  background: var(--rose);
+  color: var(--bg);
+  font-weight: 600;
+  text-decoration: none;
+}
+.extension-page .download:hover {
+  background: #ffb3c1;
+}
+.extension-page h2 {
+  margin: 0 0 10px;
+  font-size: 18px;
+}
+.extension-page .steps {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 10px;
+  padding-left: 20px;
+}
+.extension-page .site-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 6px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.extension-page .site-list .muted {
+  font: 12px var(--mono);
 }

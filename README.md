@@ -41,6 +41,10 @@ For Bitcoin and Ethereum, tools like Glassnode show this clearly. For the thousa
 
 **Proof you can share.** Save a snapshot of any analysis on Solana with one click. Anyone can check later that it was made at that time and not changed since.
 
+**On the sites you already use.** The [browser extension](docs/extension.md) puts the holders' avg entry in the corner of token pages on DEX Screener, Birdeye, Solscan, GeckoTerminal, pump.fun, Jupiter and GMGN. Get it from [fathomsolana.xyz/extension](https://fathomsolana.xyz/extension).
+
+**Quick to get around.** Press `/` to paste a token, `g` then `b`, `w`, `p` or `v` to jump to the board, watchlist, portfolio or verify, and `?` for every shortcut. On a phone the sections fit one row and the chart keeps readable labels.
+
 ## Who it's for
 
 - **Traders** deciding whether to hold, buy the dip or take profit
@@ -128,7 +132,7 @@ One early finding shaped the plan: for most tokens, the largest holders' buy pri
 - [x] One look across every page: the top bar, wallet chip, avg-entry wording and loading skeletons
 - [x] A token view rebuilt around the chart, with a draggable "what if" price, an exit slider and a glossary
 - [x] Watchlist, alerts, portfolio, board filters, a verify receipt and share cards
-- [ ] Browser extension that shows the holders' avg entry on the sites you already use
+- [x] Browser extension that shows the holders' avg entry on the sites you already use, a phone layout and keyboard shortcuts
 
 ## Built with
 
@@ -146,6 +150,7 @@ pnpm exits [<mint>] [--size 500,5000] [--buy] [--jupiter]   # print the cheapest
 pnpm snapshot <mint>             # print the memo a snapshot would write (--devnet writes one with a throwaway key)
 pnpm snapshot --verify <sig>     # read a snapshot back from mainnet, with the verify page's checks
 pnpm board [--duration 1h] [--compare]   # the Underwater Board for live trending tokens, optionally checked against the full read
+pnpm ext:build                   # build the browser extension into extension/dist (load it unpacked in Chrome or Edge)
 ```
 
 Wallet lookups go through `/api/rpc`, a small edge proxy that forwards only five read-only Solana calls: three to read a wallet, plus a recent blockhash and signature statuses for snapshots. The wallet sends a snapshot itself, so the proxy never sends anything. It uses public mainnet unless `SOLANA_RPC_URL` is set; a keyed RPC makes long wallet histories faster.

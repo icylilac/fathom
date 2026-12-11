@@ -2,7 +2,7 @@
  * The token chart: 30 days of price with the holders' avg entry and the breakeven walls drawn over it.
  * Plain SVG in a fixed viewBox that scales to the container.
  */
-import { useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useCallback, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import type { Bin } from '../basis/bins.ts';
 import type { Wall } from '../basis/walls.ts';
 import type { Candle } from '../cg/types.ts';
@@ -49,6 +49,10 @@ export function PriceChart({
 }: PriceChartProps) {
   const [hover, setHover] = useState<number | null>(null);
   const [dragging, setDragging] = useState(false);
+  // On phones the chart scrolls sideways (see .chart-scroll); start at today's end, where the price is.
+  const startAtNow = useCallback((el: HTMLDivElement | null) => {
+    if (el) el.scrollLeft = el.scrollWidth;
+  }, []);
   const domain = priceDomain({ candles, priceUsd, waterlineUsd, walls, youUsd });
   if (!domain) return <div className="chart-empty">No price history for this token yet.</div>;
 
@@ -129,153 +133,155 @@ export function PriceChart({
   );
 
   return (
-    <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Price over the last ${days} days`}>
-      <g className="grid">
-        {y.ticks(5).map((v) => (
-          <g key={v}>
-            <line x1={PLOT.left} x2={PLOT.right} y1={y(v)} y2={y(v)} />
-            <text x={AXIS_X} y={y(v)} dy="0.32em" textAnchor="end">
-              {usd(v)}
-            </text>
-          </g>
-        ))}
-      </g>
-
-      <g className="walls">
-        {shown.map((w) => {
-          const top = y(Math.min(w.hi, domain[1]));
-          const bottom = y(Math.max(w.lo, domain[0]));
-          return (
-            <g key={w.priceUsd}>
-              <rect x={PLOT.left} width={PLOT.right - PLOT.left} y={top} height={Math.max(2, bottom - top)} style={{ opacity: 0.1 + 0.25 * w.strength }} />
-              <line x1={PLOT.left} x2={PLOT.right} y1={y(w.priceUsd)} y2={y(w.priceUsd)} />
+    <div className="chart-scroll" ref={startAtNow}>
+      <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Price over the last ${days} days`}>
+        <g className="grid">
+          {y.ticks(5).map((v) => (
+            <g key={v}>
+              <line x1={PLOT.left} x2={PLOT.right} y1={y(v)} y2={y(v)} />
+              <text x={AXIS_X} y={y(v)} dy="0.32em" textAnchor="end">
+                {usd(v)}
+              </text>
             </g>
-          );
-        })}
-      </g>
-
-      <g className="profile" aria-label="Supply by buy price">
-        {bins.map((b) => {
-          const top = y(Math.min(b.hi, domain[1]));
-          const bottom = y(Math.max(b.lo, domain[0]));
-          const len = Math.max(2, (b.amount / maxBin) * (PROFILE.right - PROFILE.left));
-          return (
-            <rect
-              key={b.lo}
-              className={priceUsd !== null && b.mid > priceUsd ? 'under' : 'over'}
-              x={PROFILE.left}
-              width={len}
-              y={top + 1}
-              height={Math.max(1, bottom - top - 2)}
-              rx={1}
-            />
-          );
-        })}
-        {bins.length > 0 && (
-          <text className="axis-note" x={PROFILE.left} y={PLOT.top - 6}>
-            Bought at
-          </text>
-        )}
-        {you !== null && (
-          <g className="you-marker" aria-label={`You bought at ${usd(you)}`}>
-            <line x1={PROFILE.left - 4} x2={PROFILE.right} y1={y(you)} y2={y(you)} />
-            <path d={`M${PROFILE.left - 10},${y(you) - 5}L${PROFILE.left - 2},${y(you)}L${PROFILE.left - 10},${y(you) + 5}Z`} />
-          </g>
-        )}
-      </g>
-
-      {line && <path className="price" d={line} />}
-
-      {waterlineUsd !== null && <line className="waterline" x1={PLOT.left} x2={PLOT.right} y1={y(waterlineUsd)} y2={y(waterlineUsd)} />}
-      {you !== null && <line className="you" x1={PLOT.left} x2={PLOT.right} y1={y(you)} y2={y(you)} />}
-
-      {whatIf !== null && (
-        <g className="what-if">
-          <line x1={PLOT.left} x2={PLOT.right} y1={y(whatIf)} y2={y(whatIf)} />
-          <rect x={PLOT.right + 2} y={y(whatIf) - (onLevel ? 20 : 11)} width={AXIS_X - PLOT.right + 44} height={onLevel ? 40 : 22} rx={6} />
-          <text x={PLOT.right + 10} y={y(whatIf) - (onLevel ? 9 : 0)} dy="0.32em">
-            {usd(whatIf)}
-          </text>
-          {onLevel && (
-            <text className="what-if-level" x={PLOT.right + 10} y={y(whatIf) + 9} dy="0.32em">
-              {onLevel.label}
-            </text>
-          )}
+          ))}
         </g>
-      )}
 
-      <g className="labels">
-        {marks.map((m, i) => (
-          <text key={m.key} className={m.cls} x={PLOT.right - 6} y={labelY[i]} textAnchor="end">
-            {m.text}
-          </text>
-        ))}
-      </g>
-      {last && priceUsd !== null && <circle className="price-dot" cx={x(last.t)} cy={y(priceUsd)} r={5} />}
+        <g className="walls">
+          {shown.map((w) => {
+            const top = y(Math.min(w.hi, domain[1]));
+            const bottom = y(Math.max(w.lo, domain[0]));
+            return (
+              <g key={w.priceUsd}>
+                <rect x={PLOT.left} width={PLOT.right - PLOT.left} y={top} height={Math.max(2, bottom - top)} style={{ opacity: 0.1 + 0.25 * w.strength }} />
+                <line x1={PLOT.left} x2={PLOT.right} y1={y(w.priceUsd)} y2={y(w.priceUsd)} />
+              </g>
+            );
+          })}
+        </g>
 
-      {hc && (
-        <g className="hover" pointerEvents="none">
-          <line x1={x(hc.t)} x2={x(hc.t)} y1={PLOT.top} y2={PLOT.bottom} />
-          <circle cx={x(hc.t)} cy={y(hc.c)} r={5} />
-          <rect x={tipX} y={PLOT.top + 4} width={168} height={40 + (waterlineUsd !== null ? 18 : 0) + (you !== null ? 18 : 0)} rx={8} />
-          <text x={tipX + 10} y={PLOT.top + 22}>
-            {shortDate(hc.t * 1000)}
-          </text>
-          <text x={tipX + 10} y={PLOT.top + 40} className="strong">
-            {usd(hc.c)}
-          </text>
-          {waterlineUsd !== null && (
-            <text x={tipX + 10} y={PLOT.top + 56}>
-              {signedPct(hc.c / waterlineUsd - 1)} vs avg entry
+        <g className="profile" aria-label="Supply by buy price">
+          {bins.map((b) => {
+            const top = y(Math.min(b.hi, domain[1]));
+            const bottom = y(Math.max(b.lo, domain[0]));
+            const len = Math.max(2, (b.amount / maxBin) * (PROFILE.right - PROFILE.left));
+            return (
+              <rect
+                key={b.lo}
+                className={priceUsd !== null && b.mid > priceUsd ? 'under' : 'over'}
+                x={PROFILE.left}
+                width={len}
+                y={top + 1}
+                height={Math.max(1, bottom - top - 2)}
+                rx={1}
+              />
+            );
+          })}
+          {bins.length > 0 && (
+            <text className="axis-note" x={PROFILE.left} y={PLOT.top - 6}>
+              Bought at
             </text>
           )}
           {you !== null && (
-            <text x={tipX + 10} y={PLOT.top + (waterlineUsd !== null ? 74 : 56)}>
-              {signedPct(hc.c / you - 1)} vs your average
-            </text>
+            <g className="you-marker" aria-label={`You bought at ${usd(you)}`}>
+              <line x1={PROFILE.left - 4} x2={PROFILE.right} y1={y(you)} y2={y(you)} />
+              <path d={`M${PROFILE.left - 10},${y(you) - 5}L${PROFILE.left - 2},${y(you)}L${PROFILE.left - 10},${y(you) + 5}Z`} />
+            </g>
           )}
         </g>
-      )}
-      <rect
-        className="hit"
-        x={PLOT.left}
-        y={PLOT.top}
-        width={PLOT.right - PLOT.left}
-        height={PLOT.bottom - PLOT.top}
-        onPointerMove={onMove}
-        onPointerLeave={() => setHover(null)}
-      />
 
-      {onWhatIf && whatIf === null && (
-        <text className="rail-hint" x={(PLOT.right + W) / 2} y={PLOT.bottom - 8} textAnchor="middle">
-          ↕ drag: what if
-        </text>
-      )}
-      {onWhatIf && (
+        {line && <path className="price" d={line} />}
+
+        {waterlineUsd !== null && <line className="waterline" x1={PLOT.left} x2={PLOT.right} y1={y(waterlineUsd)} y2={y(waterlineUsd)} />}
+        {you !== null && <line className="you" x1={PLOT.left} x2={PLOT.right} y1={y(you)} y2={y(you)} />}
+
+        {whatIf !== null && (
+          <g className="what-if">
+            <line x1={PLOT.left} x2={PLOT.right} y1={y(whatIf)} y2={y(whatIf)} />
+            <rect x={PLOT.right + 2} y={y(whatIf) - (onLevel ? 20 : 11)} width={AXIS_X - PLOT.right + 44} height={onLevel ? 40 : 22} rx={6} />
+            <text x={PLOT.right + 10} y={y(whatIf) - (onLevel ? 9 : 0)} dy="0.32em">
+              {usd(whatIf)}
+            </text>
+            {onLevel && (
+              <text className="what-if-level" x={PLOT.right + 10} y={y(whatIf) + 9} dy="0.32em">
+                {onLevel.label}
+              </text>
+            )}
+          </g>
+        )}
+
+        <g className="labels">
+          {marks.map((m, i) => (
+            <text key={m.key} className={m.cls} x={PLOT.right - 6} y={labelY[i]} textAnchor="end">
+              {m.text}
+            </text>
+          ))}
+        </g>
+        {last && priceUsd !== null && <circle className="price-dot" cx={x(last.t)} cy={y(priceUsd)} r={5} />}
+
+        {hc && (
+          <g className="hover" pointerEvents="none">
+            <line x1={x(hc.t)} x2={x(hc.t)} y1={PLOT.top} y2={PLOT.bottom} />
+            <circle cx={x(hc.t)} cy={y(hc.c)} r={5} />
+            <rect x={tipX} y={PLOT.top + 4} width={168} height={40 + (waterlineUsd !== null ? 18 : 0) + (you !== null ? 18 : 0)} rx={8} />
+            <text x={tipX + 10} y={PLOT.top + 22}>
+              {shortDate(hc.t * 1000)}
+            </text>
+            <text x={tipX + 10} y={PLOT.top + 40} className="strong">
+              {usd(hc.c)}
+            </text>
+            {waterlineUsd !== null && (
+              <text x={tipX + 10} y={PLOT.top + 56}>
+                {signedPct(hc.c / waterlineUsd - 1)} vs avg entry
+              </text>
+            )}
+            {you !== null && (
+              <text x={tipX + 10} y={PLOT.top + (waterlineUsd !== null ? 74 : 56)}>
+                {signedPct(hc.c / you - 1)} vs your average
+              </text>
+            )}
+          </g>
+        )}
         <rect
-          className={`rail${dragging ? ' dragging' : ''}`}
-          x={PLOT.right}
+          className="hit"
+          x={PLOT.left}
           y={PLOT.top}
-          width={W - PLOT.right}
+          width={PLOT.right - PLOT.left}
           height={PLOT.bottom - PLOT.top}
-          tabIndex={0}
-          role="slider"
-          aria-label="What-if price: drag up or down, or use the arrow keys (Shift for bigger steps, Escape to clear)"
-          aria-valuemin={domain[0]}
-          aria-valuemax={domain[1]}
-          aria-valuenow={whatIfUsd ?? priceUsd ?? undefined}
-          aria-valuetext={whatIfUsd !== null ? `What if ${usd(whatIfUsd)}` : 'No what-if price'}
-          onPointerDown={onRailDown}
-          onPointerMove={onRailMove}
-          onPointerUp={() => setDragging(false)}
-          onPointerCancel={() => setDragging(false)}
-          onKeyDown={onRailKey}
+          onPointerMove={onMove}
+          onPointerLeave={() => setHover(null)}
         />
-      )}
 
-      <text className="axis-note" x={PLOT.left} y={H - 8}>
-        {candles.length ? `${new Date(t0 * 1000).toISOString().slice(0, 10)} → now · 4h candles${y.log ? ' · log scale' : ''}` : 'Current price only'}
-      </text>
-    </svg>
+        {onWhatIf && whatIf === null && (
+          <text className="rail-hint" x={(PLOT.right + W) / 2} y={PLOT.bottom - 8} textAnchor="middle">
+            ↕ drag: what if
+          </text>
+        )}
+        {onWhatIf && (
+          <rect
+            className={`rail${dragging ? ' dragging' : ''}`}
+            x={PLOT.right}
+            y={PLOT.top}
+            width={W - PLOT.right}
+            height={PLOT.bottom - PLOT.top}
+            tabIndex={0}
+            role="slider"
+            aria-label="What-if price: drag up or down, or use the arrow keys (Shift for bigger steps, Escape to clear)"
+            aria-valuemin={domain[0]}
+            aria-valuemax={domain[1]}
+            aria-valuenow={whatIfUsd ?? priceUsd ?? undefined}
+            aria-valuetext={whatIfUsd !== null ? `What if ${usd(whatIfUsd)}` : 'No what-if price'}
+            onPointerDown={onRailDown}
+            onPointerMove={onRailMove}
+            onPointerUp={() => setDragging(false)}
+            onPointerCancel={() => setDragging(false)}
+            onKeyDown={onRailKey}
+          />
+        )}
+
+        <text className="axis-note" x={PLOT.left} y={H - 8}>
+          {candles.length ? `${new Date(t0 * 1000).toISOString().slice(0, 10)} → now · 4h candles${y.log ? ' · log scale' : ''}` : 'Current price only'}
+        </text>
+      </svg>
+    </div>
   );
 }

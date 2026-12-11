@@ -3,10 +3,12 @@ import { BOARD_PATH } from './boardUrl.ts';
 import { PORTFOLIO_PATH } from './portfolioUrl.ts';
 import { WATCHLIST_PATH } from './watchUrl.ts';
 
-export type Page = 'home' | 'board' | 'token' | 'verify' | 'glossary' | 'watchlist' | 'portfolio';
+export type Page = 'home' | 'board' | 'token' | 'verify' | 'glossary' | 'watchlist' | 'portfolio' | 'extension';
 
 interface NavItem {
   label: string;
+  /** A shorter label for phones, where five sections share one row. */
+  short?: string;
   href: string | null;
   pages: readonly Page[];
 }
@@ -14,7 +16,7 @@ interface NavItem {
 /** Every section is linked; an item without an href would show as "soon". */
 export const NAV: readonly NavItem[] = [
   { label: 'Check', href: '/', pages: ['home', 'token'] },
-  { label: 'Underwater Board', href: BOARD_PATH, pages: ['board'] },
+  { label: 'Underwater Board', short: 'Board', href: BOARD_PATH, pages: ['board'] },
   { label: 'Watchlist', href: WATCHLIST_PATH, pages: ['watchlist'] },
   { label: 'Portfolio', href: PORTFOLIO_PATH, pages: ['portfolio'] },
   { label: 'Verify', href: '/verify', pages: ['verify'] },

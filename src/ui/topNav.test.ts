@@ -6,6 +6,10 @@ describe('top bar sections', () => {
     expect(NAV.map((n) => n.label)).toEqual(['Check', 'Underwater Board', 'Watchlist', 'Portfolio', 'Verify']);
   });
 
+  it('gives the board a short label for phones', () => {
+    expect(NAV.find((n) => n.href === '/board')?.short).toBe('Board');
+  });
+
   it('keeps the board at /board', () => {
     expect(NAV.find((n) => n.label === 'Underwater Board')?.href).toBe('/board');
   });

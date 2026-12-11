@@ -1,5 +1,6 @@
 /** The bar on every page: the brand, the main sections, and where Fathom reads from. Sticks to the top. */
 import { AlertWatcher } from './AlertWatcher.tsx';
+import { Shortcuts } from './Shortcuts.tsx';
 import { NAV, type Page } from './topNav.ts';
 import { TickerTape } from './TickerTape.tsx';
 import { WalletChip } from './WalletChip.tsx';
@@ -16,7 +17,16 @@ export function TopBar({ page }: { page: Page }) {
           {NAV.map((item) =>
             item.href ? (
               <a key={item.label} href={item.href} aria-current={item.pages.includes(page) ? 'page' : undefined}>
-                {item.label}
+                {item.short ? (
+                  <>
+                    <span className="nav-long">{item.label}</span>
+                    <span className="nav-short" aria-hidden="true">
+                      {item.short}
+                    </span>
+                  </>
+                ) : (
+                  item.label
+                )}
               </a>
             ) : (
               <span key={item.label} className="soon" aria-disabled="true" title="Coming soon">
@@ -39,6 +49,7 @@ export function TopBar({ page }: { page: Page }) {
       </div>
       <TickerTape />
       <AlertWatcher />
+      <Shortcuts />
     </header>
   );
 }
