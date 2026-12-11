@@ -3,7 +3,7 @@ import { BOARD_PATH } from './boardUrl.ts';
 import { PORTFOLIO_PATH } from './portfolioUrl.ts';
 import { WATCHLIST_PATH } from './watchUrl.ts';
 
-export type Page = 'home' | 'board' | 'token' | 'verify' | 'glossary' | 'watchlist' | 'portfolio';
+export type Page = 'home' | 'board' | 'token' | 'verify' | 'glossary' | 'watchlist' | 'portfolio' | 'extension';
 
 interface NavItem {
   label: string;

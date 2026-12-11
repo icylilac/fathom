@@ -3,6 +3,7 @@
  * "?" for the list. Pure, so the timing of two-key shortcuts is tested without a browser.
  */
 import { BOARD_PATH } from './boardUrl.ts';
+import { EXTENSION_PATH } from './extensionUrl.ts';
 import { GLOSSARY_PATH } from './glossary.ts';
 import { PORTFOLIO_PATH } from './portfolioUrl.ts';
 import { WATCHLIST_PATH } from './watchUrl.ts';
@@ -17,7 +18,7 @@ export const GO_TO: readonly { key: string; path: string; label: string }[] = [
   { key: 'p', path: PORTFOLIO_PATH, label: 'Portfolio' },
   { key: 'v', path: '/verify', label: 'Verify a snapshot' },
   { key: 'l', path: GLOSSARY_PATH, label: 'Glossary' },
-  { key: 'e', path: '/extension', label: 'Browser extension' },
+  { key: 'e', path: EXTENSION_PATH, label: 'Browser extension' },
 ];
 
 export const GO_WINDOW_MS = 1500;

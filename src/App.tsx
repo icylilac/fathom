@@ -5,6 +5,8 @@ import { parseInfo, parseTopHolders, parseToken } from './cg/parse.ts';
 import type { TokenInfo, TokenMarket } from './cg/types.ts';
 import { AllAlerts } from './ui/AllAlerts.tsx';
 import { BoardView } from './ui/BoardView.tsx';
+import { ExtensionView } from './ui/ExtensionView.tsx';
+import { isExtensionPath } from './ui/extensionUrl.ts';
 import { Footer } from './ui/Footer.tsx';
 import { BOARD_PATH, cameFromBoard, isBoardPath } from './ui/boardUrl.ts';
 import { usd } from './ui/format.ts';
@@ -98,6 +100,15 @@ export function App() {
         <TopBar page="glossary" />
         <GlossaryView />
         <Footer>Data by CoinGecko API · Recorded on Solana</Footer>
+      </div>
+    );
+  }
+  if (isExtensionPath(window.location.pathname)) {
+    return (
+      <div className="wrap">
+        <TopBar page="extension" />
+        <ExtensionView />
+        <Footer>Data by CoinGecko API</Footer>
       </div>
     );
   }
