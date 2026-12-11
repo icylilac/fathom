@@ -22,6 +22,8 @@ export const DEFAULT_RPC_URL = 'https://api.mainnet-beta.solana.com';
 const ADDRESS = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const SIGNATURE = /^[1-9A-HJ-NP-Za-km-z]{64,90}$/;
 const COMMITMENTS = new Set(['confirmed', 'finalized']);
+/** The two SPL token programs: a wallet's whole portfolio is its accounts under either. */
+export const TOKEN_PROGRAMS = new Set(['TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA', 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PE9mEVN6sVqWhB']);
 
 type Json = Record<string, unknown>;
 export type Checked = { ok: true; body: string; method: string } | { ok: false; status: number; message: string };
@@ -39,9 +41,12 @@ function commitment(opts: Json): string | undefined {
 const METHODS: Record<string, (params: unknown[]) => unknown[] | string> = {
   getTokenAccountsByOwner([owner, filter, opts = {}]) {
     if (!isAddress(owner)) return 'owner must be an address';
-    if (!isObject(filter) || !isAddress(filter.mint)) return 'only a { mint } filter is allowed';
     if (!isObject(opts)) return 'bad options';
-    return [owner, { mint: filter.mint }, { encoding: 'jsonParsed', commitment: commitment(opts) }];
+    if (isObject(filter) && isAddress(filter.mint)) return [owner, { mint: filter.mint }, { encoding: 'jsonParsed', commitment: commitment(opts) }];
+    // The portfolio lists every token a wallet holds, one token program at a time.
+    if (isObject(filter) && typeof filter.programId === 'string' && TOKEN_PROGRAMS.has(filter.programId))
+      return [owner, { programId: filter.programId }, { encoding: 'jsonParsed', commitment: commitment(opts) }];
+    return 'only a { mint } or token-program { programId } filter is allowed';
   },
   getSignaturesForAddress([address, opts = {}]) {
     if (!isAddress(address)) return 'address must be an address';

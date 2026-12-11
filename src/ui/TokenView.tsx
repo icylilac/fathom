@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { Analysis, Progress } from '../analysis/load.ts';
 import type { Wall } from '../basis/walls.ts';
 import { compact, pct, signedPct, usd } from './format.ts';
+import { AlertsPanel } from './AlertsPanel.tsx';
 import { Change } from './Change.tsx';
 import { ExitPanel } from './ExitPanel.tsx';
 import { positionSizeUsd } from './exitView.ts';
@@ -13,12 +14,17 @@ import { candlesInRange, CHART_RANGES, type ChartRange } from './chartModel.ts';
 import { coverageBanner, dataNotes } from './notes.ts';
 import { PriceChart } from './PriceChart.tsx';
 import { SectionBar } from './SectionBar.tsx';
+import { ShareCard } from './ShareCard.tsx';
+import { postText } from '../share/card.ts';
+import { tone } from './tone.ts';
 import { Skeleton } from './Skeleton.tsx';
 import { SnapshotPanel } from './SnapshotPanel.tsx';
 import { StandPanel } from './StandPanel.tsx';
 import { standView } from './standView.ts';
 import { Term } from './Term.tsx';
 import { UpdatedAgo } from './UpdatedAgo.tsx';
+import { WatchButton } from './WatchButton.tsx';
+import { useWatched, watchStore } from '../watch/useWatchlist.ts';
 import { whatIfJumps } from './whatIf.ts';
 import { WhatIfPanel } from './WhatIfPanel.tsx';
 import { readAt as readWhatIf, replaceAt } from './whatIfUrl.ts';
@@ -128,6 +134,18 @@ function Ready({ analysis: a, readAt, onRefresh, pools, onPoolsRetry }: ReadyPro
   const candles = useMemo(() => candlesInRange(a.candles, range), [a.candles, range]);
   const snaps = whatIfJumps(a.token.priceUsd, w.priceUsd, a.walls, youBasis).map((j) => ({ priceUsd: j.priceUsd, label: j.label }));
   const banner = coverageBanner(a);
+  const watched = useWatched(a.token.address);
+  useEffect(() => {
+    if (!watched) return;
+    // A watched token remembers this read, for the watchlist's "vs avg entry" and its alerts.
+    const next = a.walls.find((x) => x.distance > 0);
+    watchStore().noteRead(a.token.address, {
+      at: readAt,
+      avgEntryUsd: a.waterline.priceUsd,
+      nextWallUsd: next?.priceUsd ?? null,
+      underwaterPct: a.waterline.underwaterPct,
+    });
+  }, [a, readAt, watched]);
   useEffect(() => {
     const before = document.title;
     document.title = `${a.token.symbol}: holders' avg entry and breakeven walls · Fathom`;
@@ -138,9 +156,30 @@ function Ready({ analysis: a, readAt, onRefresh, pools, onPoolsRetry }: ReadyPro
   return (
     <>
       <header className="token-head">
-        <h2>
-          {a.token.name} <span className="symbol">{a.token.symbol}</span>
-        </h2>
+        <div className="token-title">
+          <h2>
+            {a.token.name} <span className="symbol">{a.token.symbol}</span>
+          </h2>
+          <WatchButton token={{ mint: a.token.address, symbol: a.token.symbol, name: a.token.name, image: a.token.image, priceUsd: a.token.priceUsd }} />
+          <div className="token-share">
+            <ShareCard
+              text={postText(a.token.symbol, pct(w.underwaterPct), usd(w.priceUsd))}
+              model={{
+                eyebrow: "Holders' avg entry · Solana",
+                title: a.token.name,
+                symbol: a.token.symbol,
+                price: usd(a.token.priceUsd),
+                stats: [
+                  { label: 'Avg entry', value: usd(w.priceUsd), tone: null },
+                  { label: 'Underwater', value: pct(w.underwaterPct), tone: (w.underwaterPct ?? 0) >= 50 ? 'down' : 'up' },
+                  { label: 'Vs avg entry', value: signedPct(w.gap), tone: tone(w.gap) === 'up' ? 'up' : tone(w.gap) === 'down' ? 'down' : null },
+                ],
+                line: nearest ? `Next breakeven wall ${usd(nearest.priceUsd)}, ${signedPct(nearest.distance)} away.` : 'No breakeven wall above the price.',
+                url: `${window.location.origin}/?mint=${a.token.address}&view=waterline`,
+              }}
+            />
+          </div>
+        </div>
         <div className="token-price">
           <div className="price">{usd(a.token.priceUsd)}</div>
           <UpdatedAgo at={readAt} onRefresh={onRefresh} />
@@ -183,6 +222,14 @@ function Ready({ analysis: a, readAt, onRefresh, pools, onPoolsRetry }: ReadyPro
           </div>
 
           <WhatIfPanel analysis={a} whatIfUsd={whatIfUsd} onWhatIf={setWhatIf} you={you} />
+          <AlertsPanel
+            mint={a.token.address}
+            symbol={a.token.symbol}
+            priceUsd={a.token.priceUsd}
+            avgEntryUsd={w.priceUsd}
+            nextWallUsd={a.walls.find((x) => x.distance > 0)?.priceUsd ?? null}
+            youBasisUsd={youBasis}
+          />
         </div>
         <aside className="grid token-rail" aria-label="Key numbers">
           <div className="card">

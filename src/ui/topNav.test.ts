@@ -17,7 +17,13 @@ describe('top bar sections', () => {
     expect(currentItem('verify')).toBe('Verify');
   });
 
-  it('leaves the sections still to come unlinked', () => {
-    expect(NAV.filter((n) => n.href === null).map((n) => n.label)).toEqual(['Watchlist', 'Portfolio']);
+  it('links every section', () => {
+    expect(NAV.filter((n) => n.href === null)).toEqual([]);
+    expect(currentItem('portfolio')).toBe('Portfolio');
+  });
+
+  it('links the watchlist', () => {
+    expect(currentItem('watchlist')).toBe('Watchlist');
+    expect(NAV.find((n) => n.label === 'Watchlist')?.href).toBe('/watchlist');
   });
 });

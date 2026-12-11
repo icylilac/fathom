@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { duration, sinceLines, verifyChecks, type Found } from './verifyView.ts';
+import { checkLight, duration, memoParts, sinceLines, verifyChecks, type Found } from './verifyView.ts';
 
 const found: Found = {
   status: 'found',
@@ -97,5 +97,22 @@ describe('sinceLines', () => {
   it('says so when CoinGecko had nothing', () => {
     const v = { ...found, since: { priceNowUsd: null, change: null, highUsd: null, lowUsd: null, touchedWaterline: null, walls: [] } };
     expect(sinceLines(v)).toEqual(['CoinGecko could not be reached for prices since the snapshot.']);
+  });
+});
+
+describe('memoParts', () => {
+  it('splits the tag and the key=value pairs, keeping every character', () => {
+    const memo = 'fathom/1 mint=Abc sym=U px=0.2 walls=0.4:41.2';
+    const parts = memoParts(memo);
+    expect(parts.map((p) => p.text).join('')).toBe(memo);
+    expect(parts[0]).toEqual({ kind: 'tag', text: 'fathom/1' });
+    expect(parts.filter((p) => p.kind === 'key').map((p) => p.text)).toEqual(['mint=', 'sym=', 'px=', 'walls=']);
+    expect(parts.at(-1)).toEqual({ kind: 'value', text: '0.4:41.2' });
+  });
+});
+
+describe('checkLight', () => {
+  it('maps each tone to a light', () => {
+    expect(['good', 'warn', 'bad', 'info'].map((t) => checkLight(t as 'good'))).toEqual(['green', 'amber', 'red', 'grey']);
   });
 });

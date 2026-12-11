@@ -7,6 +7,8 @@
 const ALLOWED: RegExp[] = [
   /^onchain\/networks\/solana\/tokens\/[1-9A-HJ-NP-Za-km-z]{32,44}(\/(info|pools|top_holders|top_traders|holders_chart|trades|trades\/range|ohlcv\/(minute|hour|day)))?$/,
   /^onchain\/networks\/solana\/pools\/multi\/[1-9A-HJ-NP-Za-km-z,]+$/,
+  // Watchlist and portfolio prices: up to 30 tokens in one call.
+  /^onchain\/networks\/solana\/tokens\/multi\/[1-9A-HJ-NP-Za-km-z]{32,44}(,[1-9A-HJ-NP-Za-km-z]{32,44}){0,29}$/,
   /^onchain\/networks\/solana\/pools\/[1-9A-HJ-NP-Za-km-z]{32,44}(\/(trades|ohlcv\/(minute|hour|day)))?$/,
   /^onchain\/networks\/solana\/trending_pools$/,
   /^onchain\/pools\/trending_search$/,

@@ -200,3 +200,16 @@ export function parsePools(json: unknown, mint: string): Pool[] {
   }
   return pools;
 }
+
+/** `tokens/multi/<a,b,…>`: the same fields as one token, for each token CoinGecko knows. */
+export function parseTokens(json: unknown): TokenMarket[] {
+  const list = (json as { data?: unknown })?.data;
+  if (!Array.isArray(list)) throw new Error('Unexpected CoinGecko response: missing data list');
+  return list.flatMap((row) => {
+    try {
+      return [parseToken({ data: row })];
+    } catch {
+      return [];
+    }
+  });
+}
