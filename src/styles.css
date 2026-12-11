@@ -2118,3 +2118,44 @@ body:has(.tape) [id] {
   align-items: center;
   gap: 10px;
 }
+
+/* The keyboard shortcut sheet ("?"). */
+.shortcuts {
+  width: min(420px, calc(100vw - 32px));
+  padding: 18px 20px;
+  background: var(--ground);
+  color: var(--ink);
+  border: var(--border);
+  border-radius: var(--radius);
+}
+.shortcuts::backdrop {
+  background: rgba(18, 10, 22, 0.7);
+}
+.shortcuts h2 {
+  margin: 0 0 12px;
+  font-size: 18px;
+}
+.shortcuts dl {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+.shortcuts dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.shortcuts dd {
+  margin: 0;
+  color: var(--muted);
+}
+.shortcuts kbd {
+  display: inline-block;
+  min-width: 22px;
+  margin-right: 4px;
+  padding: 1px 6px;
+  border: var(--border);
+  border-radius: 6px;
+  font: 12px var(--mono);
+  text-align: center;
+}

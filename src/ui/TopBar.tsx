@@ -1,5 +1,6 @@
 /** The bar on every page: the brand, the main sections, and where Fathom reads from. Sticks to the top. */
 import { AlertWatcher } from './AlertWatcher.tsx';
+import { Shortcuts } from './Shortcuts.tsx';
 import { NAV, type Page } from './topNav.ts';
 import { TickerTape } from './TickerTape.tsx';
 import { WalletChip } from './WalletChip.tsx';
@@ -48,6 +49,7 @@ export function TopBar({ page }: { page: Page }) {
       </div>
       <TickerTape />
       <AlertWatcher />
+      <Shortcuts />
     </header>
   );
 }
