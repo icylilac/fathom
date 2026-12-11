@@ -16,7 +16,16 @@ export function TopBar({ page }: { page: Page }) {
           {NAV.map((item) =>
             item.href ? (
               <a key={item.label} href={item.href} aria-current={item.pages.includes(page) ? 'page' : undefined}>
-                {item.label}
+                {item.short ? (
+                  <>
+                    <span className="nav-long">{item.label}</span>
+                    <span className="nav-short" aria-hidden="true">
+                      {item.short}
+                    </span>
+                  </>
+                ) : (
+                  item.label
+                )}
               </a>
             ) : (
               <span key={item.label} className="soon" aria-disabled="true" title="Coming soon">
