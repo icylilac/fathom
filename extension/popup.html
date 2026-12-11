@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Fathom</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header><strong>Fathom</strong><span class="muted">where holders bought</span></header>
+    <section id="here" aria-live="polite"><p class="muted">Looking at this tab…</p></section>
+    <form id="lookup">
+      <label for="mint">Read any token</label>
+      <div class="row">
+        <input id="mint" name="mint" placeholder="Paste a Solana mint" autocomplete="off" spellcheck="false" />
+        <button type="submit">Open</button>
+      </div>
+      <p id="lookup-error" class="error" role="alert"></p>
+    </form>
+    <label class="toggle" id="site-row" hidden><input type="checkbox" id="site" /> <span id="site-label">Show the chip on this site</span></label>
+    <nav>
+      <a href="https://fathomsolana.xyz/board" target="_blank" rel="noopener">Board</a>
+      <a href="https://fathomsolana.xyz/watchlist" target="_blank" rel="noopener">Watchlist</a>
+      <a href="https://fathomsolana.xyz/glossary" target="_blank" rel="noopener">Glossary</a>
+    </nav>
+    <script src="popup.js"></script>
+  </body>
+</html>
