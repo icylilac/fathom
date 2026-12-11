@@ -21,6 +21,6 @@ p { margin: 8px 0 0; }
 .line { font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace; font-size: 12px; }
 .muted, .foot { color: #cbbfd3; }
 .foot { font-size: 11px; }
-.open { display: inline-block; margin-top: 10px; color: #120a16; background: #5eead4; padding: 6px 12px; border-radius: 8px; font-weight: 600; text-decoration: none; }
+.go { display: inline-block; margin-top: 10px; color: #120a16; background: #5eead4; padding: 6px 12px; border-radius: 8px; font-weight: 600; text-decoration: none; }
 @media (prefers-reduced-motion: no-preference) { .chip { transition: width 0.15s ease; } }
 `;

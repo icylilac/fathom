@@ -63,7 +63,7 @@ function render() {
     if (v.busy) body.append(el('p', 'muted', 'Reading the last 30 days of trades and the top holders…'));
     for (const line of v.lines) body.append(el('p', 'line', line));
     if (v.href) {
-      const a = el('a', 'open', 'Open in Fathom ↗');
+      const a = el('a', 'go', 'Open in Fathom ↗');
       a.href = v.href;
       a.target = '_blank';
       a.rel = 'noopener';
