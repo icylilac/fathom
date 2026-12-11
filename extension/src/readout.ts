@@ -4,7 +4,7 @@
  */
 import type { Analysis } from '../../src/analysis/load.ts';
 import type { Confidence } from '../../src/basis/coverage.ts';
-import { pct, signedPct, usd } from '../../src/ui/format.ts';
+import { finePct, pct, signedPct, usd } from '../../src/ui/format.ts';
 
 export const FATHOM_ORIGIN = 'https://fathomsolana.xyz';
 
@@ -59,7 +59,7 @@ export function readoutLines(r: Readout): { headline: string; lines: string[] } 
       lines.push(`${where} · ${pct(r.underwaterPct)} of priced supply underwater`);
     }
   }
-  if (r.wall) lines.push(`Next breakeven wall ${usd(r.wall.priceUsd)} (${signedPct(r.wall.distance)}), ${pct(r.wall.share * 100)} of the underwater supply`);
+  if (r.wall) lines.push(`Next breakeven wall ${usd(r.wall.priceUsd)} (${finePct(r.wall.distance)}), ${pct(r.wall.share * 100)} of the underwater supply`);
   if (r.confidence !== 'good')
     lines.push(r.confidence === 'partial' ? 'Partial coverage: read as a rough guide' : 'Low coverage: few holders have a known entry');
   return { headline: `$${r.symbol}`, lines };

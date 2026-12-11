@@ -53,6 +53,11 @@ describe('readoutLines', () => {
     });
   });
 
+  it('shows a wall just above the price to the hundredth of a percent', () => {
+    const wall = { priceUsd: 0.0000201, distance: 0.004, share: 0.8 };
+    expect(readoutLines(r({ wall })).lines[2]).toBe('Next breakeven wall $0.0000201 (+0.40%), 80% of the underwater supply');
+  });
+
   it('says "at avg entry" for a price within half a percent', () => {
     expect(readoutLines(r({ gap: 0.004 })).lines[1]).toMatch(/^at avg entry/);
   });
