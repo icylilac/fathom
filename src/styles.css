@@ -205,6 +205,19 @@ footer {
     12px Inter,
     sans-serif;
 }
+/* Phones: the chart keeps a readable size and scrolls sideways instead of shrinking its labels to specks. */
+@media (max-width: 640px) {
+  .chart-scroll {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    margin: 0 -4px;
+  }
+  .chart-scroll .chart {
+    width: 680px;
+    max-width: none;
+    font-size: 15px;
+  }
+}
 .chart .grid line {
   stroke: var(--line);
   stroke-width: 1;
