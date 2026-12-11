@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "Fathom",
+  "version": "0.1.0",
+  "description": "Where holders bought, on the Solana token page you're already on: avg entry, how much is underwater and the next breakeven wall.",
+  "homepage_url": "https://fathomsolana.xyz",
+  "action": { "default_popup": "popup.html", "default_title": "Fathom" },
+  "background": { "service_worker": "background.js" },
+  "permissions": ["storage", "activeTab"],
+  "host_permissions": ["https://fathomsolana.xyz/*"],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://dexscreener.com/solana/*",
+        "https://birdeye.so/*",
+        "https://solscan.io/token/*",
+        "https://www.geckoterminal.com/solana/pools/*",
+        "https://pump.fun/*",
+        "https://jup.ag/*",
+        "https://gmgn.ai/sol/token/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "icons": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" }
+}
