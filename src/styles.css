@@ -2399,3 +2399,33 @@ button.link {
   text-align: center;
   color: var(--muted);
 }
+
+/* The top bar's search button: looks like a field, opens the palette. */
+button.top-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 10px 0 12px;
+  border: var(--border);
+  background: rgba(42, 26, 48, 0.5);
+  color: var(--muted);
+  font-size: 14px;
+}
+button.top-search:hover:not(:disabled) {
+  border-color: var(--lilac);
+  background: rgba(42, 26, 48, 0.8);
+  color: var(--ink);
+}
+.top-search-label {
+  margin-right: 14px;
+}
+@media (max-width: 900px) {
+  .top-search-label,
+  button.top-search kbd {
+    display: none;
+  }
+  button.top-search {
+    padding: 0 10px;
+  }
+}

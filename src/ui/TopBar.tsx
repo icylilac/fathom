@@ -1,6 +1,6 @@
 /** The bar on every page: the brand, the main sections, and where Fathom reads from. Sticks to the top. */
 import { AlertWatcher } from './AlertWatcher.tsx';
-import { Shortcuts } from './Shortcuts.tsx';
+import { OPEN_PALETTE, Shortcuts } from './Shortcuts.tsx';
 import { NAV, type Page } from './topNav.ts';
 import { TickerTape } from './TickerTape.tsx';
 import { WalletChip } from './WalletChip.tsx';
@@ -36,6 +36,12 @@ export function TopBar({ page }: { page: Page }) {
             ),
           )}
         </nav>
+        <button type="button" className="top-search" onClick={() => window.dispatchEvent(new Event(OPEN_PALETTE))} aria-keyshortcuts="Control+K Meta+K">
+          <span aria-hidden="true">⌕</span>
+          <span className="top-search-label">Search tokens</span>
+          <kbd aria-hidden="true">{isMac() ? '⌘' : 'Ctrl'}</kbd>
+          <kbd aria-hidden="true">K</kbd>
+        </button>
         <div className="top-status">
           <span className="net-pill" title="Prices from CoinGecko's Solana onchain data; wallets and snapshots read from Solana mainnet">
             <span className="net-dot" aria-hidden="true" />
@@ -52,4 +58,8 @@ export function TopBar({ page }: { page: Page }) {
       <Shortcuts />
     </header>
   );
+}
+
+function isMac(): boolean {
+  return typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 }
