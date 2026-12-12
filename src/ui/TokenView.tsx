@@ -24,6 +24,7 @@ import { standView } from './standView.ts';
 import { Term } from './Term.tsx';
 import { UpdatedAgo } from './UpdatedAgo.tsx';
 import { WatchButton } from './WatchButton.tsx';
+import { recentStore } from '../search/useRecent.ts';
 import { useWatched, watchStore } from '../watch/useWatchlist.ts';
 import { whatIfJumps } from './whatIf.ts';
 import { WhatIfPanel } from './WhatIfPanel.tsx';
@@ -39,11 +40,11 @@ import { tokenHref } from './tokenUrl.ts';
 export interface TokenViewProps {
   mint: string;
   onBack: () => void;
-  /** Where the back link goes, in words. Default: the data check. */
+  /** Where the back link goes, in words. Default: the home page's search. */
   backLabel?: string;
 }
 
-export function TokenView({ mint, onBack, backLabel = 'Back to data check' }: TokenViewProps) {
+export function TokenView({ mint, onBack, backLabel = 'Search another token' }: TokenViewProps) {
   const [attempt, setAttempt] = useState(0);
   const state = useAnalysis(mint, attempt);
   // One extra call, started with the analysis so the exit panel is ready when the rest is.
@@ -147,6 +148,10 @@ function Ready({ analysis: a, readAt, onRefresh, pools, onPoolsRetry }: ReadyPro
       underwaterPct: a.waterline.underwaterPct,
     });
   }, [a, readAt, watched]);
+  useEffect(() => {
+    // However the token was reached (search, board, a shared link), it's now a recent one.
+    recentStore().note({ mint: a.token.address, symbol: a.token.symbol, name: a.token.name, image: a.token.image });
+  }, [a.token.address, a.token.symbol, a.token.name, a.token.image]);
   useEffect(() => {
     const before = document.title;
     document.title = `${a.token.symbol}: holders' avg entry and breakeven walls · Fathom`;
