@@ -39,4 +39,13 @@ describe('keyboard shortcuts', () => {
     expect(new Set(keys).size).toBe(keys.length);
     expect(keys).toContain('g e');
   });
+
+  it('opens the palette on Ctrl K or ⌘ K, even while typing', () => {
+    const press = createKeymap();
+    expect(press(k('k', 0, { modified: true, command: true }))).toEqual({ kind: 'palette' });
+    expect(press(k('K', 0, { modified: true, command: true, inField: true }))).toEqual({ kind: 'palette' });
+    // Alt K is the browser's, and a plain k is a letter.
+    expect(press(k('k', 0, { modified: true }))).toBeNull();
+    expect(press(k('k'))).toBeNull();
+  });
 });
