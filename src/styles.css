@@ -2886,3 +2886,47 @@ button.copy-address:hover:not(:disabled) {
   margin-top: 22px;
   font-size: 15px;
 }
+
+/* The foot of every page: brand and sources, the pages outside the top bar, and a line on shortcuts. */
+footer.site-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-top: 64px;
+  padding-top: 20px;
+  border-top: var(--border);
+}
+.foot-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.foot-brand strong {
+  color: var(--ink);
+  font-family: 'Inter Tight', sans-serif;
+}
+.foot-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+.foot-links a {
+  text-decoration: none;
+}
+.foot-links a:hover {
+  color: var(--ink);
+}
+.foot-keys {
+  flex-basis: 100%;
+  margin: 0;
+  color: #9d8aa9;
+  font-size: 12px;
+}
+.foot-keys kbd {
+  padding: 0 5px;
+  border: var(--border);
+  border-radius: 4px;
+  font: 11px var(--mono);
+}
