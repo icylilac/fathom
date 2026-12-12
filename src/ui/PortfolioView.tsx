@@ -164,8 +164,8 @@ export function PortfolioView() {
               <ul>
                 {state.split.rest.map((h) => (
                   <li key={h.mint}>
-                    <a href={tokenHref(h.mint)}>{h.token?.symbol ?? shortAddress(h.mint)}</a>: <span className="num">{compact(h.amount)}</span>,
-                    about <span className="num">{usd(h.valueUsd)}</span>
+                    <a href={tokenHref(h.mint)}>{h.token?.symbol ?? shortAddress(h.mint)}</a>: <span className="num">{compact(h.amount)}</span>, about{' '}
+                    <span className="num">{usd(h.valueUsd)}</span>
                   </li>
                 ))}
               </ul>

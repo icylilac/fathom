@@ -243,8 +243,7 @@ function Snapshot({ signature, v }: { signature: string; v: Found }) {
           <h3>The signer&apos;s position, as they published it</h3>
           <p className="note">
             <span className="num">{s.you.balance.toLocaleString('en-US', { maximumFractionDigits: 2 })}</span> {s.symbol} at an average of{' '}
-            <span className="num">{usd(s.you.avgBuyUsd)}</span>.{' '}
-            <a href={tokenHref(s.mint, { wallet: v.signer })}>See where this wallet stands today</a>.
+            <span className="num">{usd(s.you.avgBuyUsd)}</span>. <a href={tokenHref(s.mint, { wallet: v.signer })}>See where this wallet stands today</a>.
           </p>
         </div>
       )}
