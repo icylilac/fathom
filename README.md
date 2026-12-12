@@ -22,7 +22,7 @@ Every token has a crowd of holders who bought at different prices. Some are sitt
 
 For Bitcoin and Ethereum, tools like Glassnode show this clearly. For the thousands of smaller Solana tokens, nobody does.
 
-**Fathom does it for any Solana token.** Paste a token and see who is in profit, where the sellers are waiting, how your own entry compares, and the cheapest place to exit.
+**Fathom does it for any Solana token.** Search by name, $ticker or address and see who is in profit, where the sellers are waiting, how your own entry compares, and the cheapest place to exit.
 
 ## What you get
 
@@ -43,7 +43,9 @@ For Bitcoin and Ethereum, tools like Glassnode show this clearly. For the thousa
 
 **On the sites you already use.** The [browser extension](docs/extension.md) puts the holders' avg entry in the corner of token pages on DEX Screener, Birdeye, Solscan, GeckoTerminal, pump.fun, Jupiter and GMGN. Get it from [fathomsolana.xyz/extension](https://fathomsolana.xyz/extension).
 
-**Quick to get around.** Press `/` to paste a token, `g` then `b`, `w`, `p` or `v` to jump to the board, watchlist, portfolio or verify, and `?` for every shortcut. On a phone the sections fit one row and the chart keeps readable labels.
+**Find any token fast.** Search by name, $ticker or address from the home page, or press **Ctrl K** (**⌘ K**) on any page. Copies with the same name but no real trading rank below the real token, and the tokens you opened last are one click away ([how search works](docs/search-home.md)).
+
+**Quick to get around.** Press `/` to search, `g` then `b`, `w`, `p` or `v` to jump to the board, watchlist, portfolio or verify, and `?` for every shortcut. On a phone the sections fit one row and the chart keeps readable labels.
 
 ## Who it's for
 
@@ -53,7 +55,7 @@ For Bitcoin and Ethereum, tools like Glassnode show this clearly. For the thousa
 
 ## Today
 
-Paste any Solana token and Fathom draws its **avg entry** and **breakeven walls** over the last 30 days of price, with how much of the supply is underwater.
+Search any Solana token and Fathom draws its **avg entry** and **breakeven walls** over the last 30 days of price, with how much of the supply is underwater.
 
 Then connect a wallet (Phantom, Solflare, Backpack or any Wallet Standard wallet), or paste any address, and Fathom puts it **on the map**: what you paid against everyone else, how far you are from breaking even, the sellers waiting between here and your breakeven, and how your entry compares with the token's most profitable traders. A "you" line marks your average on the chart. Fathom only reads the public address. The one thing it ever asks a wallet to sign is a snapshot, and only when you press save.
 
@@ -133,6 +135,7 @@ One early finding shaped the plan: for most tokens, the largest holders' buy pri
 - [x] A token view rebuilt around the chart, with a draggable "what if" price, an exit slider and a glossary
 - [x] Watchlist, alerts, portfolio, board filters, a verify receipt and share cards
 - [x] Browser extension that shows the holders' avg entry on the sites you already use, a phone layout and keyboard shortcuts
+- [x] A new home page and search by name, $ticker or address from any page (Ctrl K), with recent tokens, a richer token header and a 404 page
 
 ## Built with
 
