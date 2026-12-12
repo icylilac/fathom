@@ -2417,8 +2417,43 @@ button.top-search:hover:not(:disabled) {
   background: rgba(42, 26, 48, 0.8);
   color: var(--ink);
 }
+button.top-search {
+  margin-left: auto;
+}
+button.top-search + .top-status {
+  margin-left: 0;
+}
 .top-search-label {
   margin-right: 14px;
+}
+/* The bar fits on one row: what's extra steps aside as the screen narrows, until phones stack it. */
+@media (max-width: 1440px) {
+  .top-search-label {
+    display: none;
+  }
+}
+@media (max-width: 1280px) {
+  .ro-badge {
+    display: none;
+  }
+}
+@media (max-width: 1180px) and (min-width: 861px) {
+  .net-pill {
+    font-size: 0;
+    padding: 0 8px;
+    gap: 0;
+  }
+  .top-nav .nav-long {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .top-nav .nav-short {
+    display: inline;
+  }
 }
 @media (max-width: 900px) {
   .top-search-label,
@@ -2540,7 +2575,8 @@ button.try-chip:hover:not(:disabled) {
 }
 .trend-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  /* Six cards: three by two on a desk, two by three on a tablet, one column on a phone. */
+  grid-template-columns: repeat(3, 1fr);
   gap: 12px;
 }
 .trend-card {
@@ -2735,7 +2771,15 @@ a.trend-card:hover {
   color: var(--muted);
   font-size: 14px;
 }
+@media (max-width: 980px) {
+  .trend-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
 @media (max-width: 680px) {
+  .trend-grid {
+    grid-template-columns: 1fr;
+  }
   .home-hero {
     margin-top: 32px;
   }
