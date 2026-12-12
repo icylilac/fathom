@@ -10,6 +10,7 @@ import { useTokenPrices } from '../watch/useTokenPrices.ts';
 import { useWatchlist } from '../watch/useWatchlist.ts';
 import { watchRows } from '../watch/view.ts';
 import { WATCHLIST_PATH } from './watchUrl.ts';
+import { tokenHref } from './tokenUrl.ts';
 
 export function TickerTape() {
   const list = useWatchlist();
@@ -19,7 +20,7 @@ export function TickerTape() {
   if (!rows.length) return null;
 
   const items = rows.map((r) => (
-    <a key={r.watched.mint} className="tape-item" href={`/?mint=${r.watched.mint}&view=waterline`}>
+    <a key={r.watched.mint} className="tape-item" href={tokenHref(r.watched.mint)}>
       <span className="tape-symbol">{r.watched.symbol}</span>
       <span className="num">{usd(r.priceUsd)}</span>
       {r.sinceAdded !== null && <span className={toneClass(r.sinceAdded)}>{withArrow(signedPct(r.sinceAdded), r.sinceAdded)}</span>}

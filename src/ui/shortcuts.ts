@@ -8,11 +8,11 @@ import { GLOSSARY_PATH } from './glossary.ts';
 import { PORTFOLIO_PATH } from './portfolioUrl.ts';
 import { WATCHLIST_PATH } from './watchUrl.ts';
 
-export type ShortcutAction = { kind: 'go'; path: string } | { kind: 'search' } | { kind: 'help' } | { kind: 'close' };
+export type ShortcutAction = { kind: 'go'; path: string } | { kind: 'search' } | { kind: 'palette' } | { kind: 'help' } | { kind: 'close' };
 
 /** "g" then one of these, within GO_WINDOW_MS. */
 export const GO_TO: readonly { key: string; path: string; label: string }[] = [
-  { key: 'h', path: '/', label: 'Check a token' },
+  { key: 'h', path: '/', label: 'Home: search a token' },
   { key: 'b', path: BOARD_PATH, label: 'Underwater Board' },
   { key: 'w', path: WATCHLIST_PATH, label: 'Watchlist' },
   { key: 'p', path: PORTFOLIO_PATH, label: 'Portfolio' },
@@ -25,7 +25,8 @@ export const GO_WINDOW_MS = 1500;
 
 /** Every shortcut, for the help sheet. */
 export const SHORTCUTS: readonly { keys: string; does: string }[] = [
-  { keys: '/', does: 'Paste a token address' },
+  { keys: 'Ctrl K', does: 'Search any token, from any page (⌘ K on a Mac)' },
+  { keys: '/', does: 'Search a token' },
   ...GO_TO.map((g) => ({ keys: `g ${g.key}`, does: g.label })),
   { keys: '?', does: 'Show these shortcuts' },
   { keys: 'Esc', does: 'Close this sheet' },
@@ -35,8 +36,10 @@ export interface KeyPress {
   key: string;
   /** Typing in a field, where letters are letters. */
   inField: boolean;
-  /** Ctrl, Alt or Meta held: the browser's shortcut, not ours. */
+  /** Ctrl, Alt or Meta held: the browser's shortcut, not ours (except Ctrl/⌘ K). */
   modified: boolean;
+  /** Ctrl or ⌘ held, for the palette's Ctrl K. */
+  command?: boolean;
   at: number;
 }
 
@@ -47,6 +50,11 @@ export function createKeymap() {
     if (k.key === 'Escape') {
       pendingGoAt = null;
       return { kind: 'close' };
+    }
+    // Ctrl K / ⌘ K opens the palette even while typing, like every other app with one.
+    if (k.command && k.key.toLowerCase() === 'k') {
+      pendingGoAt = null;
+      return { kind: 'palette' };
     }
     if (k.inField || k.modified) return null;
     if (pendingGoAt !== null && k.at - pendingGoAt <= GO_WINDOW_MS) {

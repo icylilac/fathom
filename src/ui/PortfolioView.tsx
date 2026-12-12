@@ -3,7 +3,7 @@
  * full: what you paid, your P/L, how you rank against the other holders, and where each token
  * sits against its holders' avg entry and next wall. Capped to save CoinGecko credits.
  */
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { portfolioTotals, type PortfolioRow } from '../portfolio/row.ts';
 import { usePortfolio, type RowState } from '../portfolio/usePortfolio.ts';
 import { shortAddress } from '../solana/address.ts';
@@ -15,6 +15,8 @@ import { Term } from './Term.tsx';
 import { toneClass, withArrow } from './tone.ts';
 import { UpdatedAgo } from './UpdatedAgo.tsx';
 import { openWalletPicker } from './walletPicker.ts';
+import { tokenHref } from './tokenUrl.ts';
+import { usePageTitle } from './usePageTitle.ts';
 
 const SOURCE: Record<string, string> = {
   holder: 'CoinGecko holders',
@@ -30,13 +32,7 @@ export function PortfolioView() {
   const [attempt, setAttempt] = useState(0);
   const state = usePortfolio(chosen?.address ?? null, top, attempt);
 
-  useEffect(() => {
-    const before = document.title;
-    document.title = 'Portfolio · Fathom';
-    return () => {
-      document.title = before;
-    };
-  }, []);
+  usePageTitle('Portfolio');
 
   const ready = state.status === 'reading' || state.status === 'done' ? [...state.rows.values()].flatMap((r) => (r.status === 'ready' ? [r.row] : [])) : [];
   const totals = portfolioTotals(ready);
@@ -163,8 +159,8 @@ export function PortfolioView() {
               <ul>
                 {state.split.rest.map((h) => (
                   <li key={h.mint}>
-                    <a href={`/?mint=${h.mint}&view=waterline`}>{h.token?.symbol ?? shortAddress(h.mint)}</a>: <span className="num">{compact(h.amount)}</span>,
-                    about <span className="num">{usd(h.valueUsd)}</span>
+                    <a href={tokenHref(h.mint)}>{h.token?.symbol ?? shortAddress(h.mint)}</a>: <span className="num">{compact(h.amount)}</span>, about{' '}
+                    <span className="num">{usd(h.valueUsd)}</span>
                   </li>
                 ))}
               </ul>
@@ -177,7 +173,7 @@ export function PortfolioView() {
 }
 
 function PortfolioLine({ symbol, mint, valueUsd, state }: { symbol: string; mint: string; valueUsd: number | null; state: RowState | undefined }) {
-  const href = `/?mint=${mint}&view=waterline`;
+  const href = tokenHref(mint);
   if (!state || state.status !== 'ready')
     return (
       <tr className="board-waiting">

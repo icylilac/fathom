@@ -2,7 +2,7 @@
  * The public page for a snapshot, at /verify/<signature>: what the memo says, what could be
  * checked about it, and what happened to the price after.
  */
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import type { Verification } from '../snapshot/verify.ts';
 import { shortAddress } from '../solana/address.ts';
 import { pct, shortDate, usd } from './format.ts';
@@ -14,6 +14,8 @@ import { Change } from './Change.tsx';
 import { explorerAddress, explorerTx } from './snapshotView.ts';
 import { MISSING_TRIES, useVerify } from './useVerify.ts';
 import { checkLight, memoParts, sinceLines, verifyChecks, type Found, type Tone } from './verifyView.ts';
+import { tokenHref } from './tokenUrl.ts';
+import { usePageTitle } from './usePageTitle.ts';
 
 const MARK: Record<Tone, string> = { good: '✓', warn: '!', bad: '✕', info: 'i' };
 
@@ -91,14 +93,8 @@ function Snapshot({ signature, v }: { signature: string; v: Found }) {
   const s = v.snapshot;
   const name = v.token?.name ?? s.symbol;
   const [copied, setCopied] = useState(false);
-  useEffect(() => {
-    // A shared link should read as the snapshot it is, in the tab and in history.
-    const before = document.title;
-    document.title = `${s.symbol} snapshot, ${shortDate(s.takenAt * 1000)} · Fathom`;
-    return () => {
-      document.title = before;
-    };
-  }, [s.symbol, s.takenAt]);
+  // A shared link should read as the snapshot it is, in the tab and in history.
+  usePageTitle(`${s.symbol} snapshot, ${shortDate(s.takenAt * 1000)}`);
   const copy = () =>
     void navigator.clipboard?.writeText(window.location.href).then(() => {
       setCopied(true);
@@ -117,7 +113,7 @@ function Snapshot({ signature, v }: { signature: string; v: Found }) {
           memo. Below: what could be checked, and what happened after.
         </p>
         <div className="actions">
-          <a className="button primary" href={`/?mint=${s.mint}&view=waterline`}>
+          <a className="button primary" href={tokenHref(s.mint)}>
             See today&apos;s check →
           </a>
           <button type="button" className="small" onClick={copy}>
@@ -242,8 +238,7 @@ function Snapshot({ signature, v }: { signature: string; v: Found }) {
           <h3>The signer&apos;s position, as they published it</h3>
           <p className="note">
             <span className="num">{s.you.balance.toLocaleString('en-US', { maximumFractionDigits: 2 })}</span> {s.symbol} at an average of{' '}
-            <span className="num">{usd(s.you.avgBuyUsd)}</span>.{' '}
-            <a href={`/?mint=${s.mint}&view=waterline&wallet=${v.signer}`}>See where this wallet stands today</a>.
+            <span className="num">{usd(s.you.avgBuyUsd)}</span>. <a href={tokenHref(s.mint, { wallet: v.signer })}>See where this wallet stands today</a>.
           </p>
         </div>
       )}

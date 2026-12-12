@@ -2208,3 +2208,751 @@ body:has(.tape) [id] {
 .extension-page .site-list .muted {
   font: 12px var(--mono);
 }
+
+/* Day 11: the token search. A combobox whose list floats over the page in strong glass. */
+.searchbox {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.searchbox input {
+  width: 100%;
+  height: 44px;
+  padding: 0 84px 0 40px;
+  border-radius: var(--radius);
+  border: var(--border);
+  background: rgba(18, 10, 22, 0.6);
+  color: var(--ink);
+  font:
+    15px Inter,
+    system-ui,
+    sans-serif;
+}
+.searchbox input:focus {
+  outline: none;
+  border-color: var(--lilac);
+  box-shadow: 0 0 0 3px rgba(169, 149, 196, 0.22);
+}
+.searchbox input::-webkit-search-cancel-button {
+  display: none;
+}
+.searchbox-hero input {
+  height: 60px;
+  padding-left: 52px;
+  font-size: 18px;
+  border-color: rgba(255, 143, 163, 0.45);
+  background: rgba(42, 26, 48, 0.72);
+}
+.searchbox-icon {
+  position: absolute;
+  left: 14px;
+  color: var(--muted);
+  font-size: 20px;
+  pointer-events: none;
+}
+.searchbox-hero .searchbox-icon {
+  left: 18px;
+  font-size: 24px;
+}
+.searchbox-hint {
+  position: absolute;
+  right: 14px;
+  font-size: 12px;
+  color: var(--mint);
+  pointer-events: none;
+}
+.searchbox-pop {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  padding: 6px;
+  border-radius: var(--radius);
+  border: var(--border);
+  background: rgba(30, 18, 36, 0.97);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+}
+.searchbox-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 10px 4px;
+  font: 11px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+button.link {
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--rose);
+  font-size: 12px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.searchbox-pop ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: min(60vh, 420px);
+  overflow-y: auto;
+}
+.searchbox-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.searchbox-option[aria-selected='true'] {
+  background: rgba(169, 149, 196, 0.16);
+}
+.opt-names,
+.opt-nums {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+.opt-names {
+  flex: 1;
+}
+.opt-names small,
+.opt-nums small {
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.opt-nums {
+  align-items: flex-end;
+  font-size: 14px;
+}
+.searchbox-note {
+  margin: 0;
+  padding: 10px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.token-icon {
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+  background: rgba(203, 191, 211, 0.1);
+}
+.token-icon-blank {
+  display: inline-grid;
+  place-items: center;
+  font:
+    600 13px 'Inter Tight',
+    sans-serif;
+  color: var(--ground);
+  background: linear-gradient(160deg, var(--mint), var(--lilac));
+}
+
+/* The search palette: the hero search, near the top of the screen, over a dimmed page. */
+.palette {
+  width: min(640px, calc(100vw - 24px));
+  max-height: none;
+  margin: 12vh auto auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  overflow: visible;
+}
+.palette::backdrop {
+  background: rgba(10, 5, 12, 0.72);
+  backdrop-filter: blur(3px);
+}
+.palette-panel {
+  padding: 14px;
+  border-radius: calc(var(--radius) + 4px);
+  border: var(--border);
+  background: var(--glass-strong);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+}
+.palette .searchbox {
+  flex-wrap: wrap;
+}
+/* With the list in the flow below, pin the icon and hint to the input's row. */
+.palette .searchbox-icon {
+  top: 14px;
+}
+.palette .searchbox-hint {
+  top: 22px;
+}
+.palette .searchbox-pop {
+  position: static;
+  flex-basis: 100%;
+  margin-top: 10px;
+  box-shadow: none;
+}
+.palette-foot {
+  margin: 10px 2px 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.palette kbd,
+.top-search kbd {
+  display: inline-block;
+  min-width: 20px;
+  padding: 1px 5px;
+  margin-right: 3px;
+  border: var(--border);
+  border-radius: 5px;
+  font: 11px var(--mono);
+  text-align: center;
+  color: var(--muted);
+}
+
+/* The top bar's search button: looks like a field, opens the palette. */
+button.top-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 10px 0 12px;
+  border: var(--border);
+  background: rgba(42, 26, 48, 0.5);
+  color: var(--muted);
+  font-size: 14px;
+}
+button.top-search:hover:not(:disabled) {
+  border-color: var(--lilac);
+  background: rgba(42, 26, 48, 0.8);
+  color: var(--ink);
+}
+button.top-search {
+  margin-left: auto;
+}
+button.top-search + .top-status {
+  margin-left: 0;
+}
+.top-search-label {
+  margin-right: 14px;
+}
+/* The bar fits on one row: what's extra steps aside as the screen narrows, until phones stack it. */
+@media (max-width: 1440px) {
+  .top-search-label {
+    display: none;
+  }
+}
+@media (max-width: 1280px) {
+  .ro-badge {
+    display: none;
+  }
+}
+@media (max-width: 1180px) and (min-width: 861px) {
+  .net-pill {
+    font-size: 0;
+    padding: 0 8px;
+    gap: 0;
+  }
+  .top-nav .nav-long {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .top-nav .nav-short {
+    display: inline;
+  }
+}
+@media (max-width: 900px) {
+  .top-search-label,
+  button.top-search kbd {
+    display: none;
+  }
+  button.top-search {
+    padding: 0 10px;
+  }
+}
+
+/* The home page. A search-first hero with a soft glow, then sections in glass. */
+.home-hero {
+  position: relative;
+  margin: 56px 0 8px;
+  padding-bottom: 8px;
+}
+.home-hero::before {
+  /* A rose-to-lilac glow behind the headline, so the page opens with some light. */
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -80px -10% auto auto;
+  width: 60%;
+  height: 360px;
+  background: radial-gradient(closest-side, rgba(255, 143, 163, 0.16), rgba(169, 149, 196, 0.08) 55%, transparent);
+  filter: blur(10px);
+  pointer-events: none;
+}
+.eyebrow {
+  margin: 0 0 14px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mint);
+}
+.home-hero h1 {
+  margin: 0;
+  max-width: 14ch;
+  font:
+    600 clamp(42px, 7vw, 84px) / 0.98 'Inter Tight',
+    sans-serif;
+  letter-spacing: -0.03em;
+  background: linear-gradient(180deg, #fff 30%, #e9dff0);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.home-sub {
+  margin: 18px 0 0;
+  max-width: 58ch;
+  color: var(--muted);
+  font-size: 17px;
+}
+.home-search {
+  max-width: 760px;
+  margin-top: 28px;
+}
+.home-try {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 14px;
+}
+button.try-chip {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: var(--border);
+  color: var(--ink);
+  font: 12px var(--mono);
+}
+button.try-chip:hover:not(:disabled) {
+  border-color: var(--rose);
+  color: var(--rose);
+}
+.home-try-or {
+  margin-left: 6px;
+}
+.home-try kbd {
+  padding: 1px 6px;
+  border: var(--border);
+  border-radius: 5px;
+  font: 11px var(--mono);
+}
+.home-section {
+  margin-top: 56px;
+}
+.home-section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.home-section h2 {
+  margin: 0;
+  font:
+    600 26px/1.15 'Inter Tight',
+    sans-serif;
+  letter-spacing: -0.015em;
+}
+.home-section-head p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.home-more {
+  font-size: 14px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.home-more:hover {
+  text-decoration: underline;
+}
+.trend-grid {
+  display: grid;
+  /* Six cards: three by two on a desk, two by three on a tablet, one column on a phone. */
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.trend-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 96px;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  border: var(--border);
+  background: var(--glass);
+  color: var(--ink);
+  text-decoration: none;
+  transition:
+    border-color 0.15s,
+    transform 0.15s,
+    background 0.15s;
+}
+a.trend-card:hover {
+  border-color: rgba(255, 143, 163, 0.5);
+  background: var(--glass-strong);
+  transform: translateY(-2px);
+}
+.trend-card-sk {
+  display: block;
+}
+.trend-rank {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.trend-names,
+.trend-nums {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+.trend-names small,
+.trend-foot {
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.trend-nums {
+  align-items: flex-end;
+  margin-top: 12px;
+  font-size: 15px;
+}
+.trend-nums small {
+  font-size: 12px;
+}
+.trend-foot {
+  grid-column: 1 / -1;
+}
+.yours-rows {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  border: var(--border);
+  background: var(--glass);
+}
+.yours-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.yours-label {
+  flex: none;
+  width: 72px;
+  font: 11px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+.yours-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.token-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 12px 0 6px;
+  border-radius: 999px;
+  border: var(--border);
+  background: rgba(18, 10, 22, 0.5);
+  color: var(--ink);
+  font-size: 14px;
+  text-decoration: none;
+}
+.token-chip:hover {
+  border-color: var(--lilac);
+}
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 12px;
+}
+.feature {
+  display: flex;
+  flex-direction: column;
+  padding: 18px;
+  border-radius: var(--radius);
+  border: var(--border);
+  background: var(--glass);
+}
+.feature-art {
+  width: 100%;
+  max-width: 220px;
+  height: 92px;
+  margin-bottom: 10px;
+}
+.feature h3 {
+  margin: 0 0 6px;
+  font:
+    600 18px/1.25 'Inter Tight',
+    sans-serif;
+}
+.feature p {
+  flex: 1;
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.feature a,
+.feature button.link {
+  align-self: flex-start;
+  font-size: 14px;
+  text-decoration: none;
+}
+.steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: none;
+}
+.steps li {
+  padding: 18px;
+  border-left: 2px solid var(--lilac);
+  background: linear-gradient(90deg, rgba(169, 149, 196, 0.1), transparent);
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+.step-n {
+  color: var(--lilac);
+  font-size: 12px;
+}
+.steps h3 {
+  margin: 6px 0 4px;
+  font:
+    600 17px 'Inter Tight',
+    sans-serif;
+}
+.steps p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.home-band {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-top: 56px;
+  padding: 24px 26px;
+  border-radius: calc(var(--radius) + 4px);
+  border: 1px solid rgba(94, 234, 212, 0.3);
+  background: linear-gradient(120deg, rgba(94, 234, 212, 0.1), rgba(169, 149, 196, 0.08) 60%, rgba(255, 143, 163, 0.08));
+}
+.home-band h2 {
+  margin: 0 0 4px;
+  font:
+    600 22px 'Inter Tight',
+    sans-serif;
+}
+.home-band p {
+  margin: 0;
+  max-width: 62ch;
+  color: var(--muted);
+  font-size: 14px;
+}
+@media (max-width: 980px) {
+  .trend-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 680px) {
+  .trend-grid {
+    grid-template-columns: 1fr;
+  }
+  .home-hero {
+    margin-top: 32px;
+  }
+  .home-sub {
+    font-size: 15px;
+  }
+  .home-section {
+    margin-top: 40px;
+  }
+  .yours-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .home-try-or {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  a.trend-card:hover {
+    transform: none;
+  }
+}
+
+/* The token header's fact strip: market numbers, the address and outside links in one quiet row. */
+.token-head .token-icon {
+  align-self: center;
+}
+.token-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex-basis: 100%;
+}
+.fact {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: var(--border);
+  background: rgba(42, 26, 48, 0.45);
+  font-size: 14px;
+  line-height: 30px;
+}
+.fact small {
+  color: var(--muted);
+  font-size: 12px;
+}
+button.copy-address {
+  height: auto;
+  padding: 0;
+  border: 0;
+  color: var(--ink);
+  font-size: 13px;
+}
+button.copy-address:hover:not(:disabled) {
+  color: var(--mint);
+  background: none;
+}
+.fact-links {
+  display: inline-flex;
+  gap: 14px;
+  margin-left: 4px;
+  font-size: 13px;
+}
+.fact-links a {
+  color: var(--muted);
+  text-decoration: none;
+}
+.fact-links a:hover {
+  color: var(--rose);
+}
+
+/* Board rows open their token from anywhere on the row. */
+.board-table tr.board-row {
+  cursor: pointer;
+}
+.board-table tr.board-row:hover .board-symbol {
+  color: var(--rose);
+}
+
+/* The not-found page: the home hero's type, with the search and the main sections. */
+.not-found {
+  margin: 64px 0 24px;
+}
+.not-found h1 {
+  margin: 0;
+  font:
+    600 clamp(40px, 6vw, 72px) / 1 'Inter Tight',
+    sans-serif;
+  letter-spacing: -0.03em;
+}
+.not-found code {
+  font: 0.9em var(--mono);
+  color: var(--ink);
+}
+.not-found-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 22px;
+  font-size: 15px;
+}
+
+/* The foot of every page: brand and sources, the pages outside the top bar, and a line on shortcuts. */
+footer.site-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-top: 64px;
+  padding-top: 20px;
+  border-top: var(--border);
+}
+.foot-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.foot-brand strong {
+  color: var(--ink);
+  font-family: 'Inter Tight', sans-serif;
+}
+.foot-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+.foot-links a {
+  text-decoration: none;
+}
+.foot-links a:hover {
+  color: var(--ink);
+}
+.foot-keys {
+  flex-basis: 100%;
+  margin: 0;
+  color: #9d8aa9;
+  font-size: 12px;
+}
+.foot-keys kbd {
+  padding: 0 5px;
+  border: var(--border);
+  border-radius: 4px;
+  font: 11px var(--mono);
+}
+
+/* One visible focus ring for keyboard users on every link, button and control, in lilac. */
+a:focus-visible,
+button:focus-visible,
+select:focus-visible,
+input[type='checkbox']:focus-visible,
+input[type='range']:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--lilac);
+  outline-offset: 2px;
+}
+.trend-card:focus-visible,
+.token-chip:focus-visible {
+  outline-offset: 3px;
+}

@@ -1,8 +1,10 @@
 /** /extension: what the browser extension does, where it runs, and how to install it. */
 import { SITES } from '../../extension/src/sites.ts';
 import { EXTENSION_ZIP } from './extensionUrl.ts';
+import { usePageTitle } from './usePageTitle.ts';
 
 export function ExtensionView() {
+  usePageTitle('Browser extension');
   return (
     <main className="extension-page">
       <h1>Fathom in your browser</h1>

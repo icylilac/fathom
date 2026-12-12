@@ -1,0 +1,358 @@
+{
+  "data": [
+    {
+      "id": "solana_5zpyutJu9ee6jFymDGoK7F6S5Kczqtc9FomP3ueKuyA9",
+      "type": "pool",
+      "attributes": {
+        "address": "5zpyutJu9ee6jFymDGoK7F6S5Kczqtc9FomP3ueKuyA9",
+        "name": "Bonk / SOL",
+        "base_token_price_usd": "0.00000192108326473459395981311102186110828355172808",
+        "quote_token_price_usd": "57.966879959156799274498038167",
+        "fdv_usd": "169044288.236974",
+        "market_cap_usd": "169044288.248951",
+        "price_change_percentage": {
+          "h24": "2.854"
+        },
+        "volume_usd": {
+          "h24": "100495.84320024"
+        },
+        "reserve_in_usd": "184593.987"
+      },
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "solana_DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+            "type": "token"
+          }
+        },
+        "quote_token": {
+          "data": {
+            "id": "solana_So11111111111111111111111111111111111111112",
+            "type": "token"
+          }
+        },
+        "dex": {
+          "data": {
+            "id": "orca",
+            "type": "dex"
+          }
+        }
+      }
+    },
+    {
+      "id": "solana_31p1hptjhFo6ZD8oBqkfutNXQKGGPyi7YcEAfsyKW777",
+      "type": "pool",
+      "attributes": {
+        "address": "31p1hptjhFo6ZD8oBqkfutNXQKGGPyi7YcEAfsyKW777",
+        "name": "Bonk / USDC",
+        "base_token_price_usd": "0.00000194595871210622016912781969086049274520307431982225012787958228",
+        "quote_token_price_usd": "1.001903444758493196283291420661863611648574543542236658232113",
+        "fdv_usd": "170272729.024222",
+        "market_cap_usd": "170272729.036287",
+        "price_change_percentage": {
+          "h24": "4.067"
+        },
+        "volume_usd": {
+          "h24": "80173.4191608115"
+        },
+        "reserve_in_usd": "194440.9837"
+      },
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "solana_DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+            "type": "token"
+          }
+        },
+        "quote_token": {
+          "data": {
+            "id": "solana_EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "type": "token"
+          }
+        },
+        "dex": {
+          "data": {
+            "id": "meteora",
+            "type": "dex"
+          }
+        }
+      }
+    },
+    {
+      "id": "solana_5Dp922oSaj9rdLHTxZzq1B7QV7KmwY7U7K1JNCRhc45J",
+      "type": "pool",
+      "attributes": {
+        "address": "5Dp922oSaj9rdLHTxZzq1B7QV7KmwY7U7K1JNCRhc45J",
+        "name": "Bonk / USDC",
+        "base_token_price_usd": "0.0000019282361272519",
+        "quote_token_price_usd": "0.999850327176585",
+        "fdv_usd": "169673698.990623",
+        "market_cap_usd": "169673699.002645",
+        "price_change_percentage": {
+          "h24": "3.46"
+        },
+        "volume_usd": {
+          "h24": "32071.1361780181"
+        },
+        "reserve_in_usd": "57870.6603"
+      },
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "solana_DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+            "type": "token"
+          }
+        },
+        "quote_token": {
+          "data": {
+            "id": "solana_EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "type": "token"
+          }
+        },
+        "dex": {
+          "data": {
+            "id": "zerofi",
+            "type": "dex"
+          }
+        }
+      }
+    },
+    {
+      "id": "solana_3ne4mWqdYuNiYrYZC9TrA3FcfuFdErghH97vNPbjicr1",
+      "type": "pool",
+      "attributes": {
+        "address": "3ne4mWqdYuNiYrYZC9TrA3FcfuFdErghH97vNPbjicr1",
+        "name": "Bonk / SOL",
+        "base_token_price_usd": "0.00000192123117953119228702142769659772881202204634",
+        "quote_token_price_usd": "57.960039846068282070803030323",
+        "fdv_usd": "169057303.907012",
+        "market_cap_usd": "169057303.918991",
+        "price_change_percentage": {
+          "h24": "2.959"
+        },
+        "volume_usd": {
+          "h24": "3563.9466584746"
+        },
+        "reserve_in_usd": "45861.2208"
+      },
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "solana_DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+            "type": "token"
+          }
+        },
+        "quote_token": {
+          "data": {
+            "id": "solana_So11111111111111111111111111111111111111112",
+            "type": "token"
+          }
+        },
+        "dex": {
+          "data": {
+            "id": "orca",
+            "type": "dex"
+          }
+        }
+      }
+    },
+    {
+      "id": "solana_AtcGozT6i1GR3wJAjVwRwmt7qbHqZrBUqKs2DcMAKoVe",
+      "type": "pool",
+      "attributes": {
+        "address": "AtcGozT6i1GR3wJAjVwRwmt7qbHqZrBUqKs2DcMAKoVe",
+        "name": "Bonk / SOL",
+        "base_token_price_usd": "0.00000192945967115468080738626495072233274597867642661125891916310336",
+        "quote_token_price_usd": "57.668746393555323462718713620350640635602547136",
+        "fdv_usd": "169781363.831796",
+        "market_cap_usd": "169781363.843826",
+        "price_change_percentage": {
+          "h24": "3.504"
+        },
+        "volume_usd": {
+          "h24": "4373.8261607185"
+        },
+        "reserve_in_usd": "30737.8572"
+      },
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "solana_DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+            "type": "token"
+          }
+        },
+        "quote_token": {
+          "data": {
+            "id": "solana_So11111111111111111111111111111111111111112",
+            "type": "token"
+          }
+        },
+        "dex": {
+          "data": {
+            "id": "meteora",
+            "type": "dex"
+          }
+        }
+      }
+    },
+    {
+      "id": "solana_2HF2ZtPHvnxQz2v9xPxS8p9ViBpyYsudSstTFRNUitiN",
+      "type": "pool",
+      "attributes": {
+        "address": "2HF2ZtPHvnxQz2v9xPxS8p9ViBpyYsudSstTFRNUitiN",
+        "name": "SAVIOUR / SOL",
+        "base_token_price_usd": "0.0059115862034893196470544625278161148508190860074209711873515932",
+        "quote_token_price_usd": "57.519767689733852332993922407282174065629393002",
+        "fdv_usd": "100474.081982395",
+        "market_cap_usd": "100474.081982395",
+        "price_change_percentage": {
+          "h24": "6.189"
+        },
+        "volume_usd": {
+          "h24": "9442.2194581227"
+        },
+        "reserve_in_usd": "163167.5578"
+      },
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "solana_5Htub56zFC6gyp4UKKjEb21JTSrWheHbNwbxmXedbonk",
+            "type": "token"
+          }
+        },
+        "quote_token": {
+          "data": {
+            "id": "solana_So11111111111111111111111111111111111111112",
+            "type": "token"
+          }
+        },
+        "dex": {
+          "data": {
+            "id": "raydium",
+            "type": "dex"
+          }
+        }
+      }
+    },
+    {
+      "id": "solana_BqnpCdDLPV2pFdAaLnVidmn3G93RP2p5oRdGEY2sJGez",
+      "type": "pool",
+      "attributes": {
+        "address": "BqnpCdDLPV2pFdAaLnVidmn3G93RP2p5oRdGEY2sJGez",
+        "name": "Bonk / SOL",
+        "base_token_price_usd": "0.00000192685578200578796860127593285279151968449696",
+        "quote_token_price_usd": "57.498984197419987348829350432",
+        "fdv_usd": "169552236.562473",
+        "market_cap_usd": "169552236.574486",
+        "price_change_percentage": {
+          "h24": "3.266"
+        },
+        "volume_usd": {
+          "h24": "368.4035494338"
+        },
+        "reserve_in_usd": "79050.4763"
+      },
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "solana_DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+            "type": "token"
+          }
+        },
+        "quote_token": {
+          "data": {
+            "id": "solana_So11111111111111111111111111111111111111112",
+            "type": "token"
+          }
+        },
+        "dex": {
+          "data": {
+            "id": "orca",
+            "type": "dex"
+          }
+        }
+      }
+    },
+    {
+      "id": "solana_GtKKKs3yaPdHbQd2aZS4SfWhy8zQ988BJGnKNndLxYsN",
+      "type": "pool",
+      "attributes": {
+        "address": "GtKKKs3yaPdHbQd2aZS4SfWhy8zQ988BJGnKNndLxYsN",
+        "name": "Bonk / SOL 0.25%",
+        "base_token_price_usd": "0.0000019205110371904141365227216308732560681690498",
+        "quote_token_price_usd": "57.968210680832675992079386563",
+        "fdv_usd": "169068605.976954",
+        "market_cap_usd": "169068605.988934",
+        "price_change_percentage": {
+          "h24": "2.946"
+        },
+        "volume_usd": {
+          "h24": "1462.8803220609"
+        },
+        "reserve_in_usd": "19013.5804"
+      },
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "solana_DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+            "type": "token"
+          }
+        },
+        "quote_token": {
+          "data": {
+            "id": "solana_So11111111111111111111111111111111111111112",
+            "type": "token"
+          }
+        },
+        "dex": {
+          "data": {
+            "id": "raydium-clmm",
+            "type": "dex"
+          }
+        }
+      }
+    }
+  ],
+  "included": [
+    {
+      "id": "solana_DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+      "type": "token",
+      "attributes": {
+        "address": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+        "name": "Bonk",
+        "symbol": "Bonk",
+        "image_url": "https://coin-images.coingecko.com/coins/images/28600/large/bonk.jpg?1696527587"
+      }
+    },
+    {
+      "id": "solana_So11111111111111111111111111111111111111112",
+      "type": "token",
+      "attributes": {
+        "address": "So11111111111111111111111111111111111111112",
+        "name": "Wrapped SOL",
+        "symbol": "SOL",
+        "image_url": "https://coin-images.coingecko.com/coins/images/21629/large/solana.jpg?1696520989"
+      }
+    },
+    {
+      "id": "solana_EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "type": "token",
+      "attributes": {
+        "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USD Coin",
+        "symbol": "USDC",
+        "image_url": "https://coin-images.coingecko.com/coins/images/6319/large/USDC.png?1769615602"
+      }
+    },
+    {
+      "id": "solana_5Htub56zFC6gyp4UKKjEb21JTSrWheHbNwbxmXedbonk",
+      "type": "token",
+      "attributes": {
+        "address": "5Htub56zFC6gyp4UKKjEb21JTSrWheHbNwbxmXedbonk",
+        "name": "Bonk Level Saviour",
+        "symbol": "SAVIOUR",
+        "image_url": "https://coin-images.coingecko.com/coins/images/67145/large/utx7t9du1ja2y23wzp06cwt6pbbk.?1751889648"
+      }
+    }
+  ]
+}

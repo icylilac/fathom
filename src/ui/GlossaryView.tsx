@@ -1,17 +1,14 @@
 /** /glossary: every term Fathom uses, in plain words, each with its own anchor so a term card can link to it. */
 import { useEffect } from 'react';
 import { GLOSSARY } from './glossary.ts';
+import { usePageTitle } from './usePageTitle.ts';
 
 export function GlossaryView() {
+  usePageTitle('Glossary');
   useEffect(() => {
-    const before = document.title;
-    document.title = 'Glossary · Fathom';
     // Arriving from a term card: bring that entry into view once it's rendered.
     const id = window.location.hash.slice(1);
     if (id) document.getElementById(id)?.scrollIntoView();
-    return () => {
-      document.title = before;
-    };
   }, []);
 
   return (

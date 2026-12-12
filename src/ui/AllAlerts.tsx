@@ -2,6 +2,7 @@
 import { describeRule } from '../alerts/rules.ts';
 import { alertStore, useAlertRules } from '../alerts/useAlerts.ts';
 import { ago, usd } from './format.ts';
+import { tokenHref } from './tokenUrl.ts';
 
 export function AllAlerts() {
   const rules = useAlertRules();
@@ -22,7 +23,7 @@ export function AllAlerts() {
           <li key={r.id} className={r.firedAt !== null ? 'fired' : undefined}>
             <span className="alert-light" aria-hidden="true" />
             <span>
-              <a href={`/?mint=${r.mint}&view=waterline#alerts`}>{describeRule(r, usd)}</a>
+              <a href={tokenHref(r.mint, {}, 'alerts')}>{describeRule(r, usd)}</a>
               <span className="muted"> · {r.firedAt !== null ? `fired ${ago(r.firedAt)} at ${usd(r.firedPriceUsd)}` : 'waiting'}</span>
             </span>
             <button type="button" className="inline" onClick={() => alertStore().remove(r.id)} aria-label={`Remove: ${describeRule(r, usd)}`}>
