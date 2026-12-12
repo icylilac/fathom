@@ -22,6 +22,9 @@ import { SnapshotPanel } from './SnapshotPanel.tsx';
 import { StandPanel } from './StandPanel.tsx';
 import { standView } from './standView.ts';
 import { Term } from './Term.tsx';
+import { TokenIcon } from './TokenIcon.tsx';
+import { outsideLinks, tokenFacts } from './tokenFacts.ts';
+import { CopyAddress } from './CopyAddress.tsx';
 import { UpdatedAgo } from './UpdatedAgo.tsx';
 import { WatchButton } from './WatchButton.tsx';
 import { recentStore } from '../search/useRecent.ts';
@@ -163,6 +166,7 @@ function Ready({ analysis: a, readAt, onRefresh, pools, onPoolsRetry }: ReadyPro
     <>
       <header className="token-head">
         <div className="token-title">
+          <TokenIcon image={a.token.image} symbol={a.token.symbol} size={48} />
           <h2>
             {a.token.name} <span className="symbol">{a.token.symbol}</span>
           </h2>
@@ -189,6 +193,25 @@ function Ready({ analysis: a, readAt, onRefresh, pools, onPoolsRetry }: ReadyPro
         <div className="token-price">
           <div className="price">{usd(a.token.priceUsd)}</div>
           <UpdatedAgo at={readAt} onRefresh={onRefresh} />
+        </div>
+        <div className="token-facts">
+          {tokenFacts(a.token).map((f) => (
+            <span key={f.label} className="fact" title={f.title}>
+              <small>{f.label}</small>
+              <span className="num">{f.value}</span>
+            </span>
+          ))}
+          <span className="fact">
+            <small>Token</small>
+            <CopyAddress address={a.token.address} label="token address" />
+          </span>
+          <span className="fact-links">
+            {outsideLinks(a.token.address).map((l) => (
+              <a key={l.href} href={l.href} target="_blank" rel="noreferrer">
+                {l.label} ↗
+              </a>
+            ))}
+          </span>
         </div>
       </header>
 

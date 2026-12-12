@@ -2803,3 +2803,55 @@ a.trend-card:hover {
     transform: none;
   }
 }
+
+/* The token header's fact strip: market numbers, the address and outside links in one quiet row. */
+.token-head .token-icon {
+  align-self: center;
+}
+.token-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex-basis: 100%;
+}
+.fact {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: var(--border);
+  background: rgba(42, 26, 48, 0.45);
+  font-size: 14px;
+  line-height: 30px;
+}
+.fact small {
+  color: var(--muted);
+  font-size: 12px;
+}
+button.copy-address {
+  height: auto;
+  padding: 0;
+  border: 0;
+  color: var(--ink);
+  font-size: 13px;
+}
+button.copy-address:hover:not(:disabled) {
+  color: var(--mint);
+  background: none;
+}
+.fact-links {
+  display: inline-flex;
+  gap: 14px;
+  margin-left: 4px;
+  font-size: 13px;
+}
+.fact-links a {
+  color: var(--muted);
+  text-decoration: none;
+}
+.fact-links a:hover {
+  color: var(--rose);
+}
