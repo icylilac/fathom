@@ -2377,8 +2377,19 @@ button.link {
   background: var(--glass-strong);
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
 }
+.palette .searchbox {
+  flex-wrap: wrap;
+}
+/* With the list in the flow below, pin the icon and hint to the input's row. */
+.palette .searchbox-icon {
+  top: 14px;
+}
+.palette .searchbox-hint {
+  top: 22px;
+}
 .palette .searchbox-pop {
   position: static;
+  flex-basis: 100%;
   margin-top: 10px;
   box-shadow: none;
 }
