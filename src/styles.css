@@ -2863,3 +2863,26 @@ button.copy-address:hover:not(:disabled) {
 .board-table tr.board-row:hover .board-symbol {
   color: var(--rose);
 }
+
+/* The not-found page: the home hero's type, with the search and the main sections. */
+.not-found {
+  margin: 64px 0 24px;
+}
+.not-found h1 {
+  margin: 0;
+  font:
+    600 clamp(40px, 6vw, 72px) / 1 'Inter Tight',
+    sans-serif;
+  letter-spacing: -0.03em;
+}
+.not-found code {
+  font: 0.9em var(--mono);
+  color: var(--ink);
+}
+.not-found-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 22px;
+  font-size: 15px;
+}

@@ -9,6 +9,8 @@ import { BOARD_PATH, cameFromBoard, isBoardPath } from './ui/boardUrl.ts';
 import { isGlossaryPath } from './ui/glossary.ts';
 import { GlossaryView } from './ui/GlossaryView.tsx';
 import { HomeView } from './ui/HomeView.tsx';
+import { isHomePath } from './ui/homeUrl.ts';
+import { NotFoundView } from './ui/NotFoundView.tsx';
 import { isVerifyHome, readVerifyPath } from './ui/snapshotView.ts';
 import { TokenView } from './ui/TokenView.tsx';
 import { TopBar } from './ui/TopBar.tsx';
@@ -103,6 +105,15 @@ export function App() {
       <div className="wrap">
         <TopBar page="board" />
         <BoardView />
+        <Footer>Data by CoinGecko API</Footer>
+      </div>
+    );
+  }
+  if (!isHomePath(window.location.pathname)) {
+    return (
+      <div className="wrap">
+        <TopBar page="home" />
+        <NotFoundView />
         <Footer>Data by CoinGecko API</Footer>
       </div>
     );
