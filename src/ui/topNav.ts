@@ -15,7 +15,7 @@ interface NavItem {
 
 /** Every section is linked; an item without an href would show as "soon". */
 export const NAV: readonly NavItem[] = [
-  { label: 'Check', href: '/', pages: ['home', 'token'] },
+  { label: 'Home', href: '/', pages: ['home', 'token'] },
   { label: 'Underwater Board', short: 'Board', href: BOARD_PATH, pages: ['board'] },
   { label: 'Watchlist', href: WATCHLIST_PATH, pages: ['watchlist'] },
   { label: 'Portfolio', href: PORTFOLIO_PATH, pages: ['portfolio'] },

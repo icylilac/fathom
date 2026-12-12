@@ -12,7 +12,7 @@ export type ShortcutAction = { kind: 'go'; path: string } | { kind: 'search' } |
 
 /** "g" then one of these, within GO_WINDOW_MS. */
 export const GO_TO: readonly { key: string; path: string; label: string }[] = [
-  { key: 'h', path: '/', label: 'Check a token' },
+  { key: 'h', path: '/', label: 'Home: search a token' },
   { key: 'b', path: BOARD_PATH, label: 'Underwater Board' },
   { key: 'w', path: WATCHLIST_PATH, label: 'Watchlist' },
   { key: 'p', path: PORTFOLIO_PATH, label: 'Portfolio' },

@@ -3,7 +3,7 @@ import { currentItem, NAV } from './topNav.ts';
 
 describe('top bar sections', () => {
   it('lists the five sections in order', () => {
-    expect(NAV.map((n) => n.label)).toEqual(['Check', 'Underwater Board', 'Watchlist', 'Portfolio', 'Verify']);
+    expect(NAV.map((n) => n.label)).toEqual(['Home', 'Underwater Board', 'Watchlist', 'Portfolio', 'Verify']);
   });
 
   it('gives the board a short label for phones', () => {
@@ -14,9 +14,9 @@ describe('top bar sections', () => {
     expect(NAV.find((n) => n.label === 'Underwater Board')?.href).toBe('/board');
   });
 
-  it('lights up Check for the home page and the token view', () => {
-    expect(currentItem('home')).toBe('Check');
-    expect(currentItem('token')).toBe('Check');
+  it('lights up Home for the home page and the token view', () => {
+    expect(currentItem('home')).toBe('Home');
+    expect(currentItem('token')).toBe('Home');
     expect(currentItem('board')).toBe('Underwater Board');
     expect(currentItem('verify')).toBe('Verify');
   });
