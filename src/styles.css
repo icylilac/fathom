@@ -2855,3 +2855,11 @@ button.copy-address:hover:not(:disabled) {
 .fact-links a:hover {
   color: var(--rose);
 }
+
+/* Board rows open their token from anywhere on the row. */
+.board-table tr.board-row {
+  cursor: pointer;
+}
+.board-table tr.board-row:hover .board-symbol {
+  color: var(--rose);
+}

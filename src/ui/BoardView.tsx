@@ -284,7 +284,16 @@ function Row({ row: r, place }: { row: BoardRow; place: number }) {
   const thin = r.confidence === 'low';
   const change = r.token.change.h24;
   return (
-    <tr className={[thin ? 'board-thin' : '', !thin && place <= 3 ? `podium podium-${place}` : ''].filter(Boolean).join(' ') || undefined}>
+    <tr
+      className={['board-row', thin ? 'board-thin' : '', !thin && place <= 3 ? `podium podium-${place}` : ''].filter(Boolean).join(' ')}
+      // The whole row opens the token; links and buttons inside it keep their own job. Keyboard
+      // users reach the same place through the token's link.
+      onClick={(e) => {
+        if ((e.target as HTMLElement).closest('a, button')) return;
+        if (window.getSelection()?.toString()) return;
+        window.location.assign(tokenHref(r.token.mint));
+      }}
+    >
       <td>
         <span className="place num">{place}</span>
       </td>
