@@ -39,7 +39,7 @@ function Hero() {
         See what holders paid, how much of the supply is underwater, where they get back to even, and the cheapest way out. Search by name, $ticker or address.
       </p>
       <div className="home-search">
-        <SearchBox size="hero" />
+        <SearchBox size="hero" placeholder="Search by name, $ticker or address" />
       </div>
       <div className="home-try">
         <span>Try</span>
