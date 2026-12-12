@@ -3,7 +3,7 @@
  * full: what you paid, your P/L, how you rank against the other holders, and where each token
  * sits against its holders' avg entry and next wall. Capped to save CoinGecko credits.
  */
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { portfolioTotals, type PortfolioRow } from '../portfolio/row.ts';
 import { usePortfolio, type RowState } from '../portfolio/usePortfolio.ts';
 import { shortAddress } from '../solana/address.ts';
@@ -16,6 +16,7 @@ import { toneClass, withArrow } from './tone.ts';
 import { UpdatedAgo } from './UpdatedAgo.tsx';
 import { openWalletPicker } from './walletPicker.ts';
 import { tokenHref } from './tokenUrl.ts';
+import { usePageTitle } from './usePageTitle.ts';
 
 const SOURCE: Record<string, string> = {
   holder: 'CoinGecko holders',
@@ -31,13 +32,7 @@ export function PortfolioView() {
   const [attempt, setAttempt] = useState(0);
   const state = usePortfolio(chosen?.address ?? null, top, attempt);
 
-  useEffect(() => {
-    const before = document.title;
-    document.title = 'Portfolio · Fathom';
-    return () => {
-      document.title = before;
-    };
-  }, []);
+  usePageTitle('Portfolio');
 
   const ready = state.status === 'reading' || state.status === 'done' ? [...state.rows.values()].flatMap((r) => (r.status === 'ready' ? [r.row] : [])) : [];
   const totals = portfolioTotals(ready);

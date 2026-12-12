@@ -2,7 +2,7 @@
  * /watchlist: every starred token with its live price, the change since it was starred, and
  * where it sits against the holders' avg entry and the next wall from its last full read.
  */
-import { useEffect, useMemo, type ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { BOARD_PATH, tokenHref } from './boardUrl.ts';
 import { ago, finePct, signedPct, usd } from './format.ts';
 import { toneClass, withArrow } from './tone.ts';
@@ -11,6 +11,7 @@ import { WatchButton } from './WatchButton.tsx';
 import { useTokenPrices } from '../watch/useTokenPrices.ts';
 import { useWatchlist } from '../watch/useWatchlist.ts';
 import { watchRows } from '../watch/view.ts';
+import { usePageTitle } from './usePageTitle.ts';
 
 export function WatchlistView({ children }: { children?: ReactNode }) {
   const list = useWatchlist();
@@ -18,13 +19,7 @@ export function WatchlistView({ children }: { children?: ReactNode }) {
   const prices = useTokenPrices(mints);
   const rows = useMemo(() => watchRows(list, prices.tokens), [list, prices.tokens]);
 
-  useEffect(() => {
-    const before = document.title;
-    document.title = 'Watchlist · Fathom';
-    return () => {
-      document.title = before;
-    };
-  }, []);
+  usePageTitle('Watchlist');
 
   return (
     <section className="watchlist">

@@ -1,13 +1,11 @@
 /** A page the app doesn't have: say so plainly, and offer the search and the main sections. */
-import { useEffect } from 'react';
 import { BOARD_PATH } from './boardUrl.ts';
 import { SearchBox } from './SearchBox.tsx';
+import { usePageTitle } from './usePageTitle.ts';
 import { WATCHLIST_PATH } from './watchUrl.ts';
 
 export function NotFoundView() {
-  useEffect(() => {
-    document.title = 'Page not found · Fathom';
-  }, []);
+  usePageTitle('Page not found');
   return (
     <section className="not-found">
       <p className="eyebrow num">404</p>

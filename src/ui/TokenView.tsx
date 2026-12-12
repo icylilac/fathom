@@ -39,6 +39,7 @@ import { useChosenWallet } from '../wallet/chosen.ts';
 import { openWalletPicker } from './walletPicker.ts';
 import { replaceWallet } from './walletUrl.ts';
 import { tokenHref } from './tokenUrl.ts';
+import { usePageTitle } from './usePageTitle.ts';
 
 export interface TokenViewProps {
   mint: string;
@@ -155,13 +156,7 @@ function Ready({ analysis: a, readAt, onRefresh, pools, onPoolsRetry }: ReadyPro
     // However the token was reached (search, board, a shared link), it's now a recent one.
     recentStore().note({ mint: a.token.address, symbol: a.token.symbol, name: a.token.name, image: a.token.image });
   }, [a.token.address, a.token.symbol, a.token.name, a.token.image]);
-  useEffect(() => {
-    const before = document.title;
-    document.title = `${a.token.symbol}: holders' avg entry and breakeven walls · Fathom`;
-    return () => {
-      document.title = before;
-    };
-  }, [a.token.symbol]);
+  usePageTitle(`${a.token.symbol}: holders' avg entry and breakeven walls`);
   return (
     <>
       <header className="token-head">

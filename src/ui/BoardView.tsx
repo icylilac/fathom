@@ -31,6 +31,7 @@ import { Term } from './Term.tsx';
 import { UpdatedAgo } from './UpdatedAgo.tsx';
 import { WatchButton } from './WatchButton.tsx';
 import { boardProgress, useBoard } from './useBoard.ts';
+import { usePageTitle } from './usePageTitle.ts';
 
 export function BoardView() {
   const [query, setQueryState] = useState<BoardQuery>(() => readBoardQuery(window.location.search));
@@ -42,14 +43,8 @@ export function BoardView() {
     replaceBoardQuery(q);
   };
 
-  useEffect(() => {
-    // A shared link should read as the board in the tab and in history.
-    const before = document.title;
-    document.title = `Underwater Board, trending over ${query.duration} · Fathom`;
-    return () => {
-      document.title = before;
-    };
-  }, [query.duration]);
+  // A shared link should read as the board in the tab and in history.
+  usePageTitle(`Underwater Board, trending over ${query.duration}`);
 
   // "What changed": when a read finishes, compare it with the last one saved for this window, then save it.
   const [feed, setFeed] = useState<{ changes: BoardChange[]; since: number | null } | null>(null);
