@@ -15,6 +15,7 @@ import { Term } from './Term.tsx';
 import { toneClass, withArrow } from './tone.ts';
 import { UpdatedAgo } from './UpdatedAgo.tsx';
 import { openWalletPicker } from './walletPicker.ts';
+import { tokenHref } from './tokenUrl.ts';
 
 const SOURCE: Record<string, string> = {
   holder: 'CoinGecko holders',
@@ -163,7 +164,7 @@ export function PortfolioView() {
               <ul>
                 {state.split.rest.map((h) => (
                   <li key={h.mint}>
-                    <a href={`/?mint=${h.mint}&view=waterline`}>{h.token?.symbol ?? shortAddress(h.mint)}</a>: <span className="num">{compact(h.amount)}</span>,
+                    <a href={tokenHref(h.mint)}>{h.token?.symbol ?? shortAddress(h.mint)}</a>: <span className="num">{compact(h.amount)}</span>,
                     about <span className="num">{usd(h.valueUsd)}</span>
                   </li>
                 ))}
@@ -177,7 +178,7 @@ export function PortfolioView() {
 }
 
 function PortfolioLine({ symbol, mint, valueUsd, state }: { symbol: string; mint: string; valueUsd: number | null; state: RowState | undefined }) {
-  const href = `/?mint=${mint}&view=waterline`;
+  const href = tokenHref(mint);
   if (!state || state.status !== 'ready')
     return (
       <tr className="board-waiting">

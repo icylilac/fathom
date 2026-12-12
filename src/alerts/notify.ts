@@ -3,6 +3,7 @@
  * in the page. The Notification API only works while the tab is open; the extension covers the rest.
  */
 import type { AlertRule } from './rules.ts';
+import { tokenHref } from '../ui/tokenUrl.ts';
 
 export type Permission = NotificationPermission | 'unsupported';
 
@@ -17,7 +18,7 @@ export async function askForNotifications(): Promise<Permission> {
 }
 
 export function tokenLink(mint: string): string {
-  return `/?mint=${mint}&view=waterline`;
+  return tokenHref(mint);
 }
 
 /** Sends the browser notification, if allowed. Clicking it opens the token. */

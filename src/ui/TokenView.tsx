@@ -34,6 +34,7 @@ import { usePosition } from './usePosition.ts';
 import { useChosenWallet } from '../wallet/chosen.ts';
 import { openWalletPicker } from './walletPicker.ts';
 import { replaceWallet } from './walletUrl.ts';
+import { tokenHref } from './tokenUrl.ts';
 
 export interface TokenViewProps {
   mint: string;
@@ -175,7 +176,7 @@ function Ready({ analysis: a, readAt, onRefresh, pools, onPoolsRetry }: ReadyPro
                   { label: 'Vs avg entry', value: signedPct(w.gap), tone: tone(w.gap) === 'up' ? 'up' : tone(w.gap) === 'down' ? 'down' : null },
                 ],
                 line: nearest ? `Next breakeven wall ${usd(nearest.priceUsd)}, ${signedPct(nearest.distance)} away.` : 'No breakeven wall above the price.',
-                url: `${window.location.origin}/?mint=${a.token.address}&view=waterline`,
+                url: `${window.location.origin}${tokenHref(a.token.address)}`,
               }}
             />
           </div>
