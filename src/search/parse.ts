@@ -3,8 +3,11 @@
  *
  * The endpoint finds pools, so the same token comes back once per pool it trades in. Fathom wants
  * one hit per token: it takes the side of each pool that isn't SOL or a dollar stablecoin, adds up
- * the liquidity across that token's pools, and puts exact symbol matches first, then the deepest.
- * Deep liquidity is the best cheap signal that a hit is the real token and not a copy with the same name.
+ * the liquidity across that token's pools, and puts exact symbol matches first, then the most traded.
+ *
+ * "Most traded" is the geometric mean of liquidity and 24h volume. Liquidity alone is easy to fake:
+ * a copy of BONK can seed one pool with $1.7M that nobody trades. Volume alone favours wash trading
+ * in shallow pools. A token needs both to rank, which the real one has.
  */
 import { num } from '../cg/parse.ts';
 import { QUOTE_MINTS } from '../board/trending.ts';
@@ -36,6 +39,11 @@ interface PoolJson {
 interface TokenJson {
   id?: string;
   attributes?: Attrs;
+}
+
+/** Liquidity and volume together: high only when both are. */
+export function activity(h: Pick<SearchHit, 'liquidityUsd' | 'volume24hUsd'>): number {
+  return Math.sqrt(Math.max(0, h.liquidityUsd) * Math.max(0, h.volume24hUsd));
 }
 
 const mintOf = (ref: Ref | undefined) => ref?.data?.id?.replace(/^solana_/, '') ?? null;
@@ -98,7 +106,9 @@ export function parseSearch(json: unknown, query = ''): SearchHit[] {
     }
   }
 
-  const q = query.trim().toLowerCase();
-  const exact = (h: SearchHit) => (q !== '' && h.symbol.toLowerCase() === q ? 1 : 0);
-  return [...hits.values()].sort((x, y) => exact(y) - exact(x) || y.liquidityUsd - x.liquidityUsd).map(({ best: _best, ...hit }) => hit);
+  // Some tokens list their symbol with the $ ("$WIF"); either way, "wif" and "$wif" match it exactly.
+  const bare = (s: string) => s.trim().replace(/^\$/, '').toLowerCase();
+  const q = bare(query);
+  const exact = (h: SearchHit) => (q !== '' && bare(h.symbol) === q ? 1 : 0);
+  return [...hits.values()].sort((x, y) => exact(y) - exact(x) || activity(y) - activity(x)).map(({ best: _best, ...hit }) => hit);
 }
