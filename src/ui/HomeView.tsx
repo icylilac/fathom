@@ -15,9 +15,12 @@ import { openToken } from './openToken.ts';
 import { SearchBox } from './SearchBox.tsx';
 import { TokenIcon } from './TokenIcon.tsx';
 import { tokenHref } from './tokenUrl.ts';
+import { usePageTitle } from './usePageTitle.ts';
 import { WATCHLIST_PATH } from './watchUrl.ts';
 
 export function HomeView() {
+  // The bare name and tagline, as in index.html, so a shared home link reads the same.
+  usePageTitle('');
   return (
     <div className="home">
       <Hero />

@@ -1,8 +1,10 @@
 /** /verify on its own: paste a snapshot's signature, or a link to it, and open its public page. */
 import { useState, type FormEvent } from 'react';
 import { parseSignature, verifyPath } from './snapshotView.ts';
+import { usePageTitle } from './usePageTitle.ts';
 
 export function VerifyHome() {
+  usePageTitle('Verify a snapshot');
   const [draft, setDraft] = useState('');
   const [error, setError] = useState(false);
 
