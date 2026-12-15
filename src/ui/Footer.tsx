@@ -1,6 +1,7 @@
 /** The foot of every page: where the data comes from, the pages that aren't in the top bar, and the shortcuts. */
 import { EXTENSION_PATH } from './extensionUrl.ts';
 import { GLOSSARY_PATH } from './glossary.ts';
+import { withCoinGeckoLink } from './coingeckoCredit.tsx';
 
 export function Footer({ children }: { children: string }) {
   return (
@@ -8,7 +9,7 @@ export function Footer({ children }: { children: string }) {
       <div className="foot-brand">
         <span className="brand-mark" aria-hidden="true" />
         <span>
-          <strong>fathom</strong> · {children}
+          <strong>fathom</strong> · {withCoinGeckoLink(children)}
         </span>
       </div>
       <nav className="foot-links" aria-label="More">
