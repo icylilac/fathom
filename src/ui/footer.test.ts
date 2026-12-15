@@ -1,7 +1,8 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { COINGECKO_URL, Footer, withCoinGeckoLink } from './Footer.tsx';
+import { COINGECKO_URL, withCoinGeckoLink } from './coingeckoCredit.tsx';
+import { Footer } from './Footer.tsx';
 
 describe('CoinGecko attribution in the footer', () => {
   it('links every "CoinGecko API" credit to CoinGecko', () => {
